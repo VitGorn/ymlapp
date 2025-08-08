@@ -1,0 +1,300 @@
+import React, { useEffect, useState } from 'react'
+import {
+    Card,
+    Text,
+    useTheme,
+} from 'react-native-paper'
+import { View, processColor, Dimensions } from 'react-native'
+import { LineChart, LineData, LineDataset } from 'react-native-charts-wrapper'
+
+//yml-c components
+import {
+    IApiBadResponse,
+    IApiDeviceChartResponse, IApiOneDeviceChart,
+    IClientDevice,
+    IDropdownItem,
+    TCbToast,
+} from '@/components/types'
+import { IAppTheme } from '@/components/theme'
+import WebApi from '@/components/services/WebApi'
+import Select from '@/components/modules/Common/Select'
+import YmlLocalStorage from '@/components/services/YmlLocalStorage'
+import SensorHelper from '@/components/services/sensors/SensorHelper'
+//import { ProcessedColorValue } from 'react-native/Libraries/StyleSheet/processColor'
+
+interface IProps {
+    id: number,
+    guid: string,
+    onToast: TCbToast,
+    device: IClientDevice | null
+}
+
+const chartPeriods: IDropdownItem[] = [
+    {value:'day', name: 'День'},
+    {value:'month', name: 'Месяц'}
+]
+
+const roleNames = SensorHelper.getYmlTrRoles()
+let timeZoneOffset = 0
+let needRenderLegends = true
+
+type TGraphLegend = {label: string, color: string}
+let LEGENDS: TGraphLegend[] = []
+const graphColors = [
+    '#097544',
+    '#A4191F',
+    '#99740A',
+    '#0C4E6A',
+    '#22AF6F',
+    '#CC5155',
+    '#D7A925',
+    '#348FB7',
+    '#85137B',
+    '#501A8F',
+    '#B95105',
+    '#03605C',
+    '#C058B7',
+    '#9358DA',
+    '#EE8C45',
+    '#24A19C',
+    '#6BDFAA',
+    '#E38286',
+    '#F1D074',
+    '#82C6E3',
+    '#E49BDD',
+    '#AE82E3',
+    '#F0AA77',
+    '#6EC0B5',
+    '#9EE9C7',
+    '#E99EA1',
+    '#F4DB93',
+    '#9ED3E9',
+    '#EABAE5',
+    '#C09EE9',
+    '#F6C6A3',
+    '#92CEC5',
+    '#F6F5F5',
+    '#0B344E',
+]
+let graphColorsCounter = 0
+
+export default function DeviceCharts(props: IProps)  {
+    const {YmlStyles} = useTheme<IAppTheme>()
+
+    const [period, setPeriod] = useState<'day' | 'month'>('day')
+    const [needChart, setNeedChart] = useState<boolean>(false)
+    const [chartData, setChartData] = useState<null | LineData>(null)
+    const [deniedGraph, setDeniedGraph] = useState<{[name in string]: boolean}>({})
+
+    const onChangePeriod = (period: 'day' | 'month') => {
+        setPeriod(period)
+    }
+
+    const updateChartData = async () => {
+        const api = new WebApi(props.id, props.guid)
+        let response: IApiDeviceChartResponse | IApiBadResponse
+        if(props.device?.deviceCode === 'yml-tr') {
+            response = await api.getChartForYmlTr(period)
+        } else if (props.device?.deviceCode === 'STEN3') {
+            response = await api.getChartForSten3(period)
+        } else if (props.device?.deviceCode === 'STEN3Heater') {
+            response = await api.getChartForSten3Heater(period)
+        } else {
+            props.onToast('danger', 'Попытка построить графики для неизвестного устройства')
+            return
+        }
+
+        if (response.ok == 0) {
+            props.onToast('danger', 'Ошибка при запросе данных', response.error)
+            return
+        }
+
+        LEGENDS = []
+
+        setNeedChart(response.needChart)
+
+        const newChartData: LineData = {
+            dataSets:[]
+        }
+
+        graphColorsCounter = 0
+
+        response.points.forEach((chart: IApiOneDeviceChart)=> {
+
+            let currentColor = graphColors[graphColorsCounter]
+            graphColorsCounter++
+            let currentProcessColor = processColor(currentColor)
+
+            newChartData.dataSets!.push({
+                label: chart.label,
+                config: {
+                    color: currentProcessColor,
+                    circleColor: currentProcessColor,
+                },
+                values: chart.values
+            })
+
+            LEGENDS.push({
+                label: chart.label,
+                color: currentColor
+            })
+        })
+
+        Object.keys(response.sensorsChart).forEach((sensorNum) => {
+            Object.keys(response.sensorsChart[sensorNum]).forEach((valueNum) => {
+                let graphName = "Датчик №" + sensorNum
+
+                //определить роль и поменять название
+                const currentRole = props.device?.sensors[sensorNum]?.role
+                if (currentRole && roleNames[currentRole]) {
+                    graphName = roleNames[currentRole]
+                }
+
+                if (parseInt(valueNum) == 2) {
+                    graphName += ", заряд"
+                } else {
+                    graphName += ", показание #" + valueNum
+                }
+
+                let currentColor = graphColors[graphColorsCounter]
+                graphColorsCounter++
+                let currentProcessColor = processColor(currentColor)
+
+                LEGENDS.push({
+                    label: graphName,
+                    color: currentColor
+                })
+
+                //roleNames
+                newChartData.dataSets!.push({
+                    label: graphName,
+                    config: {
+                        color: currentProcessColor,
+                        circleColor: currentProcessColor,
+                    },
+                    values: response.sensorsChart[sensorNum][valueNum]
+                })
+            })
+        })
+
+        setChartData(newChartData)
+    }
+
+    useEffect(() => {
+        updateChartData()
+    }, [period])
+
+    //load timezone offset
+    useEffect(() => {
+        const localStorage = new YmlLocalStorage()
+        localStorage.getTimeZoneOffset().then((offset: number) => {
+            timeZoneOffset = offset
+        })
+        LEGENDS = []
+    }, [])
+
+
+    const valueFormatterPattern = period === 'day' ? 'HH:mm' : 'dd.MM.yyyy'
+
+    const chartStyle = {
+        backgroundColor: '#ffffff',
+        height: Dimensions.get('window').height - 150 - LEGENDS.length * 20,
+        width: '100%',
+        padding:10,
+    }
+
+    const clickLegend = (name) => {
+        let newDeniedGraph = {... deniedGraph}
+        newDeniedGraph[name] = !newDeniedGraph[name]
+        setDeniedGraph(newDeniedGraph)
+    }
+
+    const renderLegends = () => {
+        if (!needChart || chartData === null) {
+            return null
+        }
+
+        return (
+            <View>
+                {LEGENDS.map((legend: TGraphLegend, key) => {
+
+                    let currentLegendStyle = {color: legend.color}
+                    if (deniedGraph[legend.label]) {
+                        currentLegendStyle.color = '#CCCCCC';
+                    }
+
+                    return <Text
+                        key={'legend-' + key}
+                        onPress={() => { clickLegend(legend.label)}}
+                        style={currentLegendStyle}
+                    >{legend.label}</Text>
+                })}
+            </View>
+        )
+    }
+
+    const renderChart = () => {
+        if (!needChart || chartData === null) {
+            return (
+                <Card style={YmlStyles.infoCard} mode="contained">
+                    <Card.Title
+                        title="Недостаточно данных "
+                        titleStyle={YmlStyles.infoCardTitle}
+                    />
+                    <Card.Content>
+                        <Text>Для построения графиков</Text>
+                    </Card.Content>
+                </Card>
+            )
+        }
+
+        const clearChartData: LineData = {
+            dataSets:[]
+        }
+
+        chartData.dataSets?.forEach((data: LineDataset) => {
+            if (deniedGraph[data.label]) {
+                return
+            }
+            clearChartData.dataSets!.push(data)
+        })
+
+        return (
+            <View style={chartStyle}>
+                <LineChart
+                    style={{flex: 1}}
+                    data={clearChartData}
+                    chartDescription={{text:''}}
+                    xAxis={{
+                        drawGridLines: false,
+                        valueFormatter: 'date',
+                        valueFormatterPattern: valueFormatterPattern,
+                        since: timeZoneOffset,
+                        timeUnit: 'MILLISECONDS',
+                        position: 'BOTTOM',
+                        labelRotationAngle: 90,
+                    }}
+                    // legend={{wordWrapEnabled: true, formToTextSpace: 10, xEntrySpace: 100}}
+                    legend={{enabled: false}}
+                />
+            </View>
+        )
+    }
+
+    return (
+        <>
+            <View style={{padding: 10, width: '100%'}}>
+                <Select
+                    label={"Рассматриваемый период"}
+                    value={period}
+                    icon={"earth"}
+                    error={false}
+                    options={chartPeriods}
+                    onChange={onChangePeriod}
+                />
+            </View>
+            {renderChart()}
+            {renderLegends()}
+        </>
+    )
+}

@@ -1,75 +1,392 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { Component } from 'react'
+import FlashMessage, { MessageOptions, MessageType, showMessage } from 'react-native-flash-message'
+import {
+    Notification,
+    NotificationBackgroundFetchResult,
+    Notifications,
+    Registered,
+} from 'react-native-notifications'
+import { Platform } from 'react-native'
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+//yml-c services
+import YmlLocalStorage from '@/components/services/YmlLocalStorage'
+import WebApi from '@/components/services/WebApi'
 
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
-  );
+//yml-c components
+import {
+    IApiBadResponse,
+    IApiGoodResponse,
+    IStartLoadedFromLocalStorage,
+    TDevicesList,
+    TWifiNetsList,
+} from '@/components/types'
+import {
+    SETTINGS_MODE_ACTION_ADD_DEVICE,
+    SETTINGS_MODE_ACTION_INSTALL_SOFT,
+    SETTINGS_MODE_ACTION_SET_WIFI,
+} from './consts'
+import FrontLogIn from '@/components/modules/Auth/FrontLogIn'
+import DevicesTopBar from '@/components/modules/Devices/DevicesTopBar'
+import DevicesList from '@/components/modules/Devices/DevicesList'
+import SettingsMode from '@/components/modules/SettingsMode/SettingsMode'
+import DeviceWrapper from '@/components/modules/Device/DeviceWrapper'
+
+
+interface IState {
+
+    //one device
+    devices: TDevicesList,
+    wifiNets: TWifiNetsList,
+    currentDeviceId: number | null,
+    currentDeviceType: string | null,
+    currentInstalledVersion: string | null,
+
+    //web
+    webClientIsLogIn: boolean,
+    webMyEmail: string | false,
+    webMyName: string | false,
+    webMyAuthKey: string | false,
+
+    //navigation
+    settingAction: string | null,
 }
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
+class NewApp extends Component<any, IState> {
+
+    private localStorage: YmlLocalStorage
+
+    constructor (props = {}) {
+        super(props)
+
+        this.state = {
+            devices: {},
+            wifiNets: {},
+            currentDeviceId: null,
+            currentDeviceType: null,
+            currentInstalledVersion: null,
+
+            //web
+            webClientIsLogIn: false,
+            webMyEmail: false,
+            webMyName: false,
+            webMyAuthKey: false,
+
+            //navigation
+            settingAction: null,
+        }
+
+        this.toast = this.toast.bind(this)
+        //for web
+        this.onWebClientLogIn = this.onWebClientLogIn.bind(this)
+        this.onWebClientLogOut = this.onWebClientLogOut.bind(this)
+
+        this.renderMainContent = this.renderMainContent.bind(this)
+        this.renderDeviceList = this.renderDeviceList.bind(this)
+        this.renderCurrentDevice = this.renderCurrentDevice.bind(this)
+        this.selectOneDevice = this.selectOneDevice.bind(this)
+        this.returnToDevices = this.returnToDevices.bind(this)
+        this.onOpenWiFiSettings = this.onOpenWiFiSettings.bind(this)
+        this.onOpenInstallSoft = this.onOpenInstallSoft.bind(this)
+        this.afterDeviceAuth = this.afterDeviceAuth.bind(this)
+        this.onCloseSettings = this.onCloseSettings.bind(this)
+        this.onSaveDeviceWifi = this.onSaveDeviceWifi.bind(this)
+
+        this.localStorage = new YmlLocalStorage()
+
+        // Request permissions on iOS, refresh token on Android
+        Notifications.events().registerRemoteNotificationsRegistered((event: Registered) => {
+            if (event.deviceToken && this.state.webMyAuthKey) {
+                const api = new WebApi()
+                api.setAuthKey(this.state.webMyAuthKey)
+                api.saveNotyToken(event.deviceToken)
+            }
+
+            if (Platform.OS === 'android') {
+                Notifications.setNotificationChannel({
+                    channelId: 'YML',
+                    name: 'YML',
+                    importance: 5,
+                    description: 'YML',
+                    enableLights: true,
+                    enableVibration: true,
+                    showBadge: true,
+                    soundFile: 'doorbell1.mp3',  // place this in
+                                                 // <project_root>/android/app/src/main/res/raw/custom_sound.mp3
+                    vibrationPattern: [200, 1000, 500, 1000, 500],
+                })
+            }
+        })
+
+        Notifications.events().
+            registerNotificationReceivedForeground((notification: Notification, completion) => {
+                if (notification.payload['gcm.notification.body']) {
+                    this.toast('danger', 'Сообщение от устройства',
+                        notification.payload['gcm.notification.body'])
+                }
+
+                completion({ alert: true, sound: true, badge: false })
+            })
+
+        Notifications.events().
+            registerNotificationReceivedBackground((
+                notification: Notification,
+                completion: (response: NotificationBackgroundFetchResult) => void,
+            ) => {
+                // Calling completion on iOS with `alert: true` will present the native iOS inApp
+                // notification @ts-ignore
+                //@ts-ignore
+                completion({ alert: true, sound: true, badge: false })
+            })
+
+    }
+
+    onWebClientLogIn (email: string, name: string, authKey: string) {
+        this.toast(
+            'success',
+            'Вы успешно авторизовались!',
+            'Обновляем информацию о Ваших устройствах ...',
+        )
+        this.setState((prevState: IState) => {
+            prevState.webClientIsLogIn = true
+            prevState.webMyEmail = email
+            prevState.webMyName = name
+            prevState.webMyAuthKey = authKey
+            return prevState
+        })
+
+        Notifications.registerRemoteNotifications()
+
+        this.localStorage.saveAuthInfo(true, email, name, authKey)
+    }
+
+    onWebClientLogOut () {
+        this.setState((_prevState: IState) => {
+            return { webClientIsLogIn: false }
+        })
+        this.localStorage.saveIssetAuth(false)
+    }
+
+    toast (
+        type: MessageType,
+        title: string,
+        text?: string,
+        autoHide?: boolean,
+    ) {
+        console.log('toast', type, title, text)
+        const msgOptions: MessageOptions = {
+            message: title,
+            description: text,
+            type: type,
+            duration: 3500,
+            //renderFlashMessageIcon - можно использовать для рендера
+            autoHide: autoHide ? autoHide : true,
+        }
+        showMessage(msgOptions)
+    }
+
+    componentDidMount () {
+        //test devices, использовать если нет возможности добавить реальные устрйоства
+        // this.localStorage.saveDevices({491: {
+        //     myId: 491,
+        //     GUID: '7EF4E300-362C-4307-B302-824667EA2ED9',
+        //     type: 'STEN3',
+        // }, 490: {
+        //     myId: 490,
+        //     GUID: 'CE74BF49-8321-4991-823F-F4D6DA8AA97D',
+        //     type: 'yml-tr',
+        // }})
+
+        // this.localStorage.clear()
+        setTimeout(this.afterLoadDataFromLocalStorage.bind(this), 300)
+    }
+
+    private async afterLoadDataFromLocalStorage() {
+        const data: IStartLoadedFromLocalStorage|null = await this.localStorage.getAppInfo()
+        if (data === null) {
+            return
+        }
+
+        this.setState((_prevState: IState) => {
+            let currentDeviceId = _prevState.currentDeviceId
+            if (!data.devices || !data.devices[_prevState.currentDeviceId]) {
+                currentDeviceId = null
+            }
+            return {
+                devices: data.devices,
+                wifiNets: data.wifiNets,
+                currentDeviceId: currentDeviceId,
+                webClientIsLogIn: data.webClientIsLogIn,
+                webMyEmail: data.webMyEmail,
+                webMyName: data.webMyName,
+                webMyAuthKey: data.webMyAuthKey,
+            }
+        })
+    }
+
+    private async onCloseSettings() {
+        this.setState((_prevState: IState) => {
+            return { settingAction: null, currentInstalledVersion: null }
+        })
+    }
+
+    private async onSaveDeviceWifi (ssid: string, pass: string) {
+        const newWifiNets = { ...this.state.wifiNets }
+        newWifiNets[ssid] = pass
+        await this.localStorage.saveWifiNets(newWifiNets)
+        this.setState((_prevState: IState) => {
+            return { wifiNets: newWifiNets, settingAction: null }
+        })
+    }
+
+    private async afterDeviceAuth(id: number, guid: string, type: string) {
+        if (!this.state.webMyEmail) {
+            this.toast('danger', 'Для добавления устройства требуется активная авторизация')
+            return
+        }
+
+        const api = new WebApi(id, guid)
+        const response: IApiGoodResponse | IApiBadResponse = await api.attachDevice(this.state.webMyEmail)
+        if (response.ok === 0) {
+            if (response.error) {
+                this.toast('danger', response.error)
+            }
+            return
+        }
+
+        this.setState((_prevState: IState) => {
+            _prevState.devices[id] = {
+                myId: id,
+                GUID: guid,
+                type: type
+            }
+
+            return {
+                devices: _prevState.devices, //обновили список
+                currentDeviceId: id //выбрали устройство, которое откроется после закрытия настроек
+            }
+        }, () => {
+            this.localStorage.saveDevices(this.state.devices)
+        })
+    }
+
+    private renderSettings() {
+        return (
+            <SettingsMode
+                action={this.state.settingAction}
+                deviceId={this.state.currentDeviceId}
+                deviceType={this.state.currentDeviceType}
+                nextVersion={this.state.currentInstalledVersion}
+                attachedDevice={this.state.devices[this.state.currentDeviceId] ?? null}
+                wifiNets={this.state.wifiNets}
+                onToast={this.toast}
+                onAuth={this.afterDeviceAuth}
+                onCloseSettings={this.onCloseSettings}
+                onSaveWifi={this.onSaveDeviceWifi}
+                onReturnToDevices={this.returnToDevices}
+            />
+        )
+    }
+
+    private selectOneDevice(deviceId: number | null, deviceType: string) {
+        this.setState((_prevState: IState) => {
+            let settingAction = null
+            if (deviceId === null || !_prevState.devices[deviceId]) {
+                settingAction = SETTINGS_MODE_ACTION_ADD_DEVICE
+            }
+
+            return {
+                currentDeviceId: deviceId,
+                currentDeviceType: deviceType,
+                settingAction: settingAction
+            }
+        })
+    }
+
+    private onOpenWiFiSettings() {
+        this.setState((_prevState: IState) => {
+            return {
+                settingAction: SETTINGS_MODE_ACTION_SET_WIFI,
+                currentInstalledVersion: null
+            }
+        })
+    }
+
+    private onOpenInstallSoft(version: string) {
+        this.setState((_prevState: IState) => {
+            return {
+                settingAction: SETTINGS_MODE_ACTION_INSTALL_SOFT,
+                currentInstalledVersion: version
+            }
+        })
+    }
+
+    private returnToDevices() {
+        this.setState((_prevState: IState) => {
+            return {
+                currentDeviceId: null,
+                currentDeviceType: null,
+                settingAction: null,
+                currentInstalledVersion: null
+            }
+        })
+    }
+
+    private renderCurrentDevice() {
+        return (
+            <DeviceWrapper
+                savedDevice={this.state.devices[this.state.currentDeviceId]}
+                onToast={this.toast}
+                onBack={this.returnToDevices}
+                onOpenWiFiSettings={this.onOpenWiFiSettings}
+                onOpenInstallSoft={this.onOpenInstallSoft}
+            />
+        )
+    }
+
+    private renderDeviceList() {
+        return (<>
+            <DevicesTopBar
+                title="Ваши устройства"
+                onLogOut={this.onWebClientLogOut}
+            />
+            <DevicesList
+                savedDevices={this.state.devices}
+                apiAuthKey={this.state.webMyAuthKey}
+                onToast={this.toast}
+                onSelectDevice={this.selectOneDevice}
+            />
+        </>)
+    }
+
+    private renderMainContent() {
+        if (!this.state.webClientIsLogIn) {
+            return (
+                <FrontLogIn
+                    onToast={this.toast}
+                    onLogIn={this.onWebClientLogIn}
+                />
+            )
+        }
+
+        if (this.state.settingAction !== null) {
+            return this.renderSettings()
+        }
+
+        if (this.state.currentDeviceId && this.state.devices[this.state.currentDeviceId]) {
+            return this.renderCurrentDevice()
+        }
+
+        return this.renderDeviceList()
+    }
+
+    render () {
+        return (
+            <>
+                {this.renderMainContent()}
+                <FlashMessage position="top"/>
+            </>
+        )
+    }
+}
+
+export default NewApp

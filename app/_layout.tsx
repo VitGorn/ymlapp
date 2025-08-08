@@ -1,29 +1,41 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import React, {useEffect, useState} from 'react';
+import {
+    Provider as PaperProvider,
+} from 'react-native-paper';
+import {Appearance, View} from 'react-native';
 
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { getTheme, IAppTheme } from '@/components/theme'
+import NewApp from './(tabs)/index'
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const [loaded] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
+export default function RootLayout()  {
+    let [colorScheme, setColorScheme] = useState(Appearance.getColorScheme())
+    let [stenTheme, setStenTheme] = useState<IAppTheme>(getTheme(colorScheme))
 
-  if (!loaded) {
-    // Async font loading only occurs in development.
-    return null;
-  }
+    const updCurrentTheme = () => {
+        setStenTheme(getTheme(colorScheme))
+    }
+    const updCurrentColorScheme = () => {
+        setColorScheme(Appearance.getColorScheme())
+    }
 
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="+not-found" />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
+    useEffect(
+        () => {
+            Appearance.addChangeListener(updCurrentColorScheme)
+        },
+        []
+    )
+    useEffect(
+        () => {
+            updCurrentTheme()
+        },
+        [colorScheme]
+    )
+
+    return (
+        <PaperProvider theme={stenTheme}>
+            <View style={stenTheme.YmlStyles.mainContainer}>
+                <NewApp />
+            </View>
+        </PaperProvider>
+    )
 }

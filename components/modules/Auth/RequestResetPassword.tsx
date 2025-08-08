@@ -1,0 +1,120 @@
+import React, {useCallback, useEffect, useState} from 'react';
+import {
+    Button,
+    Card,
+    HelperText,
+    TextInput, useTheme,
+} from 'react-native-paper';
+import {useForm} from 'react-hook-form';
+
+import WebApi from "@/components/services/WebApi";
+import {
+    IApiBadResponse,
+    IApiGoodResponse,
+    TCbVoid,
+    TCbToast
+} from '@/components/types';
+import { IAppTheme } from '@/components/theme'
+
+interface IProps {
+    toast: TCbToast,
+    onCloseResetPassword: TCbVoid,
+    onDoneRequestResetPassword: TCbVoid,
+}
+
+export default function RequestResetPassword(props: IProps) {
+    let [isSubmitting, setIsSubmitting] = useState<boolean>(false)
+    const {YmlStyles} = useTheme<IAppTheme>()
+
+    const {
+        register,
+        handleSubmit,
+        setValue,
+        formState: { errors },
+    } = useForm();
+
+    const afterSendRequest = (data: IApiGoodResponse | IApiBadResponse) => {
+        setIsSubmitting(false)
+        if(data.ok===0) {
+            props.toast(
+                'danger',
+                'Ошибка при восстановлении пароля',
+                data.error ? data.error : 'Произошла системная ошибка. Обратитесь в тех.подержку'
+            )
+            return;
+        }
+        props.toast(
+            'success',
+            'Код для сброса пароля отправлен на ваш email',
+            'Если письма нет в почте, посмотрите в папке спам'
+        )
+        props.onDoneRequestResetPassword()
+    }
+
+    useEffect(() => {
+        register('email', {
+            required : 'Укажите, пожалуйста, Ваш email'
+        });
+    }, [register]);
+
+    const onSubmit = useCallback(formData => {
+        setIsSubmitting(true)
+        let webApi = new WebApi();
+        webApi.requestPasswordReset(formData.email).then(afterSendRequest)
+    }, []);
+    const onChangeField = useCallback(
+        name => text => {
+            setValue(name, text);
+        },
+        []
+    );
+
+    return (
+        <Card style={YmlStyles.successCard} mode="contained">
+            <Card.Title
+                title="Восстановление пароля"
+                titleStyle={YmlStyles.successCardTitle}
+            />
+            <Card.Content>
+                <TextInput
+                    mode="flat"
+                    label="Ваш email"
+                    error={!!errors?.email}
+                    autoCompleteType="text"
+                    placeholder="my@email.ru"
+                    onChangeText={onChangeField('email')}
+                    right={<TextInput.Icon icon="email" />}
+                />
+                <HelperText type="info" style={YmlStyles.successCardText}>
+                    На почту придет код для восстановления пароля
+                </HelperText>
+                <HelperText type="error" visible={!!errors?.email}>
+                    {errors?.email?.message}
+                </HelperText>
+            </Card.Content>
+            <Card.Actions>
+                <Button
+                    mode='contained'
+                    loading={isSubmitting}
+                    disabled={isSubmitting}
+                    icon="arrow-right-bold-circle"
+                    onPress={handleSubmit(onSubmit)}
+                    style={YmlStyles.successDarkBtn}
+                    textColor={YmlStyles.successDarkBtn.color}
+                >
+                    Отправить
+                </Button>
+            </Card.Actions>
+            <Card.Actions>
+                <Button
+                    mode='text'
+                    icon="arrow-left-bold-circle"
+                    onPress={props.onCloseResetPassword}
+                    textColor={YmlStyles.textBtnColor}
+                >
+                    Вернуться
+                </Button>
+            </Card.Actions>
+        </Card>
+    );
+}

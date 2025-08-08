@@ -1,0 +1,220 @@
+import { ScrollView } from 'react-native'
+import React, { useEffect, useState } from 'react'
+import {
+    ActivityIndicator,
+    Button, Card,
+    MD2Colors,
+    Modal,
+    Portal,
+    ProgressBar,
+    Text,
+    useTheme,
+} from 'react-native-paper'
+/*import {
+    activateKeepAwake,
+    deactivateKeepAwake,
+} from '@sayem314/react-native-keep-awake'*/
+import {
+    activate,
+    deactivate,
+} from 'react-native-keep-awake'
+
+//yml-c
+import { IAttachedDevice, TCbEndInstall, TCbToast, TCbVoid } from '@/components/types'
+import {
+    INSTALL_SOFT_STAGE_NONE,
+    INSTALL_SOFT_STAGE_START,
+    INSTALL_SOFT_STAGE_GET_LENGTH,
+    INSTALL_SOFT_STAGE_GET_CONTENT,
+    INSTALL_SOFT_STAGE_GET_START_SEND, INSTALL_SOFT_STAGE_RESULT,
+} from '@/app/(tabs)/consts'
+import { IAppTheme } from '@/components/theme'
+import YcBleEventEmitter from '@/components/services/bluetooth/YcBleEventEmitter'
+import BlueToothSender from '@/components/services/bluetooth/BlueToothSender'
+import {
+    YC_INSTALL_FATAL_ERROR,
+    YC_INSTALL_GET_SOFT_CONTENT,
+    YC_INSTALL_GET_SOFT_LENGTH,
+    YC_INSTALL_RESULT,
+    YC_INSTALL_SEND_SOFT_PART,
+    YC_INSTALL_START_SEND_CONTENT,
+    YcInstallFatalError,
+    YcInstallGetSoftLength,
+    YcInstallResult,
+    YcInstallSendSoftPart,
+} from '@/components/services/install/YcInstallEventEmitter'
+import YmlInstallSoft from '@/components/services/install/YmlInstallSoft';
+
+
+interface IProps {
+    device: IAttachedDevice | null,
+    bleEmitter: YcBleEventEmitter,
+    bleSender: BlueToothSender,
+    nextVersion: string,
+    onToast: TCbToast,
+    onReturnToDevices: TCbVoid,
+    onStartInstall: TCbVoid,
+    onEndInstall: TCbEndInstall
+}
+
+let softInstaller = new YmlInstallSoft()
+
+
+export default function UpdateSoftPage(props: IProps)  {
+    const {YmlStyles} = useTheme<IAppTheme>()
+
+    let [stage, setStage] = useState<number>(INSTALL_SOFT_STAGE_NONE)
+    let [softLength, setSoftLength] = useState<number>(0)
+    let [sendByte, setSendByte] = useState<number>(0)
+
+    const onSoftStartInstall = () => {
+        setStage(INSTALL_SOFT_STAGE_START)
+    }
+
+    const onSoftGetLength = (data: YcInstallGetSoftLength) => {
+        setStage(INSTALL_SOFT_STAGE_GET_LENGTH)
+        setSoftLength(data.length)
+    }
+
+    const onSoftGetContent = () => {
+        setStage(INSTALL_SOFT_STAGE_GET_CONTENT)
+    }
+
+    const onSoftStartSend = () => {
+        setStage(INSTALL_SOFT_STAGE_GET_START_SEND)
+    }
+
+    const onSoftPartSending = (data: YcInstallSendSoftPart) => {
+        setSendByte(data.sending)
+    }
+
+    const onError = (data: YcInstallFatalError) => {
+        deactivate()
+
+        props.onToast(
+            'danger',
+            'Установка прошивки завершилась ошибкой',
+            data.error
+        )
+        setStage(INSTALL_SOFT_STAGE_NONE)
+        setSoftLength(0)
+        setSendByte(0)
+    }
+
+    const onGetInstallResult = (data: YcInstallResult) => {
+        setStage(INSTALL_SOFT_STAGE_RESULT)
+        props.onEndInstall(data.result)
+
+        if (data.result) {
+            deactivate()
+            props.onToast(
+                'success',
+                'Установка завершена',
+                'Для завершения установки устройство будет перезагружено'
+            )
+        } else {
+            onError({
+                error: 'Произошла ошибка при записи прошивки в память контроллера. Повторите попытку'
+            })
+        }
+    }
+
+    const startSoftUpdate = () => {
+        activate()
+        onSoftStartInstall()
+        softInstaller.startUpdateSoft(props.nextVersion)
+        props.onStartInstall()
+    }
+
+    useEffect(
+        () => {
+            softInstaller.setBleSender(props.bleSender)
+            softInstaller.setBleEmitter(props.bleEmitter)
+            softInstaller.setDevice(props.device)
+
+            softInstaller.emitter.addListener(YC_INSTALL_GET_SOFT_LENGTH, onSoftGetLength)
+            softInstaller.emitter.addListener(YC_INSTALL_GET_SOFT_CONTENT, onSoftGetContent)
+            softInstaller.emitter.addListener(YC_INSTALL_START_SEND_CONTENT, onSoftStartSend)
+            softInstaller.emitter.addListener(YC_INSTALL_SEND_SOFT_PART, onSoftPartSending)
+            softInstaller.emitter.addListener(YC_INSTALL_FATAL_ERROR, onError)
+            softInstaller.emitter.addListener(YC_INSTALL_RESULT, onGetInstallResult)
+
+            return () => {
+                softInstaller.emitter.clearAllListeners()
+            }
+        },
+        []
+    )
+
+    const isStartedInstall = stage > INSTALL_SOFT_STAGE_NONE
+    return (
+        <ScrollView>
+            <Card style={YmlStyles.successCard} mode="contained">
+                <Card.Title
+                    title="Доступно обновление прошивки"
+                    titleStyle={YmlStyles.successCardTitle}
+                />
+                <Card.Content>
+                    <Text variant="bodyLarge" style={YmlStyles.successCardText}>
+                        Вы можете обновить прошивку до версии
+                          <Text style={{fontWeight:'bold'}}> {props.nextVersion}</Text>
+                    </Text>
+                </Card.Content>
+                <Card.Actions>
+                    <Button
+                        mode='contained'
+                        buttonColor={MD2Colors.blue600}
+                        style={[YmlStyles.successBtn,{marginTop:5}]}
+                        textColor={YmlStyles.successBtn.color}
+                        onPress={startSoftUpdate}
+                        disabled={false}
+                        icon="arrow-right-bold-circle"
+                    >
+                        Обновить
+                    </Button>
+                </Card.Actions>
+            </Card>
+            <Portal>
+                <Modal
+                    visible={isStartedInstall}
+                    dismissable={false}
+                    contentContainerStyle={YmlStyles.updateSoftModal}
+                >
+                    <Text variant="bodyLarge">Идет установка</Text>
+                    <Text variant="bodyMedium">Пожалуйста, не выключайте телефон и устройство...</Text>
+                    {(stage >= INSTALL_SOFT_STAGE_GET_LENGTH) &&
+                        <Text variant="bodyMedium">* Загружен размер новой прошивки {softLength ? (softLength/1000).toFixed(2)+' кБ' : '...'}</Text>
+                    }
+                    {(stage >= INSTALL_SOFT_STAGE_GET_CONTENT) &&
+                        <Text variant="bodyMedium">* Загружен код новой прошивки</Text>
+                    }
+                    {(stage >= INSTALL_SOFT_STAGE_GET_START_SEND) &&
+                        <Text variant="bodyMedium">* Отправляем прошивку в устройство</Text>
+                    }
+                    {(stage >= INSTALL_SOFT_STAGE_GET_START_SEND) &&
+                        <ProgressBar animatedValue={(sendByte/softLength)} color={MD2Colors.red500} />
+                    }
+                    {(stage != INSTALL_SOFT_STAGE_RESULT) &&
+                        <ActivityIndicator
+                            animating={true}
+                            color={MD2Colors.orange800}
+                            size={30}
+                            style={{ marginTop: 20 }}
+                        />
+                    }
+                    {(stage >= INSTALL_SOFT_STAGE_RESULT) &&
+                        <Button
+                            mode='contained'
+                            icon="arrow-right-bold-circle"
+                            onPress={props.onReturnToDevices}
+                            style={{...YmlStyles.successDarkBtn, marginTop:10, marginBottom: 10}}
+                            textColor={YmlStyles.successDarkBtn.color}
+                        >
+                            Вернуться к устройствам
+                        </Button>
+                    }
+                </Modal>
+            </Portal>
+        </ScrollView>
+    )
+}
