@@ -268,7 +268,6 @@ export default function Sten3Heater(props: IProps)  {
                             onToast={props.onToast}
                             onNeedUpdateDevice={props.onNeedUpdateDevice}
                         />
-
                     </List.Section>
                 </Card.Content>
             </Card>

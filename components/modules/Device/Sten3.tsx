@@ -325,7 +325,6 @@ export default function Sten3(props: IProps)  {
                             onToast={props.onToast}
                             onNeedUpdateDevice={props.onNeedUpdateDevice}
                         />
-
                     </List.Section>
                 </Card.Content>
             </Card>

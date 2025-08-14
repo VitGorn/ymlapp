@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {
-    Provider as PaperProvider,
+    PaperProvider,
 } from 'react-native-paper';
 import {Appearance, View} from 'react-native';
 
@@ -33,9 +33,9 @@ export default function RootLayout()  {
 
     return (
         <PaperProvider theme={stenTheme}>
-            <View style={stenTheme.YmlStyles.mainContainer}>
-                <NewApp />
-            </View>
+                <View style={stenTheme.YmlStyles.mainContainer}>
+                    <NewApp />
+                </View>
         </PaperProvider>
     )
 }

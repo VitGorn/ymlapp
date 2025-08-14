@@ -321,7 +321,6 @@ export default function YmlTr(props: IProps)  {
                             onToast={props.onToast}
                             onNeedUpdateDevice={props.onNeedUpdateDevice}
                         />
-
                     </List.Section>
                 </Card.Content>
             </Card>
