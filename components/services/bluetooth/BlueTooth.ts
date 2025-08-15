@@ -9,7 +9,8 @@ import {
     DeviceId,
     State,
 } from 'react-native-ble-plx'
-import { Permission, PERMISSIONS, requestMultiple } from 'react-native-permissions'
+//import { Permission, PERMISSIONS, requestMultiple } from 'react-native-permissions'
+import * as Permissions from 'expo-location';
 import Geolocation from 'react-native-geolocation-service'
 
 //yml
@@ -38,16 +39,12 @@ export default class BlueTooth {
 
     public myRequestMtu: number = 20
 
-    private permissions_android_lt_12: Permission[] = [
-        PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION,
-    ]
-
-    private permissions_android_gte_12: Permission[] = [
-        PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION,
-        PERMISSIONS.ANDROID.BLUETOOTH_ADVERTISE,
-        PERMISSIONS.ANDROID.BLUETOOTH_SCAN,
-        PERMISSIONS.ANDROID.BLUETOOTH_CONNECT,
-    ]
+    /*private permissions_android_lt_12 = [
+        Permissions.LOCATION_FOREGROUND,
+    ];
+    private permissions_android_gte_12= [
+        Permissions.LOCATION_FOREGROUND,
+    ];*/
 
     private readonly BleManager: BleManager
     private YmlLocalStorage: YmlLocalStorage
@@ -156,19 +153,24 @@ export default class BlueTooth {
      */
     private async checkPermissions () {
         let error = ''
-        let currentNeedPermissions = this.permissions_android_lt_12
+        /*let currentNeedPermissions = this.permissions_android_lt_12
         if (Platform.OS === 'android' && Platform.Version >= 31) {
             currentNeedPermissions = this.permissions_android_gte_12
-        }
-        const result = await requestMultiple(currentNeedPermissions)
+        }*/
         let allResults = true
+        //const result = await requestMultiple(currentNeedPermissions)
+        /*const result = await Permissions.getAsync(Permissions.LOCATION_FOREGROUND);
         for (const key in currentNeedPermissions) {
-            if (result[currentNeedPermissions[key]] !== 'granted') {
+            if (result[currentNeedPermissions[key]]?.status !== 'granted') {
                 error = 'Платформа - ' + Platform.Version + '. Разрешение - ' +
                     currentNeedPermissions[key].toString()
                 allResults = false
                 break
             }
+        }*/
+        const { status } = await Permissions.requestForegroundPermissionsAsync();
+        if (status !== 'granted'){
+            allResults = false
         }
 
         if (!allResults) {

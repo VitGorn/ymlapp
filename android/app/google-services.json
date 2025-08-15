@@ -1,0 +1,127 @@
+{
+  "project_info": {
+    "project_number": "80430524499",
+    "firebase_url": "https://yml-control.firebaseio.com",
+    "project_id": "yml-control",
+    "storage_bucket": "yml-control.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:80430524499:android:54a8a682cb44c991687ea6",
+        "android_client_info": {
+          "package_name": "com.example.yml"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "80430524499-93s268t184f4aaej9fbbv4njnceecku9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDN_PFQ8BCZOpM1m1IvJWYKt7BHmYbkgJI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "80430524499-93s268t184f4aaej9fbbv4njnceecku9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:80430524499:android:635d16849bd4a8d6687ea6",
+        "android_client_info": {
+          "package_name": "com.ymlcontrol.all"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "80430524499-93s268t184f4aaej9fbbv4njnceecku9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDN_PFQ8BCZOpM1m1IvJWYKt7BHmYbkgJI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "80430524499-93s268t184f4aaej9fbbv4njnceecku9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:80430524499:android:1add19948630f123687ea6",
+        "android_client_info": {
+          "package_name": "com.ymlcontrol.sten1"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "80430524499-93s268t184f4aaej9fbbv4njnceecku9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDN_PFQ8BCZOpM1m1IvJWYKt7BHmYbkgJI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "80430524499-93s268t184f4aaej9fbbv4njnceecku9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:80430524499:android:6032c6d59f27e79e687ea6",
+        "android_client_info": {
+          "package_name": "com.ymlcontrolcomapp.yml"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "80430524499-93s268t184f4aaej9fbbv4njnceecku9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDN_PFQ8BCZOpM1m1IvJWYKt7BHmYbkgJI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "80430524499-93s268t184f4aaej9fbbv4njnceecku9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

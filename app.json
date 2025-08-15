@@ -20,12 +20,11 @@
         }
       ],
       [
-        "react-native-permissions",
+        "react-native-ble-plx",
         {
-          "iosPermissions": [
-            "Bluetooth",
-            "LocationWhenInUse"
-          ]
+          "isBackgroundEnabled": true,
+          "modes": ["peripheral", "central"],
+          "bluetoothAlwaysPermission": "Allow $(PRODUCT_NAME) to connect to bluetooth devices"
         }
       ]
     ],
@@ -48,7 +47,6 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.VIBRATE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
-
         "android.permission.INTERNET",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
