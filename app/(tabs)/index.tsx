@@ -6,6 +6,7 @@ import {
     Notifications,
     Registered,
 } from 'react-native-notifications'
+//import * as firebase from 'expo-firebase-app'
 import { Platform } from 'react-native'
 
 //yml-c services
@@ -50,6 +51,8 @@ interface IState {
     //navigation
     settingAction: string | null,
 }
+
+//firebase.initializeApp();
 
 class NewApp extends Component<any, IState> {
 
