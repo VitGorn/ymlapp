@@ -10,6 +10,7 @@
     "newArchEnabled": true,
     "plugins": [
       "expo-router",
+      "expo-notifications",
       [
         "expo-splash-screen",
         {
@@ -23,13 +24,18 @@
         "react-native-ble-plx",
         {
           "isBackgroundEnabled": true,
-          "modes": ["peripheral", "central"],
+          "modes": [
+            "peripheral",
+            "central"
+          ],
           "bluetoothAlwaysPermission": "Allow $(PRODUCT_NAME) to connect to bluetooth devices"
         }
       ]
     ],
     "ios": {
       "supportsTablet": true,
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "bundleIdentifier": "com.ymlcontrol.all",
       "infoPlist": {
         "NSBluetoothAlwaysUsageDescription": "[REASON]",
         "NSLocationWhenInUseUsageDescription": "[REASON]"
@@ -41,6 +47,7 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
+      "googleServicesFile": "./google-services.json",
       "package": "com.ymlcontrol.all",
       "permissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -79,6 +86,12 @@
     },
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "237fae6a-1a95-432e-b928-04c06091fc07"
+      }
     }
   }
 }

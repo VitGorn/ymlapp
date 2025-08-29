@@ -3,7 +3,7 @@
     "project_number": "80430524499",
     "firebase_url": "https://yml-control.firebaseio.com",
     "project_id": "yml-control",
-    "storage_bucket": "yml-control.appspot.com"
+    "storage_bucket": "yml-control.firebasestorage.app"
   },
   "client": [
     {
