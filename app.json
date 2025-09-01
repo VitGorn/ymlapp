@@ -10,7 +10,14 @@
     "newArchEnabled": true,
     "plugins": [
       "expo-router",
-      "expo-notifications",
+      [
+        "expo-notifications",
+
+        {
+          "defaultChannel": "YMLC",
+          "enableBackgroundRemoteNotifications": true
+        }
+      ],
       [
         "expo-splash-screen",
         {
