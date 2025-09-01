@@ -36,7 +36,7 @@ import {
     initializeApp,
     getApp
 } from '@react-native-firebase/app'
-import {
+/*import {
     setBackgroundMessageHandler,
     onMessage,
     onNotificationOpenedApp,
@@ -44,15 +44,15 @@ import {
     getToken,
     requestPermission,
     onTokenRefresh
-} from '@react-native-firebase/messaging'
+} from '@react-native-firebase/messaging'*/
 
-/*import * as Device from 'expo-device';
+import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
-        shouldPlaySound: false,
+        shouldPlaySound: true,
         shouldSetBadge: false,
         shouldShowBanner: true,
         shouldShowList: true,
@@ -66,11 +66,13 @@ function handleRegistrationError(errorMessage: string) {
 
 async function registerForPushNotificationsAsync() {
     if (Platform.OS === 'android') {
-        await Notifications.setNotificationChannelAsync('YML', {
-            name: 'YML',
-            importance: Notifications.AndroidImportance.MAX,
-            vibrationPattern: [0, 250, 250, 250],
-            lightColor: '#FF231F7C',
+        await Notifications.setNotificationChannelAsync('YMLC', {
+            name: 'YML Control',
+            importance: 5,
+            sound: 'default',
+            enableVibrate: true,
+            enableLights: true,
+            vibrationPattern: [200, 1000, 500, 1000, 500],
         });
     }
 
@@ -85,7 +87,7 @@ async function registerForPushNotificationsAsync() {
             handleRegistrationError('Разрешение не предоставлено для сообщений!');
             return;
         }
-        const projectId = "93c303b1-7255-423f-b1aa-3c45bfabac6b"
+        const projectId = "237fae6a-1a95-432e-b928-04c06091fc07"
         //    Constants?.expoConfig?.extra?.eas?.package ?? Constants?.easConfig?.projectId;
         if (!projectId) {
             handleRegistrationError('ID проекта не найдено');
@@ -96,7 +98,6 @@ async function registerForPushNotificationsAsync() {
                     projectId,
                 })
             ).data;
-            console.log(pushTokenString);
             return pushTokenString;
         } catch (e: unknown) {
             handleRegistrationError(`${e}`);
@@ -104,24 +105,8 @@ async function registerForPushNotificationsAsync() {
     } else {
         handleRegistrationError('Необходимо использовать физическое устройство');
     }
-}*/
-
-// Проверка уведомления при запуске приложения
-export const checkInitialNotification = async () => {
-    try {
-        const remoteMessage = await getInitialNotification();
-        if (remoteMessage) {
-            console.log('📱 INITIAL NOTIFICATION:', remoteMessage);
-            console.log('Title:', remoteMessage.notification?.title);
-            console.log('Body:', remoteMessage.notification?.body);
-            console.log('Data:', remoteMessage.data);
-        } else {
-            console.log('📱 Нет начального уведомления');
-        }
-    } catch (error) {
-        console.error('❌ Ошибка проверки начального уведомления:', error);
-    }
 }
+
 interface IState {
 
     //one device
@@ -183,117 +168,28 @@ class NewApp extends Component<any, IState> {
 
         this.localStorage = new YmlLocalStorage()
         console.log('deviceToken')
-        try {
 
-            // Инициализация Firebase
-           /* const initializeFirebase = async () => {
-                try {
-                    if (!getApp()) {
-                        await initializeApp();
-                    }
-                } catch (error) {
-                    console.log('Firebase уже инициализирован или ошибка:', error.message);
-                }
-            }
+        const notificationListener = Notifications.addNotificationReceivedListener(notification => {
+            this.toast('danger', 'Сообщение от устройства',notification.toString())
+            console.log('notification',notification);
+            //                setNotification(notification);
+        })
 
-            initializeFirebase()*/
+        const responseListener = Notifications.addNotificationResponseReceivedListener(response => {
+            console.log('response', response);
+        })
 
-                // Обработчик фоновых сообщений
-                setBackgroundMessageHandler(async (remoteMessage) => {
-                    console.log('📱 BACKGROUND MESSAGE RECEIVED:', remoteMessage);
-                    console.log('Title:', remoteMessage.notification?.title);
-                    console.log('Body:', remoteMessage.notification?.body);
-                    console.log('Data:', remoteMessage.data);
-
-                    // ВАЖНО: Всегда возвращайте Promise.resolve()
-                    //return Promise.resolve();
-                }
-
-                // Обработчик сообщений в foreground
-                const unsubscribeForeground = onMessage((remoteMessage) => {
-                    console.log('📱 FOREGROUND MESSAGE RECEIVED:', remoteMessage);
-                    console.log('Title:', remoteMessage.notification?.title);
-                    console.log('Body:', remoteMessage.notification?.body);
-                    console.log('Data:', remoteMessage.data);
-                })
-
-                // Обработчик обновления токена
-                const unsubscribeTokenRefresh = onTokenRefresh((newToken) => {
-                    console.log('📱 FCM TOKEN REFRESHED:', newToken);
-                })
-
-                return {
-                    unsubscribeForeground,
-                    //unsubscribeOpened,
-                    unsubscribeTokenRefresh
-                }
-            }
-            // Настройка обработчиков
-            const unsubscribes = setupNotificationHandlers();
-
-            // Проверка начального уведомления
-            //checkInitialNotification();
-
-            // Получение FCM токена
-            const getFCMTokenAndSetup = async () => {
-                try {
-                    // Запрашиваем разрешение на уведомления
-                    const authStatus = await requestPermission();
-                    const enabled = authStatus === 1 || authStatus === 2;
-
-                    if (enabled) {
-                        console.log('✅ Уведомления разрешены');
-                    } else {
-                        console.log('❌ Уведомления запрещены');
-                        return null;
-                    }
-                    // Получаем FCM токен
-                    const fcmToken = await getToken();
-                    if (fcmToken) {
-                        console.log('🔑 FCM TOKEN:', fcmToken);
-                        return fcmToken;
-                    } else {
-                        console.log('❌ Не удалось получить FCM токен');
-                        return null;
-                    }
-                } catch (error) {
-                    console.error('❌ Ошибка получения FCM токена:', error);
-                    return null;
-                }
-            }
-
-            // Получение FCM токена
-            const token = getFCMTokenAndSetup();
-
-            if (token) {
-                console.log(token)
-            } else {
-                console.log('Не удалось получить FCM токен');
-            }
-
-        } catch (error) {
-            console.error('❌ Ошибка инициализации:', error);
+        registerForPushNotificationsAsync()
+        .then(token => {
+            const api = new WebApi()
+            api.setAuthKey(this.state.webMyAuthKey)
+            api.saveNotyToken(token)
+            console.log(token)
         }
-
-        /*registerForPushNotificationsAsync()
-        .then(token =>
-            {const api = new WebApi()
-                api.setAuthKey(this.state.webMyAuthKey)
-                api.saveNotyToken(token)}
-           {console.log(token)}
         )
         .catch((error: any) =>
             {this.toast('danger', 'Ошибка', error)}
         )
-        const notificationListener = Notifications.addNotificationReceivedListener(notification => {
-                        this.toast('danger', 'Сообщение от устройства',notification)
-            console.log(notification);
-                        //                setNotification(notification);
-        })
-
-        const responseListener = Notifications.addNotificationResponseReceivedListener(response => {
-            console.log(response);
-        })*/
 
         // Request permissions on iOS, refresh token on Android
         //Notifications.events().registerRemoteNotificationsRegistered((event: Registered) => {
