@@ -14,7 +14,7 @@
         "expo-notifications",
 
         {
-          "defaultChannel": "YMLC",
+          "defaultChannel": "default",
           "enableBackgroundRemoteNotifications": true
         }
       ],
@@ -69,6 +69,7 @@
         "android.permission.BLUETOOTH_ADVERTISE",
         "android.permission.BLUETOOTH_SCAN",
         "android.permission.Permissions.NOTIFICATIONS",
+        "android.permission.Permissions.POST_NOTIFICATIONS",
         "android.permission.BLUETOOTH_CONNECT"
       ],
       "uses-feature": [

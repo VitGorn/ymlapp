@@ -52,8 +52,9 @@ import Constants from 'expo-constants';
 
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
+        shouldShowAlert:true,
         shouldPlaySound: true,
-        shouldSetBadge: false,
+        shouldSetBadge: true,
         shouldShowBanner: true,
         shouldShowList: true,
     }),
@@ -66,13 +67,14 @@ function handleRegistrationError(errorMessage: string) {
 
 async function registerForPushNotificationsAsync() {
     if (Platform.OS === 'android') {
-        await Notifications.setNotificationChannelAsync('YMLC', {
+        await Notifications.setNotificationChannelAsync('default', {
             name: 'YML Control',
             importance: 5,
             sound: 'default',
             enableVibrate: true,
             enableLights: true,
-            vibrationPattern: [200, 1000, 500, 1000, 500],
+            //enableSounds: true,
+            vibrationPattern: [0, 250, 250, 250],
         });
     }
 
@@ -169,18 +171,19 @@ class NewApp extends Component<any, IState> {
         this.localStorage = new YmlLocalStorage()
         console.log('deviceToken')
 
-        const notificationListener = Notifications.addNotificationReceivedListener(notification => {
-            this.toast('danger', 'Сообщение от устройства',notification.toString())
-            console.log('notification',notification);
-            //                setNotification(notification);
-        })
-
-        const responseListener = Notifications.addNotificationResponseReceivedListener(response => {
-            console.log('response', response);
-        })
-
         registerForPushNotificationsAsync()
         .then(token => {
+
+           const notificationListener = Notifications.addNotificationReceivedListener(notification => {
+               this.toast('danger', 'Сообщение от устройства',notification.toString())
+               console.log('notification',notification);
+                    //                setNotification(notification);
+           })
+
+           const responseListener = Notifications.addNotificationResponseReceivedListener(response => {
+               console.log('response', response);
+           })
+
             const api = new WebApi()
             api.setAuthKey(this.state.webMyAuthKey)
             api.saveNotyToken(token)
