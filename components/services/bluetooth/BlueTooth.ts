@@ -22,7 +22,7 @@ import {
     CHARACTERISTIC_MY_ID,
     CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART_OK,
     CHARACTERISTIC_WIFI_SETTINGS,
-} from '@/app/(tabs)/consts'
+} from '@/components/consts'
 import YcBleEventEmitter, {
     YC_BLE_EVENT_CHANGE_AUTH,
     YC_BLE_EVENT_CHANGE_CONNECTED,

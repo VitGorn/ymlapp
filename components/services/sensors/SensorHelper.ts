@@ -5,7 +5,7 @@ import {
     SENSOR_TYPE_WIRELESS_OUT_TEMP,
     SENSOR_TYPE_WIRELESS_ROOM_TEMP,
     SENSOR_TYPE_WIRELESS_WATER_TEMP,
-} from '@/app/(tabs)/consts'
+} from '@/components/consts'
 
 export default class SensorHelper {
 

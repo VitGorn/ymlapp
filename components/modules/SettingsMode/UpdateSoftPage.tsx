@@ -27,7 +27,7 @@ import {
     INSTALL_SOFT_STAGE_GET_LENGTH,
     INSTALL_SOFT_STAGE_GET_CONTENT,
     INSTALL_SOFT_STAGE_GET_START_SEND, INSTALL_SOFT_STAGE_RESULT,
-} from '@/app/(tabs)/consts'
+} from '@/components/consts'
 import { IAppTheme } from '@/components/theme'
 import YcBleEventEmitter from '@/components/services/bluetooth/YcBleEventEmitter'
 import BlueToothSender from '@/components/services/bluetooth/BlueToothSender'

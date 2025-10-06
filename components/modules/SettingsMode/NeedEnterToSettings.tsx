@@ -9,7 +9,7 @@ import {
     SETTINGS_MODE_ACTION_ADD_DEVICE,
     SETTINGS_MODE_ACTION_INSTALL_SOFT,
     SETTINGS_MODE_ACTION_SET_WIFI,
-} from '@/app/(tabs)/consts'
+} from '@/components/consts'
 
 
 interface IProps {

@@ -1,41 +1,10 @@
-import React, {useEffect, useState} from 'react';
-import {
-    PaperProvider,
-} from 'react-native-paper';
-import {Appearance, View} from 'react-native';
+import { Stack } from 'expo-router';
+import React from 'react';
 
-import { getTheme, IAppTheme } from '@/components/theme'
-import NewApp from './(tabs)/index'
-
-export default function RootLayout()  {
-    let [colorScheme, setColorScheme] = useState(Appearance.getColorScheme())
-    let [stenTheme, setStenTheme] = useState<IAppTheme>(getTheme(colorScheme))
-
-    const updCurrentTheme = () => {
-        setStenTheme(getTheme(colorScheme))
-    }
-    const updCurrentColorScheme = () => {
-        setColorScheme(Appearance.getColorScheme())
-    }
-
-    useEffect(
-        () => {
-            Appearance.addChangeListener(updCurrentColorScheme)
-        },
-        []
-    )
-    useEffect(
-        () => {
-            updCurrentTheme()
-        },
-        [colorScheme]
-    )
-
+export default function Layout() {
     return (
-        <PaperProvider theme={stenTheme}>
-                <View style={stenTheme.YmlStyles.mainContainer}>
-                    <NewApp />
-                </View>
-        </PaperProvider>
-    )
+        <Stack>
+            <Stack.Screen name="index" options={{ title: 'Home' }} />
+        </Stack>
+    );
 }

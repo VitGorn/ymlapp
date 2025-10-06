@@ -25,7 +25,7 @@ import {
     SETTINGS_MODE_ACTION_ADD_DEVICE,
     SETTINGS_MODE_ACTION_INSTALL_SOFT,
     SETTINGS_MODE_ACTION_SET_WIFI,
-} from './consts'
+} from '@/components/consts'
 import FrontLogIn from '@/components/modules/Auth/FrontLogIn'
 import DevicesTopBar from '@/components/modules/Devices/DevicesTopBar'
 import DevicesList from '@/components/modules/Devices/DevicesList'

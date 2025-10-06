@@ -10,7 +10,7 @@ import {
     CHARACTERISTIC_SOFT_INSTALL_STOP,
     CHARACTERISTIC_SOFT_NEW_VERSION_LENGTH,
     CHARACTERISTIC_WIFI_SETTINGS,
-} from '@/app/(tabs)/consts'
+} from '@/components/consts'
 
 
 export default class BlueToothSender {
