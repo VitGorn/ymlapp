@@ -1,17 +1,2 @@
- LOG  yml-tr
- LOG  YML-TR
- LOG  null
- ERROR  Your app just crashed. See the error below.
-java.lang.IncompatibleClassChangeError: Found interface com.google.android.gms.location.FusedLocationProviderClient, but class was expected (declaration of 'c
-om.google.android.gms.location.FusedLocationProviderClient' appears in /data/app/~~fbgKrD1RbnxEzNl6_BjG5A==/com.ymlcontrol.all--_gyQz5bS5-breEyIC2qjA==/base.apk!classes6.dex)
-  com.agontuk.RNFusedLocation.FusedLocationProvider.getCurrentLocation(FusedLocationProvider.java:97)
-  com.agontuk.RNFusedLocation.RNFusedLocationModule.getCurrentPosition(RNFusedLocationModule.java:112)
-  com.facebook.jni.NativeRunnable.run(Native Method)
-  android.os.Handler.handleCallback(Handler.java:938)
-  android.os.Handler.dispatchMessage(Handler.java:99)
-  com.facebook.react.bridge.queue.MessageQueueThreadHandler.dispatchMessage(MessageQueueThreadHandler.kt:20)
-  android.os.Looper.loop(Looper.java:236)
-  com.facebook.react.bridge.queue.MessageQueueThreadImpl$Companion.startNewBackgroundThread$lambda$1(MessageQueueThreadImpl.kt:175)
-  com.facebook.react.bridge.queue.MessageQueueThreadImpl$Companion.$r8$lambda$ldnZnqelhYFctGaUKkOKYj5rxo4(Unknown Source:0)
-  com.facebook.react.bridge.queue.MessageQueueThreadImpl$Companion$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
-  java.lang.Thread.run(Thread.java:923)
+ Make sure to complete the guide at https://docs.expo.dev/push-notifications/fcm-credentials/ : Default FirebaseApp is not initialized in this process com.ymlcontrol.all. Make sure to call FirebaseApp.initializeApp(Context) first.]
+ ERROR  Warning: Error: Objects are not valid as a React child (found: [object Error]). If you meant to render a collection of children, use an array instead.

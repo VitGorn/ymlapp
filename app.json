@@ -10,7 +10,14 @@
     "newArchEnabled": true,
     "plugins": [
       "expo-router",
-      "expo-notifications",
+      [
+        "expo-notifications",
+
+        {
+          "defaultChannel": "default",
+          "enableBackgroundRemoteNotifications": true
+        }
+      ],
       [
         "expo-splash-screen",
         {
@@ -62,6 +69,7 @@
         "android.permission.BLUETOOTH_ADVERTISE",
         "android.permission.BLUETOOTH_SCAN",
         "android.permission.Permissions.NOTIFICATIONS",
+        "android.permission.Permissions.POST_NOTIFICATIONS",
         "android.permission.BLUETOOTH_CONNECT"
       ],
       "uses-feature": [
