@@ -171,28 +171,25 @@ class NewApp extends Component<any, IState> {
         this.localStorage = new YmlLocalStorage()
         console.log('deviceToken')
 
-        registerForPushNotificationsAsync()
-        .then(token => {
+        registerForPushNotificationsAsync().then(token => {
 
-           const notificationListener = Notifications.addNotificationReceivedListener(notification => {
-               this.toast('danger', 'Сообщение от устройства',notification.toString())
-               console.log('notification',notification);
-                    //                setNotification(notification);
-           })
+            Notifications.addNotificationReceivedListener( (notification) => {
+                this.toast('danger', 'Сообщение от устройства', notification.toString())
+                console.log('notification', notification)
+                //setNotification(notification);
+            })
 
-           const responseListener = Notifications.addNotificationResponseReceivedListener(response => {
-               console.log('response', response);
-           })
+            Notifications.addNotificationResponseReceivedListener( (response) => {
+                console.log('response', response)
+            })
 
             const api = new WebApi()
             api.setAuthKey(this.state.webMyAuthKey)
             api.saveNotyToken(token)
             console.log(token)
-        }
-        )
-        .catch((error: any) =>
-            {this.toast('danger', 'Ошибка', error)}
-        )
+        }).catch((error: any) => {
+                this.toast('danger', 'Ошибка', error)
+        })
 
         // Request permissions on iOS, refresh token on Android
         //Notifications.events().registerRemoteNotificationsRegistered((event: Registered) => {
