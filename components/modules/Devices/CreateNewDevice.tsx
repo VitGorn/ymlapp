@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import {
     Button,
     Card,
@@ -9,15 +9,16 @@ import {
 import { View } from 'react-native'
 
 //yml-c components
-import { TCbSelectDeviceType, TCbToast } from '@/components/types'
+import { TCbSelectDeviceType } from '@/components/types'
 import { IAppTheme } from '@/components/theme'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
     onSelectType: TCbSelectDeviceType,
-    onToast: TCbToast
 }
 
 export default function CreateNewDevice(props: IProps)  {
+    const ctx = useContext(YmlAppContext)!
     const {YmlStyles, colors} = useTheme<IAppTheme>()
 
     const [openForm, setOpenForm] = useState<boolean>(false)
@@ -29,7 +30,7 @@ export default function CreateNewDevice(props: IProps)  {
 
     const onSubmit = () => {
         if (!selectedType) {
-            props.onToast(
+            ctx.toaster.send(
                 'danger',
                 'Ошибка при добавлении устройства',
                 'Пожалуйста, укажите тип устройства'

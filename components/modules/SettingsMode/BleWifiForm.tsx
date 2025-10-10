@@ -16,6 +16,11 @@ interface IProps {
     onCancelWifiSettings: () => void,
 }
 
+interface IBleWifiFormData {
+    ssid: string
+    pass: string
+}
+
 const wifiService = new WifiService()
 
 export default function BleWifiForm(props: IProps)  {
@@ -29,7 +34,7 @@ export default function BleWifiForm(props: IProps)  {
         control,
         handleSubmit,
         formState: {errors},
-    } = useForm();
+    } = useForm<IBleWifiFormData>();
 
     useEffect(() => {
         wifiService.loadInfo().then(() => {
@@ -41,7 +46,7 @@ export default function BleWifiForm(props: IProps)  {
     }, []);
 
 
-    const onSubmit = useCallback(formData => {
+    const onSubmit = useCallback((formData: IBleWifiFormData) => {
         setIsSubmitting(true)
         props.onChangeWifiSettings(
             formData.ssid,
@@ -51,7 +56,7 @@ export default function BleWifiForm(props: IProps)  {
 
 
 
-    const selectOldWifi = (ssid, pass) => {
+    const selectOldWifi = (ssid: string, pass: string) => {
         props.onChangeWifiSettings(ssid, pass)
     }
 
@@ -137,7 +142,6 @@ export default function BleWifiForm(props: IProps)  {
                                 mode="flat"
                                 label="Название сети"
                                 error={!!errors?.ssid}
-                                autoCompleteType="text"
                                 placeholder="myWiFINet"
                                 onChangeText={onChange}
                                 value={value}
@@ -195,7 +199,6 @@ export default function BleWifiForm(props: IProps)  {
                                     error={!!errors?.pass}
                                     onChangeText={onChange}
                                     value={value}
-                                    autoCompleteType="pass"
                                     right={<TextInput.Icon
                                         icon={useSecureField ? "eye" : "eye-off"}
                                         onPress={() => {

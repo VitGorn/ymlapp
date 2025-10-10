@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import {
     Card,
     useTheme
@@ -12,7 +12,6 @@ import {
     IApiClientDevicesResponse,
     IClientDevice,
     TCbSelectDevice,
-    TCbToast,
     TDevicesList,
 } from '@/components/types'
 import WebApi from '@/components/services/WebApi'
@@ -23,16 +22,16 @@ import AccountSettings from '@/components/modules/Devices/AccountSettings'
 import YmlTrBlock from '@/components/modules/Devices/YmlTrBlock'
 import Sten3Block from '@/components/modules/Devices/Sten3Block'
 import Sten3HeaterBlock from '@/components/modules/Devices/Sten3HeaterBlock'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
     savedDevices: TDevicesList,
     apiAuthKey: string | false,
-    onToast: TCbToast,
     onSelectDevice: TCbSelectDevice,
 }
 
 export default function DevicesList(props: IProps)  {
-
+    const ctx = useContext(YmlAppContext)!
     const {YmlStyles} = useTheme<IAppTheme>()
 
     let [inLoadDevices, setInLoadDevices] = useState<boolean>(true)
@@ -49,7 +48,7 @@ export default function DevicesList(props: IProps)  {
         webApi.setAuthKey(props.apiAuthKey)
         webApi.loadClientDevices().then((data: IApiClientDevicesResponse|IApiBadResponse) => {
             if (data.ok === 0) {
-                props.onToast(
+                ctx.toaster.send(
                     'danger',
                     'Ошибка при получении списка устройств',
                     data.error ? data.error : 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку'
@@ -128,11 +127,9 @@ export default function DevicesList(props: IProps)  {
             {loadedDevices.map(showOneDeviceBlock)}
             <CreateNewDevice
                 onSelectType={createNewDeviceByType}
-                onToast={props.onToast}
             />
             <AccountSettings
                 apiAuthKey={props.apiAuthKey}
-                onToast={props.onToast}
             />
         </ScrollView>
     )

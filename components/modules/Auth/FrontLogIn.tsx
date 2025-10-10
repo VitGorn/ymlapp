@@ -1,12 +1,13 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react'
 
 //yml-c components
 import CheckEmailForm from '@/components/modules/Auth/CheckEmailForm';
 import PasswordAndActivation from '@/components/modules/Auth/PasswordAndActivation';
-import {TCbToast} from '@/components/types';
+import { View } from 'react-native'
+import { useTheme } from 'react-native-paper'
+import { IAppTheme } from '@/components/theme'
 
 interface IProps {
-    onToast: TCbToast,
     onLogIn: (email: string, userName: string, authKey: string) => void
 }
 
@@ -14,6 +15,8 @@ const LOG_IN_STAGE_EMAIL = 1
 const LOG_IN_STAGE_PASSWORD = 2
 
 export default function FrontLogIn(props: IProps) {
+
+    const {YmlStyles} = useTheme<IAppTheme>()
 
     let [currentStage, setCurrentStage] = useState(LOG_IN_STAGE_EMAIL)
     let [selectedEmail, setSelectedEmail] = useState('')
@@ -45,24 +48,26 @@ export default function FrontLogIn(props: IProps) {
 
     if (currentStage === LOG_IN_STAGE_EMAIL) {
         return (
-            <CheckEmailForm
-                title="Авторизация"
-                onToast={props.onToast}
-                onDone={_onCheckEmail}
-            />
+            <View style={YmlStyles.smallContainer}>
+                <CheckEmailForm
+                    title="Авторизация"
+                    onDone={_onCheckEmail}
+                />
+            </View>
         )
     }
 
     if (currentStage === LOG_IN_STAGE_PASSWORD) {
         return (
-            <PasswordAndActivation
-                selectedEmail={selectedEmail}
-                isNewUser={isNewUser}
-                isActivatedUser={isActivatedUser}
-                onToast={props.onToast}
-                onDone={_onLogIn}
-                onBack={_getEmailStage}
-            />
+            <View style={YmlStyles.smallContainer}>
+                <PasswordAndActivation
+                    selectedEmail={selectedEmail}
+                    isNewUser={isNewUser}
+                    isActivatedUser={isActivatedUser}
+                    onDone={_onLogIn}
+                    onBack={_getEmailStage}
+                />
+            </View>
         )
     }
     return

@@ -1,20 +1,20 @@
-import React, {useState} from 'react';
+import React, { useContext, useState } from 'react'
 import {Button, Card, Text, useTheme} from 'react-native-paper';
 
 import WebApi from "@/components/services/WebApi";
-import {TCbToast} from '@/components/types';
 import { IAppTheme } from '@/components/theme'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
     myEmail: string,
-    toast: TCbToast,
     onDone?: () => void,
     onClose?: () => void,
 }
 
 export default function RequestActivation(props: IProps) {
-    const {YmlStyles} = useTheme<IAppTheme>()
 
+    const ctx = useContext(YmlAppContext)!
+    const {YmlStyles} = useTheme<IAppTheme>()
     if (!props.myEmail) {
         return null;
     }
@@ -24,7 +24,7 @@ export default function RequestActivation(props: IProps) {
     let [isActivationSubmitting, setIsActivationSubmitting] = useState(false)
     const afterSendActivation = () => {
         setIsActivationSubmitting(false)
-        props.toast(
+        ctx.toaster.send(
             'success',
             'Успешно',
             'Новый код активации отправлен на ваш email'

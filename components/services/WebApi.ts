@@ -154,22 +154,23 @@ export default class WebApi {
         }
     }
 
+    //TODO почему закомментировано?
     /**
      * @returns {Promise<IApiDeviceChartResponse|IApiBadResponse>}
      */
-    /*public async getChartForSten3Heater (period: 'day' | 'month'): Promise<IApiDeviceChartResponse | IApiBadResponse> {
-        try {
-            const response = await this.sendGetRequest('app-v2/get-chart-sten3Heater', { period })
-            return this.prepareResponseForBadStatus(await response.json()) as
-                IApiDeviceChartResponse | IApiBadResponse
-        } catch (e) {
-            console.log('error getChartForSten3Heater', e)
-            return {
-                ok: 0,
-                error: 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку',
-            }
+    public async getChartForSten3Heater (period: 'day' | 'month'): Promise<IApiDeviceChartResponse | IApiBadResponse> {
+        /*    try {
+                const response = await this.sendGetRequest('app-v2/get-chart-sten3Heater', { period })
+                return this.prepareResponseForBadStatus(await response.json()) as
+                    IApiDeviceChartResponse | IApiBadResponse
+            } catch (e) {
+                console.log('error getChartForSten3Heater', e)
+                return {
+                    ok: 0,
+                    error: 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку',
+                }
+            }*/
         }
-    }*/
 
     /**
      * @returns {Promise<IApiDeviceScheduleResponse|IApiBadResponse>}
@@ -401,7 +402,7 @@ export default class WebApi {
      * @param email
      * @returns {Promise<IApiBadResponse|IApiGoodResponse>}
      */
-    public async requestPasswordReset(email: string) {
+    public async requestPasswordReset(email: string): Promise<IApiBadResponse|IApiGoodResponse> {
         try {
             const response = await this.sendPostRequest('app-v2/request-password-reset', {email:email})
             return this.prepareResponseForBadStatus(await response.json()) as
@@ -421,7 +422,7 @@ export default class WebApi {
      * @param password
      * @returns {Promise<IApiBadResponse|IApiGoodResponse>}
      */
-    public async passwordReset(code: string, password: string) {
+    public async passwordReset(code: string, password: string): Promise<IApiBadResponse|IApiGoodResponse> {
         try {
             const response = await this.sendPostRequest(
                 'app-v2/password-reset',
@@ -508,7 +509,7 @@ export default class WebApi {
      * @param {string} paramName
      * @param {number} paramNewValue
      */
-    public async setDisplayTumbler(paramName, paramNewValue) {
+    public async setDisplayTumbler(paramName: string, paramNewValue: number) {
         try {
             const response = await this.sendGetRequest(
                 'di/sdt',
@@ -542,7 +543,7 @@ export default class WebApi {
      * @param {number} paramNewValue
      * @returns {Promise<IApiBadResponse|IApiGoodResponse>}
      */
-    public async setControlVal(paramName, paramNewValue) {
+    public async setControlVal(paramName: string, paramNewValue: number) {
         try {
             const response = await this.sendGetRequest('di/scv', {p:paramName, v:paramNewValue})
             return this.prepareResponseForBadStatus(await response.json()) as
@@ -575,7 +576,7 @@ export default class WebApi {
      * @param {object} params
      * @returns {Promise<Response>}
      */
-    private sendGetRequest(uri, params) {
+    private sendGetRequest(uri: string, params: any) {
         if (this.deviceId && this.deviceCode) {
             params.id = this.deviceId
             params.sig = this.deviceCode
@@ -596,7 +597,7 @@ export default class WebApi {
      * @param {object} params
      * @returns {Promise<Response>}
      */
-    private sendPostRequest(uri, params) {
+    private sendPostRequest(uri: string, params: any) {
         if (this.deviceId && this.deviceCode) {
             params.id = this.deviceId
             params.sig = this.deviceCode
@@ -617,7 +618,7 @@ export default class WebApi {
      * @param {object} obj
      * @returns {string}
      */
-    private static objectToRequest(obj) {
+    private static objectToRequest(obj: any) {
         const keyValuePairs = []
         for (const key in obj) {
             keyValuePairs.push(encodeURIComponent(key) + '=' + encodeURIComponent(obj[key]))

@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react'
 import {
     Button,
     Card,
@@ -16,10 +16,15 @@ import {
 } from '@/components/types';
 import WebApi from "@/components/services/WebApi";
 import { IAppTheme } from '@/components/theme'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
-    toast: TCbToast,
     onCloseResetPassword: TCbVoid
+}
+
+interface IResetPasswordFormData {
+    code: string
+    password: string
 }
 
 export default function ResetPassword(props: IProps) {
@@ -31,7 +36,9 @@ export default function ResetPassword(props: IProps) {
         handleSubmit,
         setValue,
         formState: { errors },
-    } = useForm();
+    } = useForm<IResetPasswordFormData>();
+
+    const ctx = useContext(YmlAppContext)!
 
     useEffect(() => {
         register('code', {
@@ -42,7 +49,7 @@ export default function ResetPassword(props: IProps) {
         });
     }, [register]);
 
-    const onSubmit = useCallback(formData => {
+    const onSubmit = useCallback((formData: IResetPasswordFormData) => {
         setIsSubmitting(true)
         let webApi = new WebApi();
         webApi.passwordReset(
@@ -51,14 +58,14 @@ export default function ResetPassword(props: IProps) {
         ).then((data: IApiBadResponse | IApiGoodResponse) => {
             setIsSubmitting(false)
             if(data.ok === 0) {
-                props.toast(
+                ctx.toaster.send(
                     'danger',
                     data.error ?
-                            data.error : 'Произошла системная ошибка. Обратитесь в тех.поддержку'
+                        data.error : 'Произошла системная ошибка. Обратитесь в тех.поддержку'
                 )
                 return;
             }
-            props.toast(
+            ctx.toaster.send(
                 'success',
                 'Успешно',
                 'Новый пароль сохранен. Выполните, пожалуйста, вход'
@@ -67,7 +74,7 @@ export default function ResetPassword(props: IProps) {
         })
     }, []);
     const onChangeField = useCallback(
-        name => text => {
+        (name: any) => (text: string) => {
             setValue(name, text);
         },
         []
@@ -84,7 +91,6 @@ export default function ResetPassword(props: IProps) {
                     mode="flat"
                     label="Код сброса пароля"
                     error={!!errors?.code}
-                    autoCompleteType="text"
                     placeholder="123456"
                     onChangeText={onChangeField('code')}
                     right={<TextInput.Icon icon="lastpass" />}
@@ -99,7 +105,7 @@ export default function ResetPassword(props: IProps) {
                     label="Новый пароль"
                     error={!!errors?.password}
                     onChangeText={onChangeField('password')}
-                    autoCompleteType="password"
+                    autoComplete="new-password"
                     right={<TextInput.Icon icon="security" />}
                 />
                 <HelperText type="error" visible={!!errors?.password}>

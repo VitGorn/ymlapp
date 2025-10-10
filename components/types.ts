@@ -1,8 +1,26 @@
+import ToasterService from '@/components/services/ToasterService'
+import NotificationsService from '@/components/services/NotificationsService'
+import YmlLocalStorage from '@/components/services/YmlLocalStorage'
+import { useState } from 'react'
 
 export type TDeviceParamType = "deviceInstancesDisplayTumbler" |
     "deviceInstancesControlVal" | "deviceInstancesDisplayVal"
 
 export type TDeviceType = "yml-tr" | "yml-ot" | "pwt-sf" | "pwt-swf" | "STEN3" | "STEN3Heater"
+
+export interface IYmlAppContextData {
+    devices: TDevicesList
+    wifiNets: TWifiNetsList
+    webClientIsLogIn: boolean
+    webMyEmail: string | false
+    webMyName: string | false
+    webMyAuthKey: string | false
+
+    //services
+    localStorage: YmlLocalStorage
+    toaster: ToasterService
+    notificationService: NotificationsService
+}
 
 export interface IAttachedDevice {
   myId: number,

@@ -48,7 +48,7 @@ export default function YmlTrBlock(props: IProps)  {
 
 
     const getTempsItems = () => {
-        if (props.device.params.currentSensor.value === 'water') {
+        if (props.device.params.currentSensor?.value === 'water') {
             return <>
                 <View>
                     <Text variant="bodyLarge" style={cardStyles.subTitle}>Теплоноситель</Text>

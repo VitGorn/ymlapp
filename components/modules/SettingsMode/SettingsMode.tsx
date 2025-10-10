@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, { useContext, useEffect, useState } from 'react'
 import { Card, Text, useTheme } from 'react-native-paper'
 
 //yml-c
@@ -11,7 +11,6 @@ import {
 import {
     IAttachedDevice,
     TCbOnDeviceAuth,
-    TCbToast,
     TCbVoid,
     TCbWiFiSave,
     TWifiNetsList,
@@ -32,6 +31,7 @@ import {
     YcBleDataChangeState, YcBleDataError,
 } from '@/components/services/bluetooth/YcBleEventEmitter'
 import BlueTooth from '@/components/services/bluetooth/BlueTooth';
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
     action: string
@@ -40,7 +40,6 @@ interface IProps {
     nextVersion: string | null,
     attachedDevice: IAttachedDevice | null,
     wifiNets: TWifiNetsList,
-    onToast: TCbToast,
     onCloseSettings: TCbVoid,
     onSaveWifi: TCbWiFiSave,
     onAuth: TCbOnDeviceAuth,
@@ -51,6 +50,7 @@ const bleClient = new BlueTooth()
 
 export default function SettingsMode(props: IProps)  {
 
+    const ctx = useContext(YmlAppContext)!
     const {YmlStyles} = useTheme<IAppTheme>()
 
     let [isScanning, setIsScanning] = useState<boolean>(false)
@@ -73,7 +73,7 @@ export default function SettingsMode(props: IProps)  {
 
     const onBleChangeConnected = (data: YcBleDataChangeConnected) => {
         if (data.connected) {
-            props.onToast(
+            ctx.toaster.send(
                 'success',
                 'Устройство подключено',
                 'Загружаем данные...',
@@ -87,7 +87,7 @@ export default function SettingsMode(props: IProps)  {
 
         if (props.action === SETTINGS_MODE_ACTION_ADD_DEVICE && props.deviceId !== null) {
             if (props.deviceId !== data.id) {
-                props.onToast(
+                ctx.toaster.send(
                     'danger',
                     'Вы подключились не к тому устройству',
                     'Убедитесь что настройки открыты в нужном устройстве',
@@ -126,7 +126,7 @@ export default function SettingsMode(props: IProps)  {
 
     const onSetWifiForNewDevice = (ssid: string, pass: string) => {
         bleClient.sender.writeNewWifiSettings(ssid, pass).then(() => {
-            props.onToast('success', 'Сохранение wifi', 'Настройки переданы в устройство')
+            ctx.toaster.send('success', 'Сохранение wifi', 'Настройки переданы в устройство')
             props.onSaveWifi(ssid, pass)
             if (tmpDevice !== null) {
                 props.onAuth(tmpDevice.myId, tmpDevice.GUID, props.deviceType)
@@ -135,7 +135,7 @@ export default function SettingsMode(props: IProps)  {
     }
 
     const onCancelWifiForNewDevice = () => {
-        props.onToast('success', 'Отмена', 'Выйдите из режима настроек в устройстве')
+        ctx.toaster.send('success', 'Отмена', 'Выйдите из режима настроек в устройстве')
         if (tmpDevice !== null) {
             props.onAuth(tmpDevice.myId, tmpDevice.GUID, props.deviceType)
         }
@@ -143,13 +143,13 @@ export default function SettingsMode(props: IProps)  {
 
     const onSetWifiForOldDevice = (ssid: string, pass: string) => {
         bleClient.sender.writeNewWifiSettings(ssid, pass).then(() => {
-            props.onToast('success', 'Сохранение wifi', 'Настройки переданы в устройство')
+            ctx.toaster.send('success', 'Сохранение wifi', 'Настройки переданы в устройство')
             props.onSaveWifi(ssid, pass)
         })
     }
 
     const onCancelWifiForOldDevice = () => {
-        props.onToast('success', 'Отмена', 'Выйдите из режима настроек в устройстве')
+        ctx.toaster.send('success', 'Отмена', 'Выйдите из режима настроек в устройстве')
         closeSettings()
     }
 
@@ -165,13 +165,14 @@ export default function SettingsMode(props: IProps)  {
                 deviceName = 'H-BT'            }
             console.log(deviceName)
             console.log(props.deviceId)
-            bleClient.setDeviceOptions(deviceName, props.deviceId)
+            //TODO вроде как не нужно?:
+            //bleClient.setDeviceOptions(deviceName, props.deviceId)
             bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_STATE, (data: YcBleDataChangeState) => {
                 setCurrentBleState(data.state)
             })
             bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_CONNECTED, onBleChangeConnected)
             bleClient.emitter.addListener(YC_BLE_EVENT_FIND_DEVICE,  () => {
-                props.onToast(
+                ctx.toaster.send(
                     'success',
                     'Устройство найдено',
                     'Устанавливаем соединение',
@@ -183,7 +184,7 @@ export default function SettingsMode(props: IProps)  {
             })
             bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_AUTH, onBleDeviceAuth)
             bleClient.emitter.addListener(YC_BLE_EVENT_ERROR,  (data: YcBleDataError) => {
-                props.onToast('danger', data.title, data.error)
+                ctx.toaster.send('danger', data.title, data.error)
             })
 
             return () => {
@@ -249,7 +250,6 @@ export default function SettingsMode(props: IProps)  {
                         nextVersion={props.nextVersion}
                         bleEmitter={bleClient.emitter}
                         bleSender={bleClient.sender}
-                        onToast={props.onToast}
                         onReturnToDevices={props.onReturnToDevices}
                         onStartInstall={onStartInstall}
                         onEndInstall={onEndInstall}

@@ -14,7 +14,6 @@ import * as Permissions from 'expo-location';
 import Geolocation from 'react-native-geolocation-service'
 
 //yml
-import YmlLocalStorage from '@/components/services/YmlLocalStorage'
 import BlueToothSender from '@/components/services/bluetooth/BlueToothSender'
 import {
     CHARACTERISTIC_ADDITION_AUTH_VAR,
@@ -32,24 +31,15 @@ import YcBleEventEmitter, {
     YC_BLE_EVENT_FIND_DEVICE,
     YC_BLE_EVENT_GET_INSTALL_CONTENT_OK,
     YC_BLE_EVENT_START_SCAN,
-}
- from '@/components/services/bluetooth/YcBleEventEmitter'
+} from '@/components/services/bluetooth/YcBleEventEmitter'
 
 export default class BlueTooth {
 
     public myRequestMtu: number = 20
 
-    /*private permissions_android_lt_12 = [
-        Permissions.LOCATION_FOREGROUND,
-    ];
-    private permissions_android_gte_12= [
-        Permissions.LOCATION_FOREGROUND,
-    ];*/
-
     private readonly BleManager: BleManager
-    private YmlLocalStorage: YmlLocalStorage
 
-    private firstDeviceId = null
+    private firstDeviceId: string | null = null
 
     private currentBleDeviceId: DeviceId | false = false
     private receivedId: number | false = false
@@ -58,18 +48,6 @@ export default class BlueTooth {
     private receivedAddAuthParam: string = ''
     private sendAuthMessage: boolean = false
     private deviceIsAuth: boolean = false
-
-    /**
-     * ид устройства, если добавляем на новый смартфон
-     * @private
-     */
-    private deviceId: number | null = null
-
-    /**
-     * имя устройства для поиска
-     * @private
-     */
-    private deviceName: string = 'YmlTr'
 
     /**
      * @private
@@ -88,7 +66,6 @@ export default class BlueTooth {
 
     public constructor () {
         this.BleManager = new BleManager()
-        this.YmlLocalStorage = new YmlLocalStorage()
         this.sender = new BlueToothSender()
 
         this.emitter = new YcBleEventEmitter()
@@ -108,16 +85,6 @@ export default class BlueTooth {
             this.onChangeBleState(bleState)
         })
     }
-
-    /**
-     * @param {string} deviceName имя устройства
-     * @param {number|null} deviceId ид устройства, если добавляем на новый смартфон
-     */
-    public setDeviceOptions(deviceName: string, deviceId: number | null = null) {
-        this.deviceId = deviceId
-        this.deviceName = deviceName
-    }
-
 
     /**
      * @returns {Promise<boolean>}
@@ -151,23 +118,9 @@ export default class BlueTooth {
      * @returns {Promise<boolean>}
      * @private
      */
-    private async checkPermissions () {
+    private async checkPermissions (): Promise<boolean> {
         let error = ''
-        /*let currentNeedPermissions = this.permissions_android_lt_12
-        if (Platform.OS === 'android' && Platform.Version >= 31) {
-            currentNeedPermissions = this.permissions_android_gte_12
-        }*/
         let allResults = true
-        //const result = await requestMultiple(currentNeedPermissions)
-        /*const result = await Permissions.getAsync(Permissions.LOCATION_FOREGROUND);
-        for (const key in currentNeedPermissions) {
-            if (result[currentNeedPermissions[key]]?.status !== 'granted') {
-                error = 'Платформа - ' + Platform.Version + '. Разрешение - ' +
-                    currentNeedPermissions[key].toString()
-                allResults = false
-                break
-            }
-        }*/
         const { status } = await Permissions.requestForegroundPermissionsAsync();
         if (status !== 'granted'){
             allResults = false
@@ -260,15 +213,19 @@ export default class BlueTooth {
             return
         }
 
-        //сканирование идет по кругу. Мы останавливаемся на 1м круге
+        //сканирование идет по кругу. Мы останавливаемся на 1‑м круге
         if (this.firstDeviceId === null) {
             this.firstDeviceId = device.id
         }
 
 
-        if (device.localName === null || (device.localName.toString() !== 'YmlTr' &&
-            device.localName.toString() !== 'H-BT' &&
-            device.localName.toString() !== 'STEN-BT')) {
+        if (device.localName === null || (
+                device.localName.toString() !== 'YmlTr' &&
+                device.localName.toString() !== 'H-BT' &&
+                device.localName.toString() !== 'STEN-BT'
+            //TODO добавить новые устройства
+        )
+        ) {
             return
         }
 
@@ -416,7 +373,7 @@ export default class BlueTooth {
      * @param {string} characterPartUUID
      * @returns {Promise<Characteristic>|null}
      */
-    public readMessage (serviceUUID, characterPartUUID) {
+    public readMessage (serviceUUID: string, characterPartUUID: string) {
         if (this.currentBleDeviceId && serviceUUID) {
             return this.BleManager.readCharacteristicForDevice(
                 this.currentBleDeviceId,

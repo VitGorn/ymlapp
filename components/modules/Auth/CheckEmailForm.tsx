@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useContext, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form';
 import {
     TextInput,
@@ -17,32 +17,44 @@ import {
     TCbToast,
 } from '@/components/types';
 import { IAppTheme } from '@/components/theme'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
     title?: string,
-    onToast: TCbToast,
     onDone: (isActivatedUser: boolean, isNew: boolean, email: string) => void,
 }
 
+interface ICheckEmailFormData {
+    email: string
+}
+
 export default function CheckEmailForm(props: IProps) {
+
     const webApi = new WebApi();
     const {YmlStyles} = useTheme<IAppTheme>()
 
     let [isSubmitting, setIsSubmitting] = useState(false)
 
+
     const {
         control,
         handleSubmit,
         formState: {errors},
-    } = useForm({defaultValues: {email: ''}});
+    } = useForm<ICheckEmailFormData>({defaultValues: {email: ''}});
 
-    const onSubmit = formData => {
+    const ctx = useContext(YmlAppContext)
+    if (ctx === null) {
+        return null
+    }
+
+
+    const onSubmit = (formData: ICheckEmailFormData) => {
         setIsSubmitting(true)
         webApi.checkEmail(formData.email.toLowerCase())
             .then((data: IApiCheckEmailResponse | IApiBadResponse) => {
                 setIsSubmitting(false)
                 if (data.ok === 0) {
-                    props.onToast(
+                    ctx.toaster.send(
                         'danger',
                         'Ошибка при проверке email адреса',
                         data.error ?
@@ -83,7 +95,7 @@ export default function CheckEmailForm(props: IProps) {
                             mode="flat"
                             label="Email"
                             placeholder="my@mail.ru"
-                            autoCompleteType="email"
+                            autoComplete="email"
                             keyboardType="email-address"
                             textContentType="emailAddress"
                             right={<TextInput.Icon icon="email" />}

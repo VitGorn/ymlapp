@@ -50,7 +50,6 @@ export default class BlueToothSender {
         return this.currentBleDeviceId
     }
 
-
     /**
      * @param {string} ssid
      * @param {string} pass
@@ -86,7 +85,7 @@ export default class BlueToothSender {
      * send part of js file
      * @param {string} code
      */
-    public async writeSoftSendPart (code) {
+    public async writeSoftSendPart (code: string) {
         await this.writeMessage(
             code,
             this.updateServiceUUID,
@@ -98,7 +97,7 @@ export default class BlueToothSender {
      * send auth to esp32
      * @param {string} authSig
      */
-    public async writeAuth (authSig) {
+    public async writeAuth (authSig: string) {
         await this.writeMessage(
             authSig,
             this.settingServiceUUID,
@@ -119,16 +118,18 @@ export default class BlueToothSender {
         }
 
         const msgParts = this.getMsgParts(message)
-        for (let i in msgParts) {
-            if (!(msgParts) || msgParts[i] == null) {
-                continue
+        if (msgParts !== null) {
+            for (let i in msgParts) {
+                if (!(msgParts) || msgParts[i] == null) {
+                    continue
+                }
+                await this.BleManager.writeCharacteristicWithoutResponseForDevice(
+                    this.currentBleDeviceId,
+                    serviceUUID,
+                    characterPartUUID + serviceUUID.substring(8),
+                    Buffer.from(msgParts[i]).toString('base64'),
+                )
             }
-            await this.BleManager.writeCharacteristicWithoutResponseForDevice(
-                this.currentBleDeviceId,
-                serviceUUID,
-                characterPartUUID + serviceUUID.substring(8),
-                Buffer.from(msgParts[i]).toString('base64'),
-            )
         }
     }
 

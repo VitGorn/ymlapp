@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import {
     Card,
     Text,
@@ -12,20 +12,19 @@ import {
     IApiBadResponse,
     IApiDeviceChartResponse, IApiOneDeviceChart,
     IClientDevice,
-    IDropdownItem,
-    TCbToast,
+    IDropdownItem, TCbChangeDropdownValue,
 } from '@/components/types'
 import { IAppTheme } from '@/components/theme'
 import WebApi from '@/components/services/WebApi'
 import Select from '@/components/modules/Common/Select'
 import YmlLocalStorage from '@/components/services/YmlLocalStorage'
 import SensorHelper from '@/components/services/sensors/SensorHelper'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 //import { ProcessedColorValue } from 'react-native/Libraries/StyleSheet/processColor'
 
 interface IProps {
     id: number,
     guid: string,
-    onToast: TCbToast,
     device: IClientDevice | null
 }
 
@@ -79,6 +78,7 @@ const graphColors = [
 let graphColorsCounter = 0
 
 export default function DeviceCharts(props: IProps)  {
+    const ctx = useContext(YmlAppContext)!
     const {YmlStyles} = useTheme<IAppTheme>()
 
     const [period, setPeriod] = useState<'day' | 'month'>('day')
@@ -100,12 +100,12 @@ export default function DeviceCharts(props: IProps)  {
         } else if (props.device?.deviceCode === 'STEN3Heater') {
             response = await api.getChartForSten3Heater(period)
         } else {
-            props.onToast('danger', 'Попытка построить графики для неизвестного устройства')
+            ctx.toaster.send('danger', 'Попытка построить графики для неизвестного устройства')
             return
         }
 
         if (response.ok == 0) {
-            props.onToast('danger', 'Ошибка при запросе данных', response.error)
+            ctx.toaster.send('danger', 'Ошибка при запросе данных', response.error)
             return
         }
 
@@ -140,7 +140,7 @@ export default function DeviceCharts(props: IProps)  {
             })
         })
 
-        Object.keys(response.sensorsChart).forEach((sensorNum) => {
+        Object.keys(response.sensorsChart).forEach((sensorNum: string) => {
             Object.keys(response.sensorsChart[sensorNum]).forEach((valueNum) => {
                 let graphName = "Датчик №" + sensorNum
 
@@ -290,7 +290,7 @@ export default function DeviceCharts(props: IProps)  {
                     icon={"earth"}
                     error={false}
                     options={chartPeriods}
-                    onChange={onChangePeriod}
+                    onChange={onChangePeriod as TCbChangeDropdownValue}
                 />
             </View>
             {renderChart()}

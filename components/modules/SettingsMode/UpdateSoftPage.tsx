@@ -1,5 +1,5 @@
 import { ScrollView } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import {
     ActivityIndicator,
     Button, Card,
@@ -14,13 +14,10 @@ import {
     activateKeepAwake,
     deactivateKeepAwake,
 } from '@sayem314/react-native-keep-awake'*/
-import {
-    activate,
-    deactivate,
-} from 'react-native-keep-awake'
+import KeepAwake from 'react-native-keep-awake'
 
 //yml-c
-import { IAttachedDevice, TCbEndInstall, TCbToast, TCbVoid } from '@/components/types'
+import { IAttachedDevice, TCbEndInstall, TCbVoid } from '@/components/types'
 import {
     INSTALL_SOFT_STAGE_NONE,
     INSTALL_SOFT_STAGE_START,
@@ -44,6 +41,7 @@ import {
     YcInstallSendSoftPart,
 } from '@/components/services/install/YcInstallEventEmitter'
 import YmlInstallSoft from '@/components/services/install/YmlInstallSoft';
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 
 interface IProps {
@@ -51,7 +49,6 @@ interface IProps {
     bleEmitter: YcBleEventEmitter,
     bleSender: BlueToothSender,
     nextVersion: string,
-    onToast: TCbToast,
     onReturnToDevices: TCbVoid,
     onStartInstall: TCbVoid,
     onEndInstall: TCbEndInstall
@@ -61,6 +58,7 @@ let softInstaller = new YmlInstallSoft()
 
 
 export default function UpdateSoftPage(props: IProps)  {
+    const ctx = useContext(YmlAppContext)!
     const {YmlStyles} = useTheme<IAppTheme>()
 
     let [stage, setStage] = useState<number>(INSTALL_SOFT_STAGE_NONE)
@@ -89,9 +87,9 @@ export default function UpdateSoftPage(props: IProps)  {
     }
 
     const onError = (data: YcInstallFatalError) => {
-        deactivate()
+        KeepAwake.deactivate()
 
-        props.onToast(
+        ctx.toaster.send(
             'danger',
             'Установка прошивки завершилась ошибкой',
             data.error
@@ -106,8 +104,8 @@ export default function UpdateSoftPage(props: IProps)  {
         props.onEndInstall(data.result)
 
         if (data.result) {
-            deactivate()
-            props.onToast(
+            KeepAwake.deactivate()
+            ctx.toaster.send(
                 'success',
                 'Установка завершена',
                 'Для завершения установки устройство будет перезагружено'
@@ -120,7 +118,7 @@ export default function UpdateSoftPage(props: IProps)  {
     }
 
     const startSoftUpdate = () => {
-        activate()
+        KeepAwake.activate()
         onSoftStartInstall()
         softInstaller.startUpdateSoft(props.nextVersion)
         props.onStartInstall()

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
 import {
     Button,
     Card,
@@ -15,21 +15,25 @@ import {
     IApiGoodResponse,
     IApiUserSettings,
     IDropdownItem,
-    TCbToast,
 } from '@/components/types'
 import { IAppTheme } from '@/components/theme'
 import Select from '@/components/modules/Common/Select'
 import WebApi from '@/components/services/WebApi'
 import YmlLocalStorage from '@/components/services/YmlLocalStorage'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
     apiAuthKey: string | false,
-    onToast: TCbToast
+}
+
+interface IAccountSettingsFormData {
+    tz: string
 }
 
 let timeZoneOffsets: {[zone in string]: number} = {}
 
 export default function AccountSettings(props: IProps)  {
+    const ctx = useContext(YmlAppContext)!
     const {YmlStyles} = useTheme<IAppTheme>()
 
     const [openedModal, setOpenedModal] = useState<string>('')
@@ -42,7 +46,7 @@ export default function AccountSettings(props: IProps)  {
         handleSubmit,
         setValue,
         formState: { errors },
-    } = useForm()
+    } = useForm<IAccountSettingsFormData>()
 
     useEffect(() => {
         register('tz', {
@@ -64,7 +68,7 @@ export default function AccountSettings(props: IProps)  {
         api.setAuthKey(props.apiAuthKey)
         api.getUserSettings().then((data: IApiBadResponse | IApiUserSettings) => {
             if (data.ok === 0) {
-                props.onToast(
+                ctx.toaster.send(
                     'danger',
                     'Произошла ошибка при загрузке настроек',
                     data.error ? data.error :
@@ -86,11 +90,11 @@ export default function AccountSettings(props: IProps)  {
         })
     }, [])
 
-    const onSubmit = useCallback(formData => {
+    const onSubmit = useCallback((formData: IAccountSettingsFormData) => {
         hideModal()
 
         if (!props.apiAuthKey) {
-            props.onToast(
+            ctx.toaster.send(
                 'danger',
                 'Произошла ошибка при сохранении настроек',
                 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку'
@@ -102,14 +106,14 @@ export default function AccountSettings(props: IProps)  {
         api.setAuthKey(props.apiAuthKey)
         api.saveUserSettings(formData.tz).then((data: IApiBadResponse | IApiGoodResponse) => {
             if (data.ok === 0) {
-                props.onToast(
+                ctx.toaster.send(
                     'danger',
                     'Произошла ошибка при загрузке настроек',
                     data.error ? data.error :
                         'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку'
                 )
             } else {
-                props.onToast('success', 'Настройки успешно сохранены')
+                ctx.toaster.send('success', 'Настройки успешно сохранены')
                 setCurrentTZ(formData.tz)
                 if (timeZoneOffsets[formData.tz]) {
                     const localStorage = new YmlLocalStorage()
@@ -118,13 +122,6 @@ export default function AccountSettings(props: IProps)  {
             }
         })
     }, [props.apiAuthKey])
-
-    const onChangeField = useCallback(
-        name => text => {
-            setValue(name, text)
-        },
-        []
-    )
 
     const hideModal = () => {
         setOpenedModal('')
@@ -168,10 +165,12 @@ export default function AccountSettings(props: IProps)  {
                         label={"Часовой пояс"}
                         value={currentTZ}
                         icon={"earth"}
-                        error={!!errors?.email}
-                        errorMessage={errors?.email?.message}
+                        error={!!errors?.tz}
+                        errorMessage={errors?.tz?.message}
                         options={timeZonesList}
-                        onChange={onChangeField('tz')}
+                        onChange={(value: number | string) => {
+                            setValue('tz', value.toString())
+                        }}
                     />
                     <Button
                         mode='contained'

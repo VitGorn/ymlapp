@@ -218,6 +218,12 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: string) {
 
 
     return {
+        smallContainer: {
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+        },
         mainContainer: {
             flex: 1,
             justifyContent: 'flex-start',

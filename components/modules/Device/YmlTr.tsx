@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useContext, useState } from 'react'
 import {
     Button,
     Card,
@@ -16,7 +16,6 @@ import {
     IApiBadResponse,
     IApiGoodResponse,
     IClientDevice,
-    TCbToast,
     TCbVoid,
 } from '@/components/types'
 import BoolControlParamModal from '@/components/modules/Device/blocks/BoolControlParamModal'
@@ -24,6 +23,7 @@ import NumberControlParamModal from '@/components/modules/Device/blocks/NumberCo
 import SensorHelper from '@/components/services/sensors/SensorHelper'
 import SensorsList from '@/components/modules/Sensors/SensorsList'
 import DropdownModal from '@/components/modules/Device/blocks/DropdownModal'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 const ytrSensorTypes = [
     {value: 'water', name: 'Вода'},
@@ -38,10 +38,10 @@ interface IProps {
     onNeedUpdateDevice: TCbVoid,
     onSelectSchedule: TCbVoid,
     onSelectCharts: TCbVoid,
-    onToast: TCbToast,
 }
 
 export default function YmlTr(props: IProps)  {
+    const ctx = useContext(YmlAppContext)!
     const {YmlStyles, colors} = useTheme<IAppTheme>()
     const cardStyles = YmlStyles.ymlTrCard2
 
@@ -62,7 +62,7 @@ export default function YmlTr(props: IProps)  {
 
     const saveUseSchedule = (value: boolean) => {
         setOpenedModal('')
-        props.onToast('info', 'Сохраняем...', 'Отправляем настройку на сервер')
+        ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
         const webApi = new WebApi(props.id, props.guid)
         webApi.saveUseSchedule(value ? '1' : '0').then(afterSaveControlParam)
@@ -70,7 +70,7 @@ export default function YmlTr(props: IProps)  {
 
     const saveBoolControlParam = (param: string, value: boolean) => {
         setOpenedModal('')
-        props.onToast('info', 'Сохраняем...', 'Отправляем настройку на сервер')
+        ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
         const webApi = new WebApi(props.id, props.guid)
         webApi.saveControlParam(param, value ? '1' : '0').then(afterSaveControlParam)
@@ -78,7 +78,7 @@ export default function YmlTr(props: IProps)  {
 
     const saveNumberControlParam = (param: string, value: number) => {
         setOpenedModal('')
-        props.onToast('info', 'Сохраняем...', 'Отправляем настройку на сервер')
+        ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
         const webApi = new WebApi(props.id, props.guid)
         webApi.saveControlParam(param, value.toString())
@@ -87,7 +87,7 @@ export default function YmlTr(props: IProps)  {
 
     const saveStringControlParam = (param: string, value: string) => {
         setOpenedModal('')
-        props.onToast('info', 'Сохраняем...', 'Отправляем настройку на сервер')
+        ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
         if (param === 'currentSensor') {
             saveUseSchedule(false)
@@ -99,7 +99,7 @@ export default function YmlTr(props: IProps)  {
 
     const afterSaveControlParam = (data: IApiGoodResponse | IApiBadResponse) => {
         if (data.ok === 0) {
-            props.onToast(
+            ctx.toaster.send(
                 'danger',
                 'Ошибка при сохранении параметра',
                 data.error
@@ -109,7 +109,7 @@ export default function YmlTr(props: IProps)  {
             return
         }
 
-        props.onToast(
+        ctx.toaster.send(
             'success',
             'Сохранение завершено',
             'Обновляем устройство'
@@ -318,7 +318,6 @@ export default function YmlTr(props: IProps)  {
                             device={props.device}
                             styleSubHead={cardStyles.subHead}
                             styleText={cardStyles.bodyText}
-                            onToast={props.onToast}
                             onNeedUpdateDevice={props.onNeedUpdateDevice}
                         />
                     </List.Section>

@@ -1,41 +1,18 @@
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 import {
-    PaperProvider,
-} from 'react-native-paper';
-import {Appearance, View} from 'react-native';
+    useTheme,
+} from 'react-native-paper'
+import {View} from 'react-native';
 
-import { getTheme, IAppTheme } from '@/components/theme'
-import NewApp from '@/components/modules/Index/NewApp'
+import { IAppTheme } from '@/components/theme'
+import NewAppV2 from '@/components/modules/Index/NewApp'
 
 export default function RootLayout()  {
-    let [colorScheme, setColorScheme] = useState(Appearance.getColorScheme())
-    let [stenTheme, setStenTheme] = useState<IAppTheme>(getTheme(colorScheme))
-
-    const updCurrentTheme = () => {
-        setStenTheme(getTheme(colorScheme))
-    }
-    const updCurrentColorScheme = () => {
-        setColorScheme(Appearance.getColorScheme())
-    }
-
-    useEffect(
-        () => {
-            Appearance.addChangeListener(updCurrentColorScheme)
-        },
-        []
-    )
-    useEffect(
-        () => {
-            updCurrentTheme()
-        },
-        [colorScheme]
-    )
+    const {YmlStyles} = useTheme<IAppTheme>()
 
     return (
-        <PaperProvider theme={stenTheme}>
-                <View style={stenTheme.YmlStyles.mainContainer}>
-                    <NewApp />
-                </View>
-        </PaperProvider>
+        <View style={YmlStyles.mainContainer}>
+            <NewAppV2 />
+        </View>
     )
 }

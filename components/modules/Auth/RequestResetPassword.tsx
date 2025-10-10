@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react'
 import {
     Button,
     Card,
@@ -12,17 +12,22 @@ import {
     IApiBadResponse,
     IApiGoodResponse,
     TCbVoid,
-    TCbToast
 } from '@/components/types';
 import { IAppTheme } from '@/components/theme'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
-    toast: TCbToast,
     onCloseResetPassword: TCbVoid,
     onDoneRequestResetPassword: TCbVoid,
 }
 
+interface IRequestResetPasswordFormData {
+    email: string
+}
+
 export default function RequestResetPassword(props: IProps) {
+    const ctx = useContext(YmlAppContext)!
+
     let [isSubmitting, setIsSubmitting] = useState<boolean>(false)
     const {YmlStyles} = useTheme<IAppTheme>()
 
@@ -31,19 +36,19 @@ export default function RequestResetPassword(props: IProps) {
         handleSubmit,
         setValue,
         formState: { errors },
-    } = useForm();
+    } = useForm<IRequestResetPasswordFormData>();
 
     const afterSendRequest = (data: IApiGoodResponse | IApiBadResponse) => {
         setIsSubmitting(false)
         if(data.ok===0) {
-            props.toast(
+            ctx.toaster.send(
                 'danger',
                 'Ошибка при восстановлении пароля',
                 data.error ? data.error : 'Произошла системная ошибка. Обратитесь в тех.подержку'
             )
             return;
         }
-        props.toast(
+        ctx.toaster.send(
             'success',
             'Код для сброса пароля отправлен на ваш email',
             'Если письма нет в почте, посмотрите в папке спам'
@@ -57,13 +62,14 @@ export default function RequestResetPassword(props: IProps) {
         });
     }, [register]);
 
-    const onSubmit = useCallback(formData => {
+    const onSubmit = useCallback((formData: IRequestResetPasswordFormData) => {
         setIsSubmitting(true)
         let webApi = new WebApi();
         webApi.requestPasswordReset(formData.email).then(afterSendRequest)
     }, []);
+
     const onChangeField = useCallback(
-        name => text => {
+        (name: any) => (text: string) => {
             setValue(name, text);
         },
         []
@@ -80,7 +86,7 @@ export default function RequestResetPassword(props: IProps) {
                     mode="flat"
                     label="Ваш email"
                     error={!!errors?.email}
-                    autoCompleteType="text"
+                    autoComplete="email"
                     placeholder="my@email.ru"
                     onChangeText={onChangeField('email')}
                     right={<TextInput.Icon icon="email" />}

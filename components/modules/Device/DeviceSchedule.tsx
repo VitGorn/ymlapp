@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import {
     Button,
     Card,
@@ -17,18 +17,19 @@ import {
     IApiBadResponse,
     IApiDeviceScheduleResponse,
     IApiGoodResponse,
-    TCbToast,
-    TDeviceSchedule, TScheduleSelectedItems, TSelectedScheduleItem,
+    TDeviceSchedule,
+    TScheduleSelectedItems,
+    TSelectedScheduleItem,
 } from '@/components/types'
 import NumberControlParamModal from '@/components/modules/Device/blocks/NumberControlParamModal'
 import ScheduleHelper from '@/components/services/ScheduleHelper'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
     id: number,
     guid: string,
     defaultTemp: number,
     isOn: boolean,
-    onToast: TCbToast,
     min: number,
     max: number,
 }
@@ -48,6 +49,7 @@ const scheduleThTextStyle = {color: '#ffffff', textAlign: 'center'}
 const helper = new ScheduleHelper()
 
 export default function DeviceSchedule(props: IProps)  {
+    const ctx = useContext(YmlAppContext)!
     const {YmlStyles} = useTheme<IAppTheme>()
 
     const [deviceSchedule, setDeviceSchedule] = useState<null | TDeviceSchedule>(null)
@@ -182,11 +184,11 @@ export default function DeviceSchedule(props: IProps)  {
         api.saveDeviceSchedule(deviceSchedule).then((response: IApiGoodResponse | IApiBadResponse) => {
             if (response.ok === 0) {
                 if (response.error) {
-                    props.onToast('danger', response.error)
+                    ctx.toaster.send('danger', response.error)
                 }
                 return
             }
-            props.onToast('success', 'Изменения успешно сохранены')
+            ctx.toaster.send('success', 'Изменения успешно сохранены')
         })
     }
 

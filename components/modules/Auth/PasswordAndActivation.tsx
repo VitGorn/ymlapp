@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useContext, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form';
 import {
     TextInput,
@@ -15,20 +15,25 @@ import {
     IApiBadResponse,
     IApiComplexLoginResponse,
     TCbVoid,
-    TCbToast,
 } from '@/components/types';
 import ResetPassword from '@/components/modules/Auth/ResetPassword';
 import RequestResetPassword from '@/components/modules/Auth/RequestResetPassword';
 import RequestActivation from '@/components/modules/Auth/RequestActivation';
 import { IAppTheme } from '@/components/theme'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
     selectedEmail: string,
-    isNewUser: string,
-    isActivatedUser: string,
-    onToast: TCbToast,
+    isNewUser: boolean,
+    isActivatedUser: boolean,
     onDone: (userName: string, authKey: string) => void,
     onBack: TCbVoid,
+}
+
+interface IPasswordAndActivationFormData {
+    code: string
+    password: string
+    name: string
 }
 
 export default function PasswordAndActivation(props: IProps) {
@@ -39,6 +44,8 @@ export default function PasswordAndActivation(props: IProps) {
     let [sendRequestResetPassword, setSendRequestResetPassword] = useState(false)
     let [openedActivation, setOpenedActivation] = useState(false)
     let [isSubmitting, setIsSubmitting] = useState(false)
+
+    const ctx = useContext(YmlAppContext)!
 
     const _onOpenRequestActivation = () => {
         setOpenedActivation(true)
@@ -70,9 +77,9 @@ export default function PasswordAndActivation(props: IProps) {
         handleSubmit,
         control,
         formState: {errors},
-    } = useForm({defaultValues: {code: '', password: '', name: ''}});
+    } = useForm<IPasswordAndActivationFormData>({defaultValues: {code: '', password: '', name: ''}});
 
-    const onSubmit = formData => {
+    const onSubmit = (formData: IPasswordAndActivationFormData) => {
         setIsSubmitting(true)
         const userName = formData.name ? formData.name : ''
         webApi.complexLogIn(
@@ -83,7 +90,7 @@ export default function PasswordAndActivation(props: IProps) {
         ).then((data: IApiComplexLoginResponse | IApiBadResponse) => {
             setIsSubmitting(false)
             if (data.ok===0) {
-                props.onToast(
+                ctx.toaster.send(
                     'danger',
                     'Ошибка при авторизации',
                     data.error ?
@@ -116,12 +123,11 @@ export default function PasswordAndActivation(props: IProps) {
                     rules={{
                         required: 'Укажите, пожалуйста, код активации пришедший вам на почту'
                     }}
-                    render={({field: {_value, onChange}}) =>
+                    render={({field: {onChange}}) =>
                         <TextInput
                             mode="flat"
                             label="Код активации"
                             error={!!errors?.code}
-                            autoCompleteType="text"
                             placeholder="123456"
                             onChangeText={onChange}
                             right={<TextInput.Icon icon="lastpass"/>}
@@ -163,10 +169,10 @@ export default function PasswordAndActivation(props: IProps) {
                     rules={{
                         required : 'Укажите, пожалуйста, Ваше имя'
                     }}
-                    render={({field: {_value, onChange}}) =>
+                    render={({field: {onChange}}) =>
                         <TextInput
                             mode="flat"
-                            autoCompleteType="text"
+                            autoComplete="name"
                             label="Ваше имя"
                             onChangeText={onChange}
                         />
@@ -219,7 +225,6 @@ export default function PasswordAndActivation(props: IProps) {
     if (sendRequestResetPassword) {
         return (
             <ResetPassword
-                toast={props.onToast}
                 onCloseResetPassword={_onCloseResetPassword}
             />
         )
@@ -228,7 +233,6 @@ export default function PasswordAndActivation(props: IProps) {
     if (openedResetPassword) {
         return (
             <RequestResetPassword
-                toast={props.onToast}
                 onCloseResetPassword={_onCloseRequestResetPassword}
                 onDoneRequestResetPassword={_onDoneRequestResetPassword}
             />
@@ -239,7 +243,6 @@ export default function PasswordAndActivation(props: IProps) {
         return (
             <RequestActivation
                 myEmail={props.selectedEmail}
-                toast={props.onToast}
                 onDone={_onCloseRequestActivation}
                 onClose={_onCloseRequestActivation}
             />
@@ -262,14 +265,14 @@ export default function PasswordAndActivation(props: IProps) {
                     rules={{
                         required : 'Укажите, пожалуйста, пароль'
                     }}
-                    render={({field: {_value, onChange}}) =>
+                    render={({field: {onChange}}) =>
                         <TextInput
                             secureTextEntry
                             mode="flat"
                             label="Пароль"
                             error={!!errors?.password}
                             onChangeText={onChange}
-                            autoCompleteType="password"
+                            autoComplete="password"
                             right={<TextInput.Icon icon="security"/>}
                         />
                     }

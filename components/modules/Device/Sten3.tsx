@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useContext, useState } from 'react'
 import {
     Badge,
     Button,
@@ -17,7 +17,6 @@ import {
     IApiBadResponse,
     IApiGoodResponse,
     IClientDevice,
-    TCbToast,
     TCbVoid,
 } from '@/components/types'
 import BoolControlParamModal from '@/components/modules/Device/blocks/BoolControlParamModal'
@@ -26,6 +25,7 @@ import SensorHelper from '@/components/services/sensors/SensorHelper'
 import SensorsList from '@/components/modules/Sensors/SensorsList'
 import DropdownModal from '@/components/modules/Device/blocks/DropdownModal'
 import { View } from 'react-native'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
     id: number,
@@ -35,7 +35,6 @@ interface IProps {
     onNeedUpdateDevice: TCbVoid,
     onSelectSchedule: TCbVoid,
     onSelectCharts: TCbVoid,
-    onToast: TCbToast,
 }
 
 const sten3SensorTypes = [
@@ -44,6 +43,7 @@ const sten3SensorTypes = [
 ]
 
 export default function Sten3(props: IProps)  {
+    const ctx = useContext(YmlAppContext)!
     const {YmlStyles, colors} = useTheme<IAppTheme>()
     const cardStyles = YmlStyles.sten3Card
 
@@ -64,7 +64,7 @@ export default function Sten3(props: IProps)  {
 
     const saveUseSchedule = (value: boolean) => {
         setOpenedModal('')
-        props.onToast('info', 'Сохраняем...', 'Отправляем настройку на сервер')
+        ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
         const webApi = new WebApi(props.id, props.guid)
         webApi.saveUseSchedule(value ? '1' : '0').then(afterSaveControlParam)
@@ -72,7 +72,7 @@ export default function Sten3(props: IProps)  {
 
     const saveBoolControlParam = (param: string, value: boolean) => {
         setOpenedModal('')
-        props.onToast('info', 'Сохраняем...', 'Отправляем настройку на сервер')
+        ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
         const webApi = new WebApi(props.id, props.guid)
         webApi.saveControlParam(param, value ? '1' : '0').then(afterSaveControlParam)
@@ -80,7 +80,7 @@ export default function Sten3(props: IProps)  {
 
     const saveStringControlParam = (param: string, value: string) => {
         setOpenedModal('')
-        props.onToast('info', 'Сохраняем...', 'Отправляем настройку на сервер')
+        ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
         if (param === 'currentSensor') {
             saveUseSchedule(false)
@@ -92,7 +92,7 @@ export default function Sten3(props: IProps)  {
 
     const saveNumberControlParam = (param: string, value: number) => {
         setOpenedModal('')
-        props.onToast('info', 'Сохраняем...', 'Отправляем настройку на сервер')
+        ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
         const webApi = new WebApi(props.id, props.guid)
         webApi.saveControlParam(param, value.toString())
@@ -101,7 +101,7 @@ export default function Sten3(props: IProps)  {
 
     const afterSaveControlParam = (data: IApiGoodResponse | IApiBadResponse) => {
         if (data.ok === 0) {
-            props.onToast(
+            ctx.toaster.send(
                 'danger',
                 'Ошибка при сохранении параметра',
                 data.error
@@ -111,7 +111,7 @@ export default function Sten3(props: IProps)  {
             return
         }
 
-        props.onToast(
+        ctx.toaster.send(
             'success',
             'Сохранение завершено',
             'Обновляем устройство'
@@ -322,7 +322,6 @@ export default function Sten3(props: IProps)  {
                             device={props.device}
                             styleSubHead={cardStyles.subHead}
                             styleText={cardStyles.bodyText}
-                            onToast={props.onToast}
                             onNeedUpdateDevice={props.onNeedUpdateDevice}
                         />
                     </List.Section>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import {
     Button, Card, Modal,
     Portal,
@@ -14,7 +14,6 @@ import {
     IAttachedDevice,
     IClientDevice,
     TCbGoToInstallSoft,
-    TCbToast,
     TCbVoid,
 } from '@/components/types'
 import WebApi from '@/components/services/WebApi'
@@ -27,16 +26,17 @@ import YmlTr from '@/components/modules/Device/YmlTr'
 import DeviceCharts from '@/components/modules/Device/DeviceCharts'
 import Sten3 from '@/components/modules/Device/Sten3'
 import Sten3Heater from '@/components/modules/Device/Sten3Heater'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
     savedDevice:  IAttachedDevice,
-    onToast: TCbToast,
     onBack: TCbVoid,
     onOpenWiFiSettings: TCbVoid,
     onOpenInstallSoft: TCbGoToInstallSoft,
 }
 
 export default function DeviceWrapper(props: IProps)  {
+    const ctx = useContext(YmlAppContext)!
     const {YmlStyles} = useTheme<IAppTheme>()
 
     const [openedModal, setOpenedModal] = useState<string>('')
@@ -73,7 +73,7 @@ export default function DeviceWrapper(props: IProps)  {
             setInLoadDevice(false)
 
             if (data.ok === 0) {
-                props.onToast(
+                ctx.toaster.send(
                     'danger',
                     'Ошибка при загрузке устройства',
                     data.error
@@ -96,7 +96,7 @@ export default function DeviceWrapper(props: IProps)  {
         hideModal()
 
         if (!editedDeviceName) {
-            props.onToast(
+            ctx.toaster.send(
                 'danger',
                 'Ошибка при сохранении имени',
                 'Имя не указано или не изменено',
@@ -111,7 +111,7 @@ export default function DeviceWrapper(props: IProps)  {
 
     const afterSaveControlParam = (data: IApiGoodResponse | IApiBadResponse) => {
         if (data.ok === 0) {
-            props.onToast(
+            ctx.toaster.send(
                 'danger',
                 'Ошибка при сохранении параметра',
                 data.error
@@ -121,7 +121,7 @@ export default function DeviceWrapper(props: IProps)  {
             return
         }
 
-        props.onToast(
+        ctx.toaster.send(
             'success',
             'Сохранение завершено',
             'Обновляем устройство'
@@ -179,7 +179,6 @@ export default function DeviceWrapper(props: IProps)  {
                     <DeviceCharts
                         id={props.savedDevice.myId}
                         guid={props.savedDevice.GUID}
-                        onToast={props.onToast}
                         device={loadedDevice}
                     />
                 )
@@ -204,7 +203,6 @@ export default function DeviceWrapper(props: IProps)  {
                         onNeedUpdateDevice={onNeedUpdateDevice}
                         onSelectSchedule={onSelectSchedule}
                         onSelectCharts={onSelectCharts}
-                        onToast={props.onToast}
                     />
                 )
             case 'STEN3':
@@ -217,7 +215,6 @@ export default function DeviceWrapper(props: IProps)  {
                         onNeedUpdateDevice={onNeedUpdateDevice}
                         onSelectSchedule={onSelectSchedule}
                         onSelectCharts={onSelectCharts}
-                        onToast={props.onToast}
                     />
                 )
             case 'STEN3Heater':
@@ -230,7 +227,6 @@ export default function DeviceWrapper(props: IProps)  {
                         onNeedUpdateDevice={onNeedUpdateDevice}
 
                         onSelectCharts={onSelectCharts}
-                        onToast={props.onToast}
                     />
                 )
             default:
@@ -249,7 +245,6 @@ export default function DeviceWrapper(props: IProps)  {
 
                 <TextInput
                     mode="flat"
-                    autoCompleteType="text"
                     label="Название"
                     defaultValue={deviceName}
                     style={{marginBottom: 10}}
@@ -316,7 +311,6 @@ export default function DeviceWrapper(props: IProps)  {
                             : loadedDevice.params.curControlTemp
                             ? loadedDevice.params.curControlTemp.value*1 : 24}
                         isOn={loadedDevice.existSchedule}
-                        onToast={props.onToast}
                         min = {5}
                         max = {loadedDevice.params.currentSensor.value === "water" ? 85 : 40}
                     />

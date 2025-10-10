@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useContext, useState } from 'react'
 import {
     List, Portal,
     useTheme,
@@ -11,7 +11,6 @@ import {
     IApiGoodResponse,
     IClientDevice,
     IClientDeviceSensor,
-    TCbToast,
     TCbVoid,
 } from '@/components/types'
 import SensorRow from '@/components/modules/Sensors/SensorRow'
@@ -20,13 +19,12 @@ import StringControlParamModal from '@/components/modules/Device/blocks/StringCo
 import WebApi from '@/components/services/WebApi'
 import DropdownModal from '@/components/modules/Device/blocks/DropdownModal'
 import ConfirmDialog from '@/components/modules/Device/blocks/ConfirmDialog'
-
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
     device: IClientDevice
     id: number,
     guid: string,
-    onToast: TCbToast,
     onNeedUpdateDevice: TCbVoid,
     styleSubHead: object,
     styleText: object,
@@ -36,6 +34,7 @@ const roleNames = SensorHelper.getYmlTrRoles()
 
 
 export default function SensorsList(props: IProps)  {
+    const ctx = useContext(YmlAppContext)!
     const {YmlStyles} = useTheme<IAppTheme>()
 
     const [openedModal, setOpenedModal] = useState<string>('')
@@ -61,7 +60,7 @@ export default function SensorsList(props: IProps)  {
         api.removeSensor(currentNum).then((response: IApiGoodResponse | IApiBadResponse) => {
             if (response.ok === 0) {
                 if (response.error) {
-                    props.onToast('danger', response.error)
+                    ctx.toaster.send('danger', response.error)
                 }
                 return
             }
@@ -72,7 +71,7 @@ export default function SensorsList(props: IProps)  {
 
     const saveNewSensorRole = (role: string) => {
         if (currentRole !== '' && role ==='') {
-            props.onToast('danger', 'Пожалуйста, назначьте роль этого датчика другому датчику')
+            ctx.toaster.send('danger', 'Пожалуйста, назначьте роль этого датчика другому датчику')
             return
         }
 
@@ -80,7 +79,7 @@ export default function SensorsList(props: IProps)  {
         api.changeSensorRole(currentNum, role).then((response: IApiGoodResponse | IApiBadResponse) => {
             if (response.ok === 0) {
                 if (response.error) {
-                    props.onToast('danger', response.error)
+                    ctx.toaster.send('danger', response.error)
                 }
                 return
             }
@@ -94,7 +93,7 @@ export default function SensorsList(props: IProps)  {
         api.saveSensorName(currentNum, name).then((response: IApiGoodResponse | IApiBadResponse) => {
             if (response.ok === 0) {
                 if (response.error) {
-                    props.onToast('danger', response.error)
+                    ctx.toaster.send('danger', response.error)
                 }
                 return
             }
@@ -116,7 +115,7 @@ export default function SensorsList(props: IProps)  {
         const currentSensor = SensorHelper.getSensorForNum(props.device.sensors, num)
         setCurrentNum(num)
         if (action === 'change-name') {
-            setCurrentName(currentSensor ? currentSensor.name : '')
+            setCurrentName(currentSensor ? currentSensor.name! : '')
             openModal('changeName')
         } else if (action === 'change-role') {
             setCurrentRole(currentSensor ? currentSensor.role : '')
