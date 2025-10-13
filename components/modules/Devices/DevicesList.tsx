@@ -11,10 +11,9 @@ import {
     IApiBadResponse,
     IApiClientDevicesResponse,
     IClientDevice,
-    TCbSelectDevice,
+    TCbSelectDevice, TCbStartCreateDevice,
     TDevicesList,
 } from '@/components/types'
-import WebApi from '@/components/services/WebApi'
 import CreateNewDevice from '@/components/modules/Devices/CreateNewDevice'
 import AccountSettings from '@/components/modules/Devices/AccountSettings'
 
@@ -26,8 +25,8 @@ import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
     savedDevices: TDevicesList,
-    apiAuthKey: string | false,
     onSelectDevice: TCbSelectDevice,
+    onStartCreateDevice: TCbStartCreateDevice,
 }
 
 export default function DevicesList(props: IProps)  {
@@ -38,15 +37,13 @@ export default function DevicesList(props: IProps)  {
     let [loadedDevices, setLoadedDevices] = useState<IClientDevice[]>([])
 
     useEffect(() => {
-        const webApi = new WebApi();
-        if (!props.apiAuthKey) {
+        if (!ctx.webApi.isLogIn()) {
             setInLoadDevices(false)
             return
         }
 
         setInLoadDevices(true)
-        webApi.setAuthKey(props.apiAuthKey)
-        webApi.loadClientDevices().then((data: IApiClientDevicesResponse|IApiBadResponse) => {
+        ctx.webApi.loadClientDevices().then((data: IApiClientDevicesResponse|IApiBadResponse) => {
             if (data.ok === 0) {
                 ctx.toaster.send(
                     'danger',
@@ -63,12 +60,12 @@ export default function DevicesList(props: IProps)  {
     }, []);
 
 
-    const selectOneDevice = (deviceId: number, type: string) => {
+    const selectOneDevice: TCbSelectDevice = (deviceId: number, type: string): void => {
         props.onSelectDevice(deviceId, type)
     }
 
     const createNewDeviceByType = (type: string) => {
-        props.onSelectDevice(null, type)
+        props.onStartCreateDevice(type)
     }
 
     const showOneDeviceBlock = (item: IClientDevice, key: number) => {
@@ -128,9 +125,7 @@ export default function DevicesList(props: IProps)  {
             <CreateNewDevice
                 onSelectType={createNewDeviceByType}
             />
-            <AccountSettings
-                apiAuthKey={props.apiAuthKey}
-            />
+            <AccountSettings />
         </ScrollView>
     )
 }

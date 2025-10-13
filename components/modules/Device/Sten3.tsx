@@ -12,7 +12,6 @@ import {
 
 //yml-c components
 import { IAppTheme } from '@/components/theme'
-import WebApi from '@/components/services/WebApi'
 import {
     IApiBadResponse,
     IApiGoodResponse,
@@ -66,16 +65,14 @@ export default function Sten3(props: IProps)  {
         setOpenedModal('')
         ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
-        const webApi = new WebApi(props.id, props.guid)
-        webApi.saveUseSchedule(value ? '1' : '0').then(afterSaveControlParam)
+        ctx.webApi.saveUseSchedule(props.id, props.guid, value ? '1' : '0').then(afterSaveControlParam)
     }
 
     const saveBoolControlParam = (param: string, value: boolean) => {
         setOpenedModal('')
         ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
-        const webApi = new WebApi(props.id, props.guid)
-        webApi.saveControlParam(param, value ? '1' : '0').then(afterSaveControlParam)
+        ctx.webApi.saveControlParam(props.id, props.guid, param, value ? '1' : '0').then(afterSaveControlParam)
     }
 
     const saveStringControlParam = (param: string, value: string) => {
@@ -86,16 +83,14 @@ export default function Sten3(props: IProps)  {
             saveUseSchedule(false)
         }
 
-        const webApi = new WebApi(props.id, props.guid)
-        webApi.saveControlParam(param, value).then(afterSaveControlParam)
+        ctx.webApi.saveControlParam(props.id, props.guid, param, value).then(afterSaveControlParam)
     }
 
     const saveNumberControlParam = (param: string, value: number) => {
         setOpenedModal('')
         ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
-        const webApi = new WebApi(props.id, props.guid)
-        webApi.saveControlParam(param, value.toString())
+        ctx.webApi.saveControlParam(props.id, props.guid, param, value.toString())
                 .then(afterSaveControlParam)
     }
 

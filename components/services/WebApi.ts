@@ -12,20 +12,30 @@ import {
     IApiDeviceScheduleResponse,
     TDeviceSchedule,
     IApiUserSettings,
+    IWebUser,
 } from '@/components/types'
 
 export default class WebApi {
-    private readonly deviceId: number = 0
-    private readonly deviceCode: string = ''
-    private authKey: string = ''
 
-    public constructor(id: number = 0, code: string = '') {
-        this.deviceId = id
-        this.deviceCode = code
+    private user: IWebUser | null = null
+
+    public isLogIn(): boolean {
+        return this.user === null
     }
 
-    public setAuthKey (key: string) {
-        this.authKey = key
+    public saveLogIn(email: string | false, name: string | false, authKey: string | false): void {
+        if (!email || !name || !authKey) {
+            return
+        }
+        this.user = { email, name, authKey }
+    }
+
+    public saveLogOut(): void {
+        this.user = null
+    }
+
+    public getUser(): IWebUser | null {
+        return this.user
     }
 
     /**
@@ -45,12 +55,9 @@ export default class WebApi {
         }
     }
 
-    /**
-     * @returns {Promise<IApiClientDeviceResponse|IApiBadResponse>}
-     */
-    public async loadClientDevice (): Promise<IApiClientDeviceResponse | IApiBadResponse> {
+    public async loadClientDevice (id: number, sig: string): Promise<IApiClientDeviceResponse | IApiBadResponse> {
         try {
-            const response = await this.sendGetRequest('app-v2/device', {})
+            const response = await this.sendGetRequest('app-v2/device', { id, sig })
             return this.prepareResponseForBadStatus(await response.json()) as
                 IApiClientDeviceResponse | IApiBadResponse
         } catch (e) {
@@ -62,15 +69,17 @@ export default class WebApi {
         }
     }
 
-
-    /**
-     * @param num
-     * @param name
-     * @returns {Promise<IApiGoodResponse|IApiBadResponse>}
-     */
-    public async saveSensorName (num: number, name: string): Promise<IApiGoodResponse | IApiBadResponse> {
+    public async saveSensorName (
+        id: number,
+        sig: string,
+        num: number,
+        name: string
+    ): Promise<IApiGoodResponse | IApiBadResponse> {
         try {
-            const response = await this.sendPostRequest('app-v2/save-sensor-name', {name, num})
+            const response = await this.sendPostRequest(
+                'app-v2/save-sensor-name',
+                { id, sig, name, num }
+            )
             return this.prepareResponseForBadStatus(await response.json()) as
                 IApiGoodResponse | IApiBadResponse
         } catch (e) {
@@ -82,14 +91,17 @@ export default class WebApi {
         }
     }
 
-    /**
-     * @param num
-     * @param role
-     * @returns {Promise<IApiGoodResponse|IApiBadResponse>}
-     */
-    public async changeSensorRole (num: number, role: string): Promise<IApiGoodResponse | IApiBadResponse> {
+    public async changeSensorRole (
+        id: number,
+        sig: string,
+        num: number,
+        role: string
+    ): Promise<IApiGoodResponse | IApiBadResponse> {
         try {
-            const response = await this.sendPostRequest('app-v2/change-sensor-role', {num, role})
+            const response = await this.sendPostRequest(
+                'app-v2/change-sensor-role',
+                { id, sig, num, role}
+            )
             return this.prepareResponseForBadStatus(await response.json()) as
                 IApiGoodResponse | IApiBadResponse
         } catch (e) {
@@ -101,14 +113,9 @@ export default class WebApi {
         }
     }
 
-
-    /**
-     * @param num
-     * @returns {Promise<IApiGoodResponse|IApiBadResponse>}
-     */
-    public async removeSensor (num: number): Promise<IApiGoodResponse | IApiBadResponse> {
+    public async removeSensor (id: number, sig: string, num: number): Promise<IApiGoodResponse | IApiBadResponse> {
         try {
-            const response = await this.sendPostRequest('app-v2/remove-sensor', {num})
+            const response = await this.sendPostRequest('app-v2/remove-sensor', { id, sig, num })
             return this.prepareResponseForBadStatus(await response.json()) as
                 IApiGoodResponse | IApiBadResponse
         } catch (e) {
@@ -120,12 +127,16 @@ export default class WebApi {
         }
     }
 
-    /**
-     * @returns {Promise<IApiDeviceChartResponse|IApiBadResponse>}
-     */
-    public async getChartForYmlTr (period: 'day' | 'month'): Promise<IApiDeviceChartResponse | IApiBadResponse> {
+    public async getChartForYmlTr (
+        id: number,
+        sig: string,
+        period: 'day' | 'month'
+    ): Promise<IApiDeviceChartResponse | IApiBadResponse> {
         try {
-            const response = await this.sendGetRequest('app-v2/get-chart-yml-tr', { period })
+            const response = await this.sendGetRequest(
+                'app-v2/get-chart-yml-tr',
+                { id, sig, period }
+            )
             return this.prepareResponseForBadStatus(await response.json()) as
                 IApiDeviceChartResponse | IApiBadResponse
         } catch (e) {
@@ -137,12 +148,16 @@ export default class WebApi {
         }
     }
 
-    /**
-     * @returns {Promise<IApiDeviceChartResponse|IApiBadResponse>}
-     */
-    public async getChartForSten3 (period: 'day' | 'month'): Promise<IApiDeviceChartResponse | IApiBadResponse> {
+    public async getChartForSten3 (
+        id: number,
+        sig: string,
+        period: 'day' | 'month'
+    ): Promise<IApiDeviceChartResponse | IApiBadResponse> {
         try {
-            const response = await this.sendGetRequest('app-v2/get-chart-sten3', { period })
+            const response = await this.sendGetRequest(
+                'app-v2/get-chart-sten3',
+                { id, sig, period }
+            )
             return this.prepareResponseForBadStatus(await response.json()) as
                 IApiDeviceChartResponse | IApiBadResponse
         } catch (e) {
@@ -155,12 +170,13 @@ export default class WebApi {
     }
 
     //TODO почему закомментировано?
-    /**
-     * @returns {Promise<IApiDeviceChartResponse|IApiBadResponse>}
-     */
-    public async getChartForSten3Heater (period: 'day' | 'month'): Promise<IApiDeviceChartResponse | IApiBadResponse> {
+    public async getChartForSten3Heater (
+        id: number,
+        sig: string,
+        period: 'day' | 'month'
+    ): Promise<IApiDeviceChartResponse | IApiBadResponse> {
         /*    try {
-                const response = await this.sendGetRequest('app-v2/get-chart-sten3Heater', { period })
+                const response = await this.sendGetRequest('app-v2/get-chart-sten3-heater', { id, sig, period })
                 return this.prepareResponseForBadStatus(await response.json()) as
                     IApiDeviceChartResponse | IApiBadResponse
             } catch (e) {
@@ -170,14 +186,11 @@ export default class WebApi {
                     error: 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку',
                 }
             }*/
-        }
+    }
 
-    /**
-     * @returns {Promise<IApiDeviceScheduleResponse|IApiBadResponse>}
-     */
-    public async getDeviceSchedule (): Promise<IApiDeviceScheduleResponse | IApiBadResponse> {
+    public async getDeviceSchedule (id: number, sig: string): Promise<IApiDeviceScheduleResponse | IApiBadResponse> {
         try {
-            const response = await this.sendGetRequest('app-v2/get-device-schedule', {})
+            const response = await this.sendGetRequest('app-v2/get-device-schedule', {id, sig})
             return this.prepareResponseForBadStatus(await response.json()) as
                 IApiDeviceScheduleResponse | IApiBadResponse
         } catch (e) {
@@ -189,12 +202,12 @@ export default class WebApi {
         }
     }
 
-    /**
-     * @returns {Promise<IApiGoodResponse|IApiBadResponse>}
-     */
-    public async saveUseSchedule (use: string): Promise<IApiGoodResponse | IApiBadResponse> {
+    public async saveUseSchedule (id: number, sig: string, use: string): Promise<IApiGoodResponse | IApiBadResponse> {
         try {
-            const response = await this.sendPostRequest('app-v2/save-device-use-schedule', {use})
+            const response = await this.sendPostRequest(
+                'app-v2/save-device-use-schedule',
+                { id, sig, use }
+            )
             return this.prepareResponseForBadStatus(await response.json()) as
                 IApiGoodResponse | IApiBadResponse
         } catch (e) {
@@ -206,14 +219,15 @@ export default class WebApi {
         }
     }
 
-    /**
-     * @returns {Promise<IApiGoodResponse|IApiBadResponse>}
-     */
-    public async saveDeviceSchedule (schedule: TDeviceSchedule): Promise<IApiGoodResponse | IApiBadResponse> {
+    public async saveDeviceSchedule (
+        id: number,
+        sig: string,
+        schedule: TDeviceSchedule
+    ): Promise<IApiGoodResponse | IApiBadResponse> {
         try {
             const response = await this.sendPostRequest(
                 'app-v2/save-device-schedule',
-                {schedule: JSON.stringify(schedule)}
+                { id, sig, schedule: JSON.stringify(schedule) },
             )
             return this.prepareResponseForBadStatus(await response.json()) as
                 IApiGoodResponse | IApiBadResponse
@@ -261,12 +275,8 @@ export default class WebApi {
                     name: name,
                 }
             )
-            const json = this.prepareResponseForBadStatus(await response.json()) as
+            return this.prepareResponseForBadStatus(await response.json()) as
                 IApiComplexLoginResponse|IApiBadResponse
-            if (json.ok === 1) {
-                this.authKey = json.authKey
-            }
-            return json
         } catch (e) {
             console.log('error complexLogIn', e)
             return {
@@ -300,17 +310,16 @@ export default class WebApi {
     }
 
 
-    /**
-     * save control params
-     * @param {string} paramName
-     * @param {string} paramNewValue
-     * @returns {Promise<IApiBadResponse|IApiGoodResponse>}
-     */
-    public async saveControlParam(paramName: string, paramNewValue: string): Promise<IApiBadResponse|IApiGoodResponse> {
+    public async saveControlParam(
+        id: number,
+        sig: string,
+        param: string,
+        value: string
+    ): Promise<IApiBadResponse|IApiGoodResponse> {
         try {
             const response = await this.sendPostRequest(
                 'app-v2/save-control-param',
-                { param: paramName, value: paramNewValue },
+                { id, sig, param, value },
             )
             return this.prepareResponseForBadStatus(await response.json()) as
                 IApiGoodResponse|IApiBadResponse
@@ -323,16 +332,11 @@ export default class WebApi {
         }
     }
 
-    /**
-     * save device name from user
-     * @param {string} name
-     * @returns {Promise<IApiBadResponse|IApiGoodResponse>}
-     */
-    public async saveDeviceName(name: string): Promise<IApiBadResponse|IApiGoodResponse> {
+    public async saveDeviceName(id: number, sig: string, name: string): Promise<IApiBadResponse|IApiGoodResponse> {
         try {
             const response = await this.sendPostRequest(
                 'app-v2/save-device-name',
-                { name: name },
+                { id, sig, name },
             )
             return this.prepareResponseForBadStatus(await response.json()) as
                 IApiGoodResponse|IApiBadResponse
@@ -393,7 +397,7 @@ export default class WebApi {
      * @param {string} email
      * @returns {Promise<Response>}
      */
-    public requestActivation(email: string) {
+    public requestActivation(email: string): Promise<Response> {
         return this.sendPostRequest('app-v2/request-activation', {email:email})
     }
 
@@ -443,15 +447,11 @@ export default class WebApi {
 
     }
 
-    /**
-     * return str version or null
-     * @returns {Promise<string|null>}
-     */
-    public async getNextSoftVersion() : Promise<string|null> {
+    public async getNextSoftVersion(id: number, sig: string) : Promise<string|null> {
         try{
             const response = await this.sendGetRequest(
                 'app-v2/get-next-soft-version',
-                {}
+                { id, sig }
             )
             const data = this.prepareResponseForBadStatus(await response.json()) as
                 IApiNextVersionInfoResponse|IApiBadResponse
@@ -467,12 +467,14 @@ export default class WebApi {
 
     /**
      * if return data.l=0 - not need update, else need getNextSoftData
+     * @param id
+     * @param sig
      * @param version
      * @returns {Promise<number>}
      */
-    public async getNextSoftLength(version: string) {
+    public async getNextSoftLength(id: number, sig: string, version: string): Promise<number> {
         try {
-            const response = await this.sendGetRequest('di/update-soft-length', {v: version})
+            const response = await this.sendGetRequest('di/update-soft-length', { id, sig, v: version })
             const data = this.prepareResponseForBadStatus(await response.json()) as
                 IApiNextSoftLengthResponse|IApiBadResponse
 
@@ -488,14 +490,16 @@ export default class WebApi {
 
     /**
      * return string(content of next version)
+     * @param {number} id
+     * @param {string} sig
      * @param {string} version
      * @returns {Promise<string>}
      */
-    public async getNextSoftData(version: string) {
+    public async getNextSoftData(id: number, sig: string, version: string): Promise<string> {
         try {
             const response = await this.sendGetRequest(
                 'di/update-soft',
-                {v: version}
+                { id, sig, v: version}
             )
             return await response.text()
         } catch (e) {
@@ -537,25 +541,6 @@ export default class WebApi {
         }
     }
 
-    /**
-     * set param
-     * @param {string} paramName
-     * @param {number} paramNewValue
-     * @returns {Promise<IApiBadResponse|IApiGoodResponse>}
-     */
-    public async setControlVal(paramName: string, paramNewValue: number) {
-        try {
-            const response = await this.sendGetRequest('di/scv', {p:paramName, v:paramNewValue})
-            return this.prepareResponseForBadStatus(await response.json()) as
-                IApiGoodResponse|IApiBadResponse
-        } catch (e) {
-            console.log('error setControlVal', e)
-            return {
-                ok: 0,
-                error: 'При сохранении изменений произошла внутренняя ошибка сервере. Обратитесь в тех. поддержку',
-            }
-        }
-    }
 
     public async saveNotyToken(token: string): Promise<IApiBadResponse|IApiGoodResponse> {
         try {
@@ -576,12 +561,9 @@ export default class WebApi {
      * @param {object} params
      * @returns {Promise<Response>}
      */
-    private sendGetRequest(uri: string, params: any) {
-        if (this.deviceId && this.deviceCode) {
-            params.id = this.deviceId
-            params.sig = this.deviceCode
-        } else if (this.authKey) {
-            params.authKey = this.authKey
+    private sendGetRequest(uri: string, params: any): Promise<Response> {
+        if (this.isLogIn()) {
+            params.authKey = this.getUser()!.authKey
         }
         return fetch('https://yml-control.com/api/'+uri+'?' + WebApi.objectToRequest(params), {
             method: 'GET',
@@ -597,12 +579,9 @@ export default class WebApi {
      * @param {object} params
      * @returns {Promise<Response>}
      */
-    private sendPostRequest(uri: string, params: any) {
-        if (this.deviceId && this.deviceCode) {
-            params.id = this.deviceId
-            params.sig = this.deviceCode
-        } else if (this.authKey) {
-            params.authKey = this.authKey
+    private sendPostRequest(uri: string, params: any): Promise<Response> {
+        if (this.isLogIn()) {
+            params.authKey = this.getUser()!.authKey
         }
         return fetch('https://yml-control.com/api/'+uri, {
             method: 'POST',
@@ -618,7 +597,7 @@ export default class WebApi {
      * @param {object} obj
      * @returns {string}
      */
-    private static objectToRequest(obj: any) {
+    private static objectToRequest(obj: any): string {
         const keyValuePairs = []
         for (const key in obj) {
             keyValuePairs.push(encodeURIComponent(key) + '=' + encodeURIComponent(obj[key]))

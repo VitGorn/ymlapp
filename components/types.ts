@@ -1,7 +1,7 @@
 import ToasterService from '@/components/services/ToasterService'
 import NotificationsService from '@/components/services/NotificationsService'
 import YmlLocalStorage from '@/components/services/YmlLocalStorage'
-import { useState } from 'react'
+import WebApi from '@/components/services/WebApi'
 
 export type TDeviceParamType = "deviceInstancesDisplayTumbler" |
     "deviceInstancesControlVal" | "deviceInstancesDisplayVal"
@@ -11,12 +11,9 @@ export type TDeviceType = "yml-tr" | "yml-ot" | "pwt-sf" | "pwt-swf" | "STEN3" |
 export interface IYmlAppContextData {
     devices: TDevicesList
     wifiNets: TWifiNetsList
-    webClientIsLogIn: boolean
-    webMyEmail: string | false
-    webMyName: string | false
-    webMyAuthKey: string | false
 
     //services
+    webApi: WebApi
     localStorage: YmlLocalStorage
     toaster: ToasterService
     notificationService: NotificationsService
@@ -32,7 +29,7 @@ export interface IClientDeviceParam {
   param: string,
   type: TDeviceParamType,
   name: string,
-  value: string | number,
+  value: string,
   updatedAt: number,
 }
 
@@ -70,8 +67,8 @@ export interface IWifiSetting {
   pass: string
 }
 
-export interface IDropdownItem {
-  value: string
+export interface IDropdownItem<V> {
+  value: V
   name: string
   icon?: string
   variant?: 'success' | 'info' | 'warning' | 'danger' | 'cancel'
@@ -100,21 +97,14 @@ export type TCbWiFiSave = (ssid: string, pass: string) => void
 export type TCbVoid = () => void
 export type TCbEndInstall = (result: boolean) => void
 export type TCbGoToInstallSoft = (version: string) => void
-export type TCbSelectDevice = (deviceId: number | null, deviceType: string) => void
+export type TCbSelectDevice = (deviceId: number, deviceType: string) => void
+export type TCbStartCreateDevice = (deviceType: string) => void
 export type TCbSelectDeviceType = (deviceType: string) => void
 export type TCbChangeBooleanControlValue = (value: boolean) => void
 export type TCbChangeNumberControlValue = (value: number) => void
 export type TCbChangeStringControlValue = (value: string) => void
 export type TCbOnConfirm = () => void
-export type TCbChangeDropdownValue = (value: number | string) => void
-export type TCbToast = (
-    type: string,
-    title: string,
-    text?: string,
-    autoHide?: boolean,
-    icon?: string
-) => void
-
+export type TCbChangeDropdownValue<V> = (value: V) => void
 
 
 export type TDevicesList = { [key in number]: IAttachedDevice }
@@ -127,6 +117,7 @@ export interface IStartLoadedFromLocalStorage {
   webMyName: string | false,
   webMyAuthKey: string | false,
 }
+export type TStartLoadedFromLocalStorageKeys = keyof IStartLoadedFromLocalStorage
 
 //for api
 export interface IApiBadResponse {
@@ -203,4 +194,10 @@ export interface IApiUserSettings extends IApiGoodResponse {
   client: {
     timeZone: string
   }
+}
+
+export interface IWebUser {
+    email: string
+    name: string
+    authKey: string
 }

@@ -9,8 +9,8 @@ export default class WifiService {
     private currentNetSsid: string = ''
 
 
-    public getNetsOptions (): IDropdownItem[] {
-        let options: IDropdownItem[] = []
+    public getNetsOptions (): IDropdownItem<string>[] {
+        let options: IDropdownItem<string>[] = []
         this.nets.forEach((item) => {
             let icon = "wifi-strength-4"
             if (item.level <= -80) {

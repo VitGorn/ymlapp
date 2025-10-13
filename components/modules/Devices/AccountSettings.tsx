@@ -18,13 +18,9 @@ import {
 } from '@/components/types'
 import { IAppTheme } from '@/components/theme'
 import Select from '@/components/modules/Common/Select'
-import WebApi from '@/components/services/WebApi'
 import YmlLocalStorage from '@/components/services/YmlLocalStorage'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
 
-interface IProps {
-    apiAuthKey: string | false,
-}
 
 interface IAccountSettingsFormData {
     tz: string
@@ -32,13 +28,13 @@ interface IAccountSettingsFormData {
 
 let timeZoneOffsets: {[zone in string]: number} = {}
 
-export default function AccountSettings(props: IProps)  {
+export default function AccountSettings()  {
     const ctx = useContext(YmlAppContext)!
     const {YmlStyles} = useTheme<IAppTheme>()
 
     const [openedModal, setOpenedModal] = useState<string>('')
     const [currentTZ, setCurrentTZ] = useState<string>('')
-    const [timeZonesList, setTimeZonesList] = useState<IDropdownItem[]>([])
+    const [timeZonesList, setTimeZonesList] = useState<IDropdownItem<string>[]>([])
     const [inLoadSettings, setInLoadSettings] = useState<boolean>(false)
 
     const {
@@ -55,7 +51,7 @@ export default function AccountSettings(props: IProps)  {
     }, [register])
 
     useEffect(() => {
-        if (!props.apiAuthKey) {
+        if (!ctx.webApi.isLogIn()) {
             return
         }
 
@@ -64,9 +60,7 @@ export default function AccountSettings(props: IProps)  {
         }
         setInLoadSettings(true)
 
-        const api = new WebApi()
-        api.setAuthKey(props.apiAuthKey)
-        api.getUserSettings().then((data: IApiBadResponse | IApiUserSettings) => {
+        ctx.webApi.getUserSettings().then((data: IApiBadResponse | IApiUserSettings) => {
             if (data.ok === 0) {
                 ctx.toaster.send(
                     'danger',
@@ -79,7 +73,7 @@ export default function AccountSettings(props: IProps)  {
             setCurrentTZ(data.client.timeZone)
             timeZoneOffsets = data.offset
 
-            const zones: IDropdownItem[] = []
+            const zones: IDropdownItem<string>[] = []
             Object.keys(data.zones).forEach((zoneId: string) => {
                 zones.push({
                     name: data.zones[zoneId],
@@ -93,7 +87,7 @@ export default function AccountSettings(props: IProps)  {
     const onSubmit = useCallback((formData: IAccountSettingsFormData) => {
         hideModal()
 
-        if (!props.apiAuthKey) {
+        if (!ctx.webApi.isLogIn()) {
             ctx.toaster.send(
                 'danger',
                 'Произошла ошибка при сохранении настроек',
@@ -102,9 +96,7 @@ export default function AccountSettings(props: IProps)  {
             return
         }
 
-        const api = new WebApi()
-        api.setAuthKey(props.apiAuthKey)
-        api.saveUserSettings(formData.tz).then((data: IApiBadResponse | IApiGoodResponse) => {
+        ctx.webApi.saveUserSettings(formData.tz).then((data: IApiBadResponse | IApiGoodResponse) => {
             if (data.ok === 0) {
                 ctx.toaster.send(
                     'danger',
@@ -121,7 +113,7 @@ export default function AccountSettings(props: IProps)  {
                 }
             }
         })
-    }, [props.apiAuthKey])
+    }, [])
 
     const hideModal = () => {
         setOpenedModal('')

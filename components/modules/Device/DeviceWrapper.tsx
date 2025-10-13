@@ -16,7 +16,6 @@ import {
     TCbGoToInstallSoft,
     TCbVoid,
 } from '@/components/types'
-import WebApi from '@/components/services/WebApi'
 import DeviceTopBar from '@/components/modules/Device/DeviceTopBar'
 import { IAppTheme } from '@/components/theme'
 import DeviceSchedule from '@/components/modules/Device/DeviceSchedule'
@@ -66,10 +65,9 @@ export default function DeviceWrapper(props: IProps)  {
     }
 
     const loadDevice = () => {
-        const webApi = new WebApi(props.savedDevice.myId, props.savedDevice.GUID)
-
         setInLoadDevice(true)
-        webApi.loadClientDevice().then((data: IApiClientDeviceResponse | IApiBadResponse) => {
+        ctx.webApi.loadClientDevice(props.savedDevice.myId, props.savedDevice.GUID)
+            .then((data: IApiClientDeviceResponse | IApiBadResponse) => {
             setInLoadDevice(false)
 
             if (data.ok === 0) {
@@ -104,8 +102,7 @@ export default function DeviceWrapper(props: IProps)  {
             return
         }
 
-        const webApi = new WebApi(props.savedDevice.myId, props.savedDevice.GUID)
-        webApi.saveDeviceName(editedDeviceName)
+        ctx.webApi.saveDeviceName(props.savedDevice.myId, props.savedDevice.GUID, editedDeviceName)
         .then(afterSaveControlParam)
     }
 
@@ -278,8 +275,7 @@ export default function DeviceWrapper(props: IProps)  {
         loadDevice()
         const intervalId = setInterval(loadDevice, 30000)
 
-        const webApi = new WebApi(props.savedDevice.myId, props.savedDevice.GUID)
-        webApi.getNextSoftVersion().then((version: string | null) => {
+        ctx.webApi.getNextSoftVersion(props.savedDevice.myId, props.savedDevice.GUID).then((version: string | null) => {
             setNextSoftVersion(version)
         })
 
@@ -305,11 +301,12 @@ export default function DeviceWrapper(props: IProps)  {
                     <DeviceSchedule
                         id={props.savedDevice.myId}
                         guid={props.savedDevice.GUID}
-                        defaultTemp={loadedDevice.params.currentSensor.value === "water" ?
+                        defaultTemp={parseInt(loadedDevice.params.currentSensor.value === "water" ?
                             loadedDevice.params.curControlTemp2
-                            ? loadedDevice.params.curControlTemp2.value*1 : 40
+                            ? loadedDevice.params.curControlTemp2.value : '40'
                             : loadedDevice.params.curControlTemp
-                            ? loadedDevice.params.curControlTemp.value*1 : 24}
+                            ? loadedDevice.params.curControlTemp.value : '24'
+                        )}
                         isOn={loadedDevice.existSchedule}
                         min = {5}
                         max = {loadedDevice.params.currentSensor.value === "water" ? 85 : 40}

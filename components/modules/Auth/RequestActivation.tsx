@@ -1,7 +1,6 @@
 import React, { useContext, useState } from 'react'
 import {Button, Card, Text, useTheme} from 'react-native-paper';
 
-import WebApi from "@/components/services/WebApi";
 import { IAppTheme } from '@/components/theme'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
 
@@ -15,13 +14,8 @@ export default function RequestActivation(props: IProps) {
 
     const ctx = useContext(YmlAppContext)!
     const {YmlStyles} = useTheme<IAppTheme>()
-    if (!props.myEmail) {
-        return null;
-    }
 
-    let webApi = new WebApi();
-
-    let [isActivationSubmitting, setIsActivationSubmitting] = useState(false)
+    let [isActivationSubmitting, setIsActivationSubmitting] = useState<boolean>(false)
     const afterSendActivation = () => {
         setIsActivationSubmitting(false)
         ctx.toaster.send(
@@ -35,7 +29,7 @@ export default function RequestActivation(props: IProps) {
     }
     const sendActivation = () => {
         setIsActivationSubmitting(true)
-        webApi.requestActivation(props.myEmail).then(afterSendActivation)
+        ctx.webApi.requestActivation(props.myEmail).then(afterSendActivation)
     }
 
     const getCloseBtn = () => {

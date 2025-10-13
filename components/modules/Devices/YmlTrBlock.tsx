@@ -37,13 +37,13 @@ export default function YmlTrBlock(props: IProps)  {
     let curWaterTemp = 0
     const waterSensor = SensorHelper.getSensorForRole(props.device.sensors, 'water1')
     if (waterSensor !== null) {
-        curWaterTemp = Math.floor(waterSensor.value1 * 10) / 10
+        curWaterTemp = Math.floor(parseInt(waterSensor.value1) * 10) / 10
     }
 
     let curAirTemp = 0
     const airSensor = SensorHelper.getSensorForRole(props.device.sensors, 'air1')
     if (airSensor !== null) {
-        curAirTemp = Math.floor(airSensor.value1 * 10) / 10
+        curAirTemp = Math.floor(parseInt(airSensor.value1) * 10) / 10
     }
 
 

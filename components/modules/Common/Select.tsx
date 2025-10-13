@@ -1,42 +1,39 @@
 import React, { useEffect, useState } from 'react'
-import { HelperText, Portal, TextInput, useTheme } from 'react-native-paper'
+import { HelperText, Portal, TextInput } from 'react-native-paper'
 import { TouchableHighlight } from 'react-native'
 
 //yml-c components
 import { IDropdownItem, TCbChangeDropdownValue } from '@/components/types'
-//import { IAppTheme } from '@/components/theme'
 import DropdownModal from '@/components/modules/Device/blocks/DropdownModal'
 
-type TOptionsAsObj = {[value in string]: string}
-
-interface IProps {
+interface IProps<V> {
     label: string
-    value: string | number
+    value: V
     error: boolean
     errorMessage?: string
-    options: IDropdownItem[]
-    onChange: TCbChangeDropdownValue
+    options: IDropdownItem<V>[]
+    onChange: TCbChangeDropdownValue<V>
     icon?: string
 }
 
-export default function Select(props: IProps)  {
-    const [currentValue, setCurrentValue] = useState<string | number>(props.value)
+export default function Select<T>(props: IProps<T>)  {
+    const [currentValue, setCurrentValue] = useState<T>(props.value)
     const [openedDropdownModal, setOpenedDropdownModal] = useState<boolean>(false)
-    const [optionsAsObj, setOptionsAsObj] = useState<TOptionsAsObj>({})
+    const [currentLabel, setCurrentLabel] = useState<string>("")
 
-    const onChangeValue = (newValue: string | number) => {
+    const onChangeValue = (newValue: T) => {
         setOpenedDropdownModal(false)
         setCurrentValue(newValue)
         props.onChange(newValue)
     }
 
     useEffect(() => {
-        const opts: TOptionsAsObj = {}
-        props.options.forEach((option: IDropdownItem) => {
-            opts[option.value] = option.name
+        props.options.forEach((option: IDropdownItem<T>) => {
+            if (currentValue === option.value) {
+                setCurrentLabel(option.name)
+            }
         })
-        setOptionsAsObj(opts)
-    }, [props.options])
+    }, [currentValue, props.options])
 
     return (
         <>
@@ -46,7 +43,7 @@ export default function Select(props: IProps)  {
                 <TextInput
                     mode="flat"
                     label={props.label}
-                    value={optionsAsObj[currentValue] ?? currentValue}
+                    value={currentLabel}
                     error={props.error}
                     right={props.icon ? <TextInput.Icon icon={props.icon} /> : ''}
                     caretHidden={true}

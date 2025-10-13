@@ -1,11 +1,7 @@
 import React, { useContext, useState } from 'react'
-import {
-    List, Portal,
-    useTheme,
-} from 'react-native-paper'
+import { List, Portal } from 'react-native-paper'
 
 //yml-c components
-import { IAppTheme } from '@/components/theme'
 import {
     IApiBadResponse,
     IApiGoodResponse,
@@ -16,7 +12,6 @@ import {
 import SensorRow from '@/components/modules/Sensors/SensorRow'
 import SensorHelper from '@/components/services/sensors/SensorHelper'
 import StringControlParamModal from '@/components/modules/Device/blocks/StringControlParamModal'
-import WebApi from '@/components/services/WebApi'
 import DropdownModal from '@/components/modules/Device/blocks/DropdownModal'
 import ConfirmDialog from '@/components/modules/Device/blocks/ConfirmDialog'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
@@ -35,7 +30,7 @@ const roleNames = SensorHelper.getYmlTrRoles()
 
 export default function SensorsList(props: IProps)  {
     const ctx = useContext(YmlAppContext)!
-    const {YmlStyles} = useTheme<IAppTheme>()
+    //const {YmlStyles} = useTheme<IAppTheme>()
 
     const [openedModal, setOpenedModal] = useState<string>('')
     const [currentNum, setCurrentNum] = useState<number>(-1)
@@ -56,8 +51,7 @@ export default function SensorsList(props: IProps)  {
     })
 
     const removeSensor = () => {
-        const api = new WebApi(props.id, props.guid)
-        api.removeSensor(currentNum).then((response: IApiGoodResponse | IApiBadResponse) => {
+        ctx.webApi.removeSensor(props.id, props.guid, currentNum).then((response: IApiGoodResponse | IApiBadResponse) => {
             if (response.ok === 0) {
                 if (response.error) {
                     ctx.toaster.send('danger', response.error)
@@ -75,8 +69,7 @@ export default function SensorsList(props: IProps)  {
             return
         }
 
-        const api = new WebApi(props.id, props.guid)
-        api.changeSensorRole(currentNum, role).then((response: IApiGoodResponse | IApiBadResponse) => {
+        ctx.webApi.changeSensorRole(props.id, props.guid, currentNum, role).then((response: IApiGoodResponse | IApiBadResponse) => {
             if (response.ok === 0) {
                 if (response.error) {
                     ctx.toaster.send('danger', response.error)
@@ -89,17 +82,18 @@ export default function SensorsList(props: IProps)  {
     }
 
     const saveNewSensorName = (name: string) => {
-        const api = new WebApi(props.id, props.guid)
-        api.saveSensorName(currentNum, name).then((response: IApiGoodResponse | IApiBadResponse) => {
-            if (response.ok === 0) {
-                if (response.error) {
-                    ctx.toaster.send('danger', response.error)
+        ctx.webApi.saveSensorName(props.id, props.guid, currentNum, name).then(
+            (response: IApiGoodResponse | IApiBadResponse) => {
+                if (response.ok === 0) {
+                    if (response.error) {
+                        ctx.toaster.send('danger', response.error)
+                    }
+                    return
                 }
-                return
+                hideModal()
+                props.onNeedUpdateDevice()
             }
-            hideModal()
-            props.onNeedUpdateDevice()
-        })
+        )
     }
 
     const hideModal = () => {
@@ -152,7 +146,7 @@ export default function SensorsList(props: IProps)  {
                     title={"Роль датчика"}
                     value={currentRole}
                     values={sensorRoles}
-                    onSave={(role: string) => {saveNewSensorRole(role)}}
+                    onSave={(role: string): void => {saveNewSensorRole(role)}}
                 />
                 <ConfirmDialog
                     visible={openedModal === 'remove'}

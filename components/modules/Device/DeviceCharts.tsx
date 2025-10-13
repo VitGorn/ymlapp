@@ -4,18 +4,18 @@ import {
     Text,
     useTheme,
 } from 'react-native-paper'
-import { View, processColor, Dimensions } from 'react-native'
+import { View, processColor, Dimensions, DimensionValue } from 'react-native'
 import { LineChart, LineData, LineDataset } from 'react-native-charts-wrapper'
 
 //yml-c components
 import {
     IApiBadResponse,
-    IApiDeviceChartResponse, IApiOneDeviceChart,
+    IApiDeviceChartResponse,
+    IApiOneDeviceChart,
     IClientDevice,
-    IDropdownItem, TCbChangeDropdownValue,
+    IDropdownItem,
 } from '@/components/types'
 import { IAppTheme } from '@/components/theme'
-import WebApi from '@/components/services/WebApi'
 import Select from '@/components/modules/Common/Select'
 import YmlLocalStorage from '@/components/services/YmlLocalStorage'
 import SensorHelper from '@/components/services/sensors/SensorHelper'
@@ -28,14 +28,13 @@ interface IProps {
     device: IClientDevice | null
 }
 
-const chartPeriods: IDropdownItem[] = [
+const chartPeriods: IDropdownItem<'day' | 'month'>[] = [
     {value:'day', name: 'День'},
     {value:'month', name: 'Месяц'}
 ]
 
 const roleNames = SensorHelper.getYmlTrRoles()
 let timeZoneOffset = 0
-let needRenderLegends = true
 
 type TGraphLegend = {label: string, color: string}
 let LEGENDS: TGraphLegend[] = []
@@ -91,20 +90,19 @@ export default function DeviceCharts(props: IProps)  {
     }
 
     const updateChartData = async () => {
-        const api = new WebApi(props.id, props.guid)
         let response: IApiDeviceChartResponse | IApiBadResponse
         if(props.device?.deviceCode === 'yml-tr') {
-            response = await api.getChartForYmlTr(period)
+            response = await ctx.webApi.getChartForYmlTr(props.id, props.guid, period)
         } else if (props.device?.deviceCode === 'STEN3') {
-            response = await api.getChartForSten3(period)
+            response = await ctx.webApi.getChartForSten3(props.id, props.guid, period)
         } else if (props.device?.deviceCode === 'STEN3Heater') {
-            response = await api.getChartForSten3Heater(period)
+            response = await ctx.webApi.getChartForSten3Heater(props.id, props.guid, period)
         } else {
             ctx.toaster.send('danger', 'Попытка построить графики для неизвестного устройства')
             return
         }
 
-        if (response.ok == 0) {
+        if (response.ok === 0) {
             ctx.toaster.send('danger', 'Ошибка при запросе данных', response.error)
             return
         }
@@ -141,16 +139,16 @@ export default function DeviceCharts(props: IProps)  {
         })
 
         Object.keys(response.sensorsChart).forEach((sensorNum: string) => {
-            Object.keys(response.sensorsChart[sensorNum]).forEach((valueNum) => {
+            Object.keys(response.sensorsChart[parseInt(sensorNum)]).forEach((valueNum) => {
                 let graphName = "Датчик №" + sensorNum
 
                 //определить роль и поменять название
-                const currentRole = props.device?.sensors[sensorNum]?.role
+                const currentRole = props.device?.sensors[parseInt(sensorNum)]?.role
                 if (currentRole && roleNames[currentRole]) {
                     graphName = roleNames[currentRole]
                 }
 
-                if (parseInt(valueNum) == 2) {
+                if (parseInt(valueNum) === 2) {
                     graphName += ", заряд"
                 } else {
                     graphName += ", показание #" + valueNum
@@ -172,7 +170,7 @@ export default function DeviceCharts(props: IProps)  {
                         color: currentProcessColor,
                         circleColor: currentProcessColor,
                     },
-                    values: response.sensorsChart[sensorNum][valueNum]
+                    values: response.sensorsChart[parseInt(sensorNum)][parseInt(valueNum)]
                 })
             })
         })
@@ -199,11 +197,11 @@ export default function DeviceCharts(props: IProps)  {
     const chartStyle = {
         backgroundColor: '#ffffff',
         height: Dimensions.get('window').height - 150 - LEGENDS.length * 20,
-        width: '100%',
-        padding:10,
+        width: '100%' as DimensionValue,
+        padding: 10,
     }
 
-    const clickLegend = (name) => {
+    const clickLegend = (name: string) => {
         let newDeniedGraph = {... deniedGraph}
         newDeniedGraph[name] = !newDeniedGraph[name]
         setDeniedGraph(newDeniedGraph)
@@ -253,7 +251,7 @@ export default function DeviceCharts(props: IProps)  {
         }
 
         chartData.dataSets?.forEach((data: LineDataset) => {
-            if (deniedGraph[data.label]) {
+            if (deniedGraph[data.label!]) {
                 return
             }
             clearChartData.dataSets!.push(data)
@@ -290,7 +288,7 @@ export default function DeviceCharts(props: IProps)  {
                     icon={"earth"}
                     error={false}
                     options={chartPeriods}
-                    onChange={onChangePeriod as TCbChangeDropdownValue}
+                    onChange={onChangePeriod}
                 />
             </View>
             {renderChart()}

@@ -1,7 +1,6 @@
 import * as Notifications from 'expo-notifications'
 import { Platform } from 'react-native'
 import * as Device from 'expo-device'
-import WebApi from '@/components/services/WebApi'
 //import Constants from 'expo-constants';
 
 export default class NotificationsService {
@@ -22,12 +21,11 @@ export default class NotificationsService {
 
     public async registerForPushNotificationsAsync(
         onNotyReceive:(event: Notifications.Notification) => void,
-        onResponseReceive: (event: Notifications.NotificationResponse) => void,
-        webMyAuthKey: string
-    ): Promise<void> {
+        onResponseReceive: (event: Notifications.NotificationResponse) => void
+    ): Promise<string|null> {
 
         if (this.isRegistered) {
-            return
+            return null
         }
 
         try {
@@ -38,12 +36,12 @@ export default class NotificationsService {
 
             this.isRegistered = true
 
-            const api = new WebApi()
-            api.setAuthKey(webMyAuthKey)
-            await api.saveNotyToken(token)
+            return token
         } catch (e) {
             console.error('expo-noty error: ' + e);
         }
+
+        return null
     }
 
     /**

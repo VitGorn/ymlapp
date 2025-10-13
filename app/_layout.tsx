@@ -5,6 +5,7 @@ import { createAppContextData, YmlAppContext } from '@/components/context/YmlApp
 import { Appearance, View } from 'react-native'
 import { getTheme, IAppTheme } from '@/components/theme'
 import { PaperProvider, Text } from 'react-native-paper'
+import FlashMessage from 'react-native-flash-message'
 
 /**
  * Этот контекст не привязан к state Layout или любой другой компоненты, Поэтому его
@@ -62,9 +63,14 @@ export default function Layout() {
         <PaperProvider theme={stenTheme}>
             <YmlAppContext.Provider value={appContext}>
                 <Stack>
+                    <Stack.Screen name="login" options={{ headerShown: false}} />
                     <Stack.Screen name="index" options={{ headerShown: false}} />
+                    <Stack.Screen name="deviceList" options={{ headerShown: false}} />
+                    <Stack.Screen name="device/[id]" options={{ headerShown: false}} />
+                    <Stack.Screen name="settings" options={{ headerShown: false}} />
                 </Stack>
             </YmlAppContext.Provider>
+            <FlashMessage position="top"/>
         </PaperProvider>
     );
 }

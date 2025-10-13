@@ -10,11 +10,9 @@ import {
 } from 'react-native-paper';
 
 //yml-c
-import WebApi from "@/components/services/WebApi";
 import {
     IApiBadResponse,
     IApiCheckEmailResponse,
-    TCbToast,
 } from '@/components/types';
 import { IAppTheme } from '@/components/theme'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
@@ -30,11 +28,8 @@ interface ICheckEmailFormData {
 
 export default function CheckEmailForm(props: IProps) {
 
-    const webApi = new WebApi();
     const {YmlStyles} = useTheme<IAppTheme>()
-
     let [isSubmitting, setIsSubmitting] = useState(false)
-
 
     const {
         control,
@@ -50,7 +45,7 @@ export default function CheckEmailForm(props: IProps) {
 
     const onSubmit = (formData: ICheckEmailFormData) => {
         setIsSubmitting(true)
-        webApi.checkEmail(formData.email.toLowerCase())
+        ctx.webApi.checkEmail(formData.email.toLowerCase())
             .then((data: IApiCheckEmailResponse | IApiBadResponse) => {
                 setIsSubmitting(false)
                 if (data.ok === 0) {

@@ -13,7 +13,6 @@ import {
     TCbOnDeviceAuth,
     TCbVoid,
     TCbWiFiSave,
-    TWifiNetsList,
 } from '@/components/types'
 import NeedEnterToSettings from '@/components/modules/SettingsMode/NeedEnterToSettings'
 import BleWifiForm from '@/components/modules/SettingsMode/BleWifiForm'
@@ -38,8 +37,6 @@ interface IProps {
     deviceId: number | null,
     deviceType: string,
     nextVersion: string | null,
-    attachedDevice: IAttachedDevice | null,
-    wifiNets: TWifiNetsList,
     onCloseSettings: TCbVoid,
     onSaveWifi: TCbWiFiSave,
     onAuth: TCbOnDeviceAuth,
@@ -58,7 +55,7 @@ export default function SettingsMode(props: IProps)  {
     let [isInAuth, setIsInAuth] = useState<boolean>(() => {return bleClient.getCurrentBleAuth()})
     let [oldWifiSsid, setOldWifiSsid] = useState<string>('')
     let [currentBleState, setCurrentBleState] = useState<string>(() => bleClient.getCurrentBleState())
-    let [tmpDevice, setTmpDevice] = useState<IAttachedDevice | null>(props.attachedDevice)
+    let [tmpDevice, setTmpDevice] = useState<IAttachedDevice | null>(props.deviceId ? ctx.devices[props.deviceId] ?? null : null)
     let [installIsStart, setInstallIsStart] = useState<boolean>(false)
 
     const onStartInstall = () => {
@@ -227,7 +224,7 @@ export default function SettingsMode(props: IProps)  {
                 }
                 return (<BleWifiForm
                     isNewDevice={true}
-                    wifiNets={props.wifiNets}
+                    wifiNets={ctx.wifiNets}
                     onChangeWifiSettings={onSetWifiForNewDevice}
                     onCancelWifiSettings={onCancelWifiForNewDevice}
                     oldSsid={oldWifiSsid}
@@ -235,7 +232,7 @@ export default function SettingsMode(props: IProps)  {
             case SETTINGS_MODE_ACTION_SET_WIFI:
                 return (<BleWifiForm
                     isNewDevice={false}
-                    wifiNets={props.wifiNets}
+                    wifiNets={ctx.wifiNets}
                     onChangeWifiSettings={onSetWifiForOldDevice}
                     onCancelWifiSettings={onCancelWifiForOldDevice}
                     oldSsid={oldWifiSsid}

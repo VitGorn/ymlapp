@@ -27,7 +27,7 @@ export default function BleWifiForm(props: IProps)  {
     const {YmlStyles} = useTheme<IAppTheme>()
 
     let [isSubmitting, setIsSubmitting] = useState<boolean>(false)
-    let [availableNets, setAvailableNets] = useState<IDropdownItem[]>([])
+    let [availableNets, setAvailableNets] = useState<IDropdownItem<string>[]>([])
     let [useSecureField, setUseSecureField] = useState<boolean>(true)
 
     const {

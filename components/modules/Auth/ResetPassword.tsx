@@ -12,9 +12,7 @@ import {
     TCbVoid,
     IApiBadResponse,
     IApiGoodResponse,
-    TCbToast
 } from '@/components/types';
-import WebApi from "@/components/services/WebApi";
 import { IAppTheme } from '@/components/theme'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
 
@@ -51,8 +49,7 @@ export default function ResetPassword(props: IProps) {
 
     const onSubmit = useCallback((formData: IResetPasswordFormData) => {
         setIsSubmitting(true)
-        let webApi = new WebApi();
-        webApi.passwordReset(
+        ctx.webApi.passwordReset(
             formData.code,
             formData.password
         ).then((data: IApiBadResponse | IApiGoodResponse) => {

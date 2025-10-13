@@ -7,7 +7,6 @@ import {
 } from 'react-native-paper';
 import {useForm} from 'react-hook-form';
 
-import WebApi from "@/components/services/WebApi";
 import {
     IApiBadResponse,
     IApiGoodResponse,
@@ -64,8 +63,7 @@ export default function RequestResetPassword(props: IProps) {
 
     const onSubmit = useCallback((formData: IRequestResetPasswordFormData) => {
         setIsSubmitting(true)
-        let webApi = new WebApi();
-        webApi.requestPasswordReset(formData.email).then(afterSendRequest)
+        ctx.webApi.requestPasswordReset(formData.email).then(afterSendRequest)
     }, []);
 
     const onChangeField = useCallback(

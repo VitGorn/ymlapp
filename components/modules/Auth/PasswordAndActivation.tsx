@@ -10,7 +10,6 @@ import {
 } from 'react-native-paper';
 
 //yml-c
-import WebApi from "@/components/services/WebApi";
 import {
     IApiBadResponse,
     IApiComplexLoginResponse,
@@ -37,7 +36,6 @@ interface IPasswordAndActivationFormData {
 }
 
 export default function PasswordAndActivation(props: IProps) {
-    const webApi = new WebApi();
     const {YmlStyles} = useTheme<IAppTheme>()
 
     let [openedResetPassword, setOpenedResetPassword] = useState(false)
@@ -82,7 +80,7 @@ export default function PasswordAndActivation(props: IProps) {
     const onSubmit = (formData: IPasswordAndActivationFormData) => {
         setIsSubmitting(true)
         const userName = formData.name ? formData.name : ''
-        webApi.complexLogIn(
+        ctx.webApi.complexLogIn(
             props.selectedEmail,
             formData.password,
             formData.code ? formData.code : '',
@@ -239,7 +237,7 @@ export default function PasswordAndActivation(props: IProps) {
         );
     }
 
-    if (openedActivation) {
+    if (openedActivation && props.selectedEmail) {
         return (
             <RequestActivation
                 myEmail={props.selectedEmail}

@@ -30,7 +30,8 @@ export default class YmlInstallSoft {
 
     private bleSender: BlueToothSender | null = null
     private bleEmitter: YcBleEventEmitter | null = null
-    private webClient: WebApi | null = null
+    private webClient: WebApi
+    private device: IAttachedDevice | null = null
 
     //ble event listeners
     private listenerInstallContentOk: EmitterSubscription | null = null
@@ -44,15 +45,14 @@ export default class YmlInstallSoft {
 
     public constructor () {
         this.emitter = new YcInstallEventEmitter()
+        this.webClient = new WebApi()
 
         this.acceptNewSoftPart = this.acceptNewSoftPart.bind(this)
         this.declineNewSoftPart = this.declineNewSoftPart.bind(this)
     }
 
     public setDevice (device: IAttachedDevice | null) {
-        if (device !== null) {
-            this.webClient = new WebApi(device.myId, device.GUID)
-        }
+        this.device = device
     }
 
     public setBleSender(sender: BlueToothSender) {
@@ -78,7 +78,11 @@ export default class YmlInstallSoft {
         this.sendOffset = 0
 
         try {
-            const nextVersionLength = await this.webClient!.getNextSoftLength(version)
+            const nextVersionLength = await this.webClient!.getNextSoftLength(
+                this.device!.myId,
+                this.device!.GUID,
+                version
+            )
             if (nextVersionLength === 0) {
                 this.stopError('Произошла ошибка #1 при получении прошивки с сервера, ' +
                     'попробуйте позже')
@@ -87,7 +91,11 @@ export default class YmlInstallSoft {
 
             this.emitter.emit(YC_INSTALL_GET_SOFT_LENGTH, {length: nextVersionLength})
 
-            this.versionFileContent = await this.webClient!.getNextSoftData(version)
+            this.versionFileContent = await this.webClient!.getNextSoftData(
+                this.device!.myId,
+                this.device!.GUID,
+                version
+            )
             if (!this.versionFileContent.length) {
                 this.stopError(
                     'Произошла ошибка #2 при получении прошивки с сервера, попробуйте позже')
@@ -208,7 +216,7 @@ export default class YmlInstallSoft {
     }
 
     private isHaveAllSettings (): boolean {
-        return !(this.webClient === null || this.bleSender === null || this.bleEmitter === null)
+        return !(this.device === null || this.bleSender === null || this.bleEmitter === null)
     }
 
     //_sleep(ms) {

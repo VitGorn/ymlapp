@@ -16,24 +16,24 @@ import {
     TCbVoid,
 } from '@/components/types'
 
-interface IProps {
+interface IProps<V> {
     visible: boolean,
     onDismiss: TCbVoid,
     title: string,
-    value: number | string,
-    values: IDropdownItem[],
-    onSave: TCbChangeDropdownValue,
+    value: V,
+    values: IDropdownItem<V>[],
+    onSave: TCbChangeDropdownValue<V>,
 }
 
-export default function DropdownModal(props: IProps)  {
+export default function DropdownModal<T>(props: IProps<T>)  {
     const {YmlStyles} = useTheme<IAppTheme>()
 
     const onDismiss = () => {
         props.onDismiss()
     }
 
-    const renderItem = (item: IDropdownItem, key: number) => {
-        let btnStyle = item.value == props.value ? YmlStyles.infoBtn : YmlStyles.successBtn
+    const renderItem = (item: IDropdownItem<T>, key: number) => {
+        let btnStyle = item.value === props.value ? YmlStyles.infoBtn : YmlStyles.successBtn
         if (item.variant === 'success') {
             btnStyle = YmlStyles.successBtn
         } else if (item.variant === 'info') {

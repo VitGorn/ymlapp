@@ -4,7 +4,7 @@ import { KeyValuePair } from '@react-native-async-storage/async-storage/lib/type
 
 import {
     IStartLoadedFromLocalStorage,
-    TDevicesList,
+    TDevicesList, TStartLoadedFromLocalStorageKeys,
     TWifiNetsList,
 } from '@/components/types'
 
@@ -15,7 +15,6 @@ const KEY_MY_EMAIL = 'webMyEmail'
 const KEY_MY_NAME = 'webMyName'
 const KEY_MY_AUTH_KEY = 'webMyAuthKey'
 const KEY_TIME_ZONE_OFFSET = 'myTimeZoneOffset'
-
 
 export default class YmlLocalStorage {
 
@@ -74,7 +73,7 @@ export default class YmlLocalStorage {
     }
 
     public async getAppInfo (): Promise<IStartLoadedFromLocalStorage|null>  {
-        const result: KeyValuePair[] = await AsyncStorage.multiGet([
+        const result: readonly KeyValuePair[] = await AsyncStorage.multiGet([
             KEY_DEVICES,
             KEY_WIFI_NETS,
 
@@ -97,13 +96,15 @@ export default class YmlLocalStorage {
             webMyAuthKey: false,
         }
 
-        for (let ind = 0; ind < result.length; ind++) {
-            if (result[ind][0] === KEY_DEVICES || result[ind][0] === KEY_WIFI_NETS) {
-                updState[result[ind][0]] = result[ind][1] ? JSON.parse(result[ind][1] + '') : {}
+        //IStartLoadedFromLocalStorage
+        result.forEach((item: [string, string | null]) => {
+            const curKey = item[0] as TStartLoadedFromLocalStorageKeys
+            if (curKey === KEY_DEVICES || curKey === KEY_WIFI_NETS) {
+                updState[curKey] = item[1] ? JSON.parse(item[1] + '') : {}
             } else {
-                updState[result[ind][0]] = result[ind][1]
+                updState[curKey] = item[1]
             }
-        }
+        })
 
         if (updState[KEY_MY_EMAIL] === null) {
             updState[KEY_MY_EMAIL] = false
@@ -122,15 +123,15 @@ export default class YmlLocalStorage {
         await AsyncStorage.clear()
     }
 
-    private save (key, value) {
+    private save (key: string, value: any) {
         return AsyncStorage.setItem(key, value)
     }
 
-    private load (key) {
+    private load (key: string) {
         return AsyncStorage.getItem(key)
     }
 
-    private remove (key) {
+    private remove (key: string) {
         return AsyncStorage.removeItem(key)
     }
 }

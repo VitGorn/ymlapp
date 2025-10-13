@@ -11,7 +11,6 @@ import {
 
 //yml-c components
 import { IAppTheme } from '@/components/theme'
-import WebApi from '@/components/services/WebApi'
 import {
     IApiBadResponse,
     IApiGoodResponse,
@@ -64,24 +63,21 @@ export default function YmlTr(props: IProps)  {
         setOpenedModal('')
         ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
-        const webApi = new WebApi(props.id, props.guid)
-        webApi.saveUseSchedule(value ? '1' : '0').then(afterSaveControlParam)
+        ctx.webApi.saveUseSchedule(props.id, props.guid, value ? '1' : '0').then(afterSaveControlParam)
     }
 
     const saveBoolControlParam = (param: string, value: boolean) => {
         setOpenedModal('')
         ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
-        const webApi = new WebApi(props.id, props.guid)
-        webApi.saveControlParam(param, value ? '1' : '0').then(afterSaveControlParam)
+        ctx.webApi.saveControlParam(props.id, props.guid, param, value ? '1' : '0').then(afterSaveControlParam)
     }
 
     const saveNumberControlParam = (param: string, value: number) => {
         setOpenedModal('')
         ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
-        const webApi = new WebApi(props.id, props.guid)
-        webApi.saveControlParam(param, value.toString())
+        ctx.webApi.saveControlParam(props.id, props.guid, param, value.toString())
                 .then(afterSaveControlParam)
     }
 
@@ -93,8 +89,7 @@ export default function YmlTr(props: IProps)  {
             saveUseSchedule(false)
         }
 
-        const webApi = new WebApi(props.id, props.guid)
-        webApi.saveControlParam(param, value).then(afterSaveControlParam)
+        ctx.webApi.saveControlParam(props.id, props.guid, param, value).then(afterSaveControlParam)
     }
 
     const afterSaveControlParam = (data: IApiGoodResponse | IApiBadResponse) => {
@@ -131,9 +126,9 @@ export default function YmlTr(props: IProps)  {
     const onlineDate = new Date(props.device.onlineAt*1000)
 
     const currentSensor = props.device?.params.currentSensor?.value as string
-    const curControlTemp = Math.floor(props.device?.params.curControlTemp?.value * 10) / 10
-    const curControlTemp2 = Math.floor(props.device?.params.curControlTemp2?.value * 10) / 10
-    const hysteresis = Math.floor(props.device?.params.hysteresis?.value * 10) / 10
+    const curControlTemp = Math.floor(parseInt(props.device?.params.curControlTemp?.value) * 10) / 10
+    const curControlTemp2 = Math.floor(parseInt(props.device?.params.curControlTemp2?.value) * 10) / 10
+    const hysteresis = Math.floor(parseInt(props.device?.params.hysteresis?.value) * 10) / 10
     const manualOff = props.device?.params.manualOff.value === '1'
     const tempNoty = props.device.tempNoty
     const boilerContactOn = props.device.params.boilerContactOn?.value === '1'
@@ -145,13 +140,13 @@ export default function YmlTr(props: IProps)  {
     let waterTemp = 0
     const waterSensor = SensorHelper.getSensorForRole(props.device.sensors, 'water1')
     if (waterSensor !== null) {
-        waterTemp = Math.floor(waterSensor.value1 * 10) / 10
+        waterTemp = Math.floor(parseInt(waterSensor.value1) * 10) / 10
     }
 
     let airTemp = 0
     const airSensor = SensorHelper.getSensorForRole(props.device.sensors, 'air1')
     if (airSensor !== null) {
-        airTemp = Math.floor(airSensor.value1 * 10) / 10
+        airTemp = Math.floor(parseInt(airSensor.value1) * 10) / 10
     }
 
     return (

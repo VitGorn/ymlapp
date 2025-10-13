@@ -12,7 +12,6 @@ import { Dimensions, ScrollView, View } from 'react-native'
 
 //yml-c components
 import { IAppTheme } from '@/components/theme'
-import WebApi from '@/components/services/WebApi'
 import {
     IApiBadResponse,
     IApiDeviceScheduleResponse,
@@ -144,12 +143,11 @@ export default function DeviceSchedule(props: IProps)  {
     const startFillSchedule = () => {
         let startSchedule = helper.getDefaultSchedule(props.defaultTemp)
 
-        const api = new WebApi(props.id, props.guid)
-        api.getDeviceSchedule().then((response: IApiDeviceScheduleResponse | IApiBadResponse) => {
+        ctx.webApi.getDeviceSchedule(props.id, props.guid).then((response: IApiDeviceScheduleResponse | IApiBadResponse) => {
             if (response.ok === 1) {
                 Object.keys(response.schedule).forEach((d: string) => {
-                    Object.keys(response.schedule[d]).forEach((h: string) => {
-                        startSchedule[d][h] = response.schedule[d][h]
+                    Object.keys(response.schedule[parseInt(d)]).forEach((h: string) => {
+                        startSchedule[parseInt(d)][parseInt(h)] = response.schedule[parseInt(d)][parseInt(h)]
                     })
                 })
             }
@@ -163,10 +161,14 @@ export default function DeviceSchedule(props: IProps)  {
         if (deviceSchedule === null) {
             return
         }
-        setDeviceSchedule((prevState: TDeviceSchedule) => {
+        setDeviceSchedule((prevState: TDeviceSchedule | null) => {
+            if (prevState === null) {
+                prevState = {}
+            }
+
             Object.keys(selectedItems).forEach((day: string) => {
-                Object.keys(selectedItems[day]).forEach((hour: string) => {
-                    prevState[day][hour] = temp
+                Object.keys(selectedItems[parseInt(day)]).forEach((hour: string) => {
+                    prevState[parseInt(day)][parseInt(hour)] = temp
                 })
             })
             return prevState
@@ -180,16 +182,17 @@ export default function DeviceSchedule(props: IProps)  {
             return
         }
 
-        const api = new WebApi(props.id, props.guid)
-        api.saveDeviceSchedule(deviceSchedule).then((response: IApiGoodResponse | IApiBadResponse) => {
-            if (response.ok === 0) {
-                if (response.error) {
-                    ctx.toaster.send('danger', response.error)
+        ctx.webApi.saveDeviceSchedule(props.id, props.guid, deviceSchedule).then(
+            (response: IApiGoodResponse | IApiBadResponse) => {
+                if (response.ok === 0) {
+                    if (response.error) {
+                        ctx.toaster.send('danger', response.error)
+                    }
+                    return
                 }
-                return
+                ctx.toaster.send('success', 'Изменения успешно сохранены')
             }
-            ctx.toaster.send('success', 'Изменения успешно сохранены')
-        })
+        )
     }
 
     const clearSelectedItems = () => {
