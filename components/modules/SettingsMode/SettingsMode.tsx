@@ -1,280 +1,119 @@
-import React, { useContext, useEffect, useState } from 'react'
-import { Card, Text, useTheme } from 'react-native-paper'
+import React, { useContext, useEffect } from 'react'
+import { Text } from 'react-native-paper'
 
 //yml-c
-import { IAppTheme } from '@/components/theme'
 import {
     SETTINGS_MODE_ACTION_ADD_DEVICE,
     SETTINGS_MODE_ACTION_INSTALL_SOFT,
     SETTINGS_MODE_ACTION_SET_WIFI,
 } from '@/components/consts'
 import {
-    IAttachedDevice,
-    TCbOnDeviceAuth,
-    TCbVoid,
-    TCbWiFiSave,
+    IApiBadResponse,
+    IApiGoodResponse,
 } from '@/components/types'
-import NeedEnterToSettings from '@/components/modules/SettingsMode/NeedEnterToSettings'
 import BleWifiForm from '@/components/modules/SettingsMode/BleWifiForm'
-import DevicesTopBar from '@/components/modules/Devices/DevicesTopBar'
 import UpdateSoftPage from '@/components/modules/SettingsMode/UpdateSoftPage'
-import {
-    YC_BLE_EVENT_CHANGE_AUTH,
-    YC_BLE_EVENT_CHANGE_CONNECTED,
-    YC_BLE_EVENT_CHANGE_STATE,
-    YC_BLE_EVENT_END_SCAN,
-    YC_BLE_EVENT_ERROR,
-    YC_BLE_EVENT_FIND_DEVICE,
-    YcBleDataChangeAuth,
-    YcBleDataChangeConnected,
-    YcBleDataChangeState, YcBleDataError,
-} from '@/components/services/bluetooth/YcBleEventEmitter'
-import BlueTooth from '@/components/services/bluetooth/BlueTooth';
+
 import { YmlAppContext } from '@/components/context/YmlAppContext'
+
+import { useRouter } from 'expo-router'
 
 interface IProps {
     action: string
-    deviceId: number | null,
+    deviceId: number,
     deviceType: string,
     nextVersion: string | null,
-    onCloseSettings: TCbVoid,
-    onSaveWifi: TCbWiFiSave,
-    onAuth: TCbOnDeviceAuth,
-    onReturnToDevices: TCbVoid,
+    oldSsid: string,
 }
-
-const bleClient = new BlueTooth()
 
 export default function SettingsMode(props: IProps)  {
 
     const ctx = useContext(YmlAppContext)!
-    const {YmlStyles} = useTheme<IAppTheme>()
+    const router = useRouter()
 
-    let [isScanning, setIsScanning] = useState<boolean>(false)
-    let [isConnected, setIsConnected] = useState<boolean>(false)
-    let [isInAuth, setIsInAuth] = useState<boolean>(() => {return bleClient.getCurrentBleAuth()})
-    let [oldWifiSsid, setOldWifiSsid] = useState<string>('')
-    let [currentBleState, setCurrentBleState] = useState<string>(() => bleClient.getCurrentBleState())
-    let [tmpDevice, setTmpDevice] = useState<IAttachedDevice | null>(props.deviceId ? ctx.devices[props.deviceId] ?? null : null)
-    let [installIsStart, setInstallIsStart] = useState<boolean>(false)
-
-    const onStartInstall = () => {
-        setInstallIsStart(true)
-    }
-
-    const onEndInstall = (_result: boolean) => {
-        if (_result) {
-            props.onReturnToDevices()
-        }
-    }
-
-    const onBleChangeConnected = (data: YcBleDataChangeConnected) => {
-        if (data.connected) {
-            ctx.toaster.send(
-                'success',
-                'Устройство подключено',
-                'Загружаем данные...',
-            )
-        }
-        setIsConnected(data.connected)
-    }
-
-    const onBleDeviceAuth = (data: YcBleDataChangeAuth) => {
-        setIsInAuth(false)
-
-        if (props.action === SETTINGS_MODE_ACTION_ADD_DEVICE && props.deviceId !== null) {
-            if (props.deviceId !== data.id) {
-                ctx.toaster.send(
-                    'danger',
-                    'Вы подключились не к тому устройству',
-                    'Убедитесь что настройки открыты в нужном устройстве',
-                )
-            } else if (props.onAuth) {
-                props.onAuth(data.id, data.guid, props.deviceType)
-            }
-            closeSettings()
-        }
-        if (props.action === SETTINGS_MODE_ACTION_ADD_DEVICE && props.deviceId === null) {
-            //нельзя слать props.onAuth(id, guid) наверх иначе закроется SettingsMode
-            //вывести форму wifi, это в рендере заготовлено
-            setTmpDevice({
-                myId: data.id,
-                GUID: data.guid,
-                type: props.deviceType,
-            })
-            setOldWifiSsid(data.ssid)
-        }
-    }
-
-    const onStartScan = () => {
-        if (isScanning) {
+    const addNewDevice = async (id: number, guid: string, type: string) => {
+        if (!ctx.webApi.isLogIn()) {
+            ctx.toaster.send('danger', 'Для добавления устройства требуется активная авторизация')
             return
         }
 
-        setIsScanning(true)
-        bleClient.startScan()
-    }
-
-    const closeSettings = () => {
-        bleClient.disconnect().then(() => {
-            props.onCloseSettings()
-        })
-    }
-
-    const onSetWifiForNewDevice = (ssid: string, pass: string) => {
-        bleClient.sender.writeNewWifiSettings(ssid, pass).then(() => {
-            ctx.toaster.send('success', 'Сохранение wifi', 'Настройки переданы в устройство')
-            props.onSaveWifi(ssid, pass)
-            if (tmpDevice !== null) {
-                props.onAuth(tmpDevice.myId, tmpDevice.GUID, props.deviceType)
+        const curUser = ctx.webApi.getUser()!
+        const response: IApiGoodResponse | IApiBadResponse =
+            await ctx.webApi.attachDevice(id, guid, curUser.email)
+        if (response.ok === 0) {
+            if (response.error) {
+                ctx.toaster.send('danger', response.error)
             }
-        })
-    }
-
-    const onCancelWifiForNewDevice = () => {
-        ctx.toaster.send('success', 'Отмена', 'Выйдите из режима настроек в устройстве')
-        if (tmpDevice !== null) {
-            props.onAuth(tmpDevice.myId, tmpDevice.GUID, props.deviceType)
-        }
-    }
-
-    const onSetWifiForOldDevice = (ssid: string, pass: string) => {
-        bleClient.sender.writeNewWifiSettings(ssid, pass).then(() => {
-            ctx.toaster.send('success', 'Сохранение wifi', 'Настройки переданы в устройство')
-            props.onSaveWifi(ssid, pass)
-        })
-    }
-
-    const onCancelWifiForOldDevice = () => {
-        ctx.toaster.send('success', 'Отмена', 'Выйдите из режима настроек в устройстве')
-        closeSettings()
-    }
-
-    useEffect(
-        () => {
-            let deviceName = 'YML_CONTROL'
-            console.log(props.deviceType)
-            if (props.deviceType === 'yml-tr') {
-                deviceName = 'YML-TR'
-            } else if (props.deviceType === 'STEN3') {
-                deviceName = 'STEN-BT'
-            } else if (props.deviceType === 'STEN3Heater') {
-                deviceName = 'H-BT'            }
-            console.log(deviceName)
-            console.log(props.deviceId)
-            //TODO вроде как не нужно?:
-            //bleClient.setDeviceOptions(deviceName, props.deviceId)
-            bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_STATE, (data: YcBleDataChangeState) => {
-                setCurrentBleState(data.state)
-            })
-            bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_CONNECTED, onBleChangeConnected)
-            bleClient.emitter.addListener(YC_BLE_EVENT_FIND_DEVICE,  () => {
-                ctx.toaster.send(
-                    'success',
-                    'Устройство найдено',
-                    'Устанавливаем соединение',
-                )
-                setIsInAuth(true)
-            })
-            bleClient.emitter.addListener(YC_BLE_EVENT_END_SCAN,  () => {
-                setIsScanning(false)
-            })
-            bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_AUTH, onBleDeviceAuth)
-            bleClient.emitter.addListener(YC_BLE_EVENT_ERROR,  (data: YcBleDataError) => {
-                ctx.toaster.send('danger', data.title, data.error)
-            })
-
-            return () => {
-                bleClient.emitter.clearAllListeners()
-            }
-        }, [props.deviceType, props.deviceId]
-    )
-
-    const renderBody = () => {
-        if (!isConnected) {
-            return (
-                <>
-                    <NeedEnterToSettings
-                        onStartScan={onStartScan}
-                        isScanning={isScanning}
-                        isInAuth={isInAuth}
-                        bleState={currentBleState}
-                        action={props.action}
-                    />
-                    {installIsStart && <Card style={YmlStyles.warningCard} mode="contained">
-                        <Card.Title
-                            title="Установка не завершена"
-                            titleStyle={YmlStyles.warningCardTitle}
-                        />
-                        <Card.Content>
-                            <Text variant="bodyMedium" style={YmlStyles.warningCardText}>
-                                Похоже, в процессе установки произошел разрыв соединения с устройством. Перед повторной
-                                попыткой перезагрузите, пожалуйста, устройство.
-                            </Text>
-                        </Card.Content>
-                    </Card>}
-                </>
-            )
+            return
         }
 
-        switch (props.action) {
-            case SETTINGS_MODE_ACTION_ADD_DEVICE:
-                if (props.deviceId) {
-                    return // только прикрепляем и открываем страницу
+        const newDevices = {...ctx.devices}
+        newDevices[id] = {
+            myId: id,
+            GUID: guid,
+            type: type
+        }
+        ctx.devices = newDevices
+        await ctx.localStorage.saveDevices(newDevices)
+    }
+
+    const addOrAttachDevice = async function() {
+        const connectedDevice = ctx.bleClient.getConnectedDevice()
+
+        if (props.deviceId !== 0) {
+            await ctx.bleClient.disconnect()
+            await addNewDevice(connectedDevice.id, connectedDevice.guid, props.deviceType)
+            router.navigate({
+                pathname: '/device/[id]',
+                params: { id: connectedDevice.id }
+            })
+        } else {
+            await addNewDevice(connectedDevice.id, connectedDevice.guid, props.deviceType)
+            router.navigate({
+                pathname: '/settings/[action]/[id]/edit',
+                params: {
+                    id: connectedDevice.id,
+                    action: SETTINGS_MODE_ACTION_SET_WIFI,
+                    type: props.deviceType,
+                    version: props.nextVersion,
+                    ssid: connectedDevice.ssid,
                 }
-                return (<BleWifiForm
-                    isNewDevice={true}
-                    wifiNets={ctx.wifiNets}
-                    onChangeWifiSettings={onSetWifiForNewDevice}
-                    onCancelWifiSettings={onCancelWifiForNewDevice}
-                    oldSsid={oldWifiSsid}
-                />)
-            case SETTINGS_MODE_ACTION_SET_WIFI:
-                return (<BleWifiForm
-                    isNewDevice={false}
-                    wifiNets={ctx.wifiNets}
-                    onChangeWifiSettings={onSetWifiForOldDevice}
-                    onCancelWifiSettings={onCancelWifiForOldDevice}
-                    oldSsid={oldWifiSsid}
-                />)
-            case SETTINGS_MODE_ACTION_INSTALL_SOFT:
-                if (tmpDevice === null || props.nextVersion === null) {
-                    return
-                }
-                return (
-                    <UpdateSoftPage
-                        device={tmpDevice}
-                        nextVersion={props.nextVersion}
-                        bleEmitter={bleClient.emitter}
-                        bleSender={bleClient.sender}
-                        onReturnToDevices={props.onReturnToDevices}
-                        onStartInstall={onStartInstall}
-                        onEndInstall={onEndInstall}
-                    />
-                )
-            default:
-                return (
-                    <Text>неизвестный тип настройки</Text>
-                )
+            })
         }
     }
 
-    let actionName = ''
+    useEffect(() => {
+        if (props.action === SETTINGS_MODE_ACTION_ADD_DEVICE) {
+            addOrAttachDevice()
+        }
+    }, []);
+
     if (props.action === SETTINGS_MODE_ACTION_ADD_DEVICE) {
-        actionName = 'Добавление устройства'
-    } else if (props.action === SETTINGS_MODE_ACTION_SET_WIFI) {
-        actionName = 'Настройка WiFI'
-    } else if (props.action === SETTINGS_MODE_ACTION_INSTALL_SOFT) {
-        actionName = 'Установка обновления'
+        return null
+    }
+
+    if (props.action === SETTINGS_MODE_ACTION_SET_WIFI) {
+        return (
+            <BleWifiForm
+                wifiNets={ctx.wifiNets}
+                oldSsid={props.oldSsid}
+            />
+        )
+    }
+
+    if (props.action === SETTINGS_MODE_ACTION_INSTALL_SOFT) {
+        if (props.nextVersion === null) {
+            return
+        }
+        return (
+            <UpdateSoftPage
+                deviceId={props.deviceId}
+                nextVersion={props.nextVersion}
+            />
+        )
     }
 
     return (
-        <>
-            <DevicesTopBar
-                title={actionName}
-                onBack={closeSettings}
-            />
-            {renderBody()}
-        </>
+        <Text>неизвестный тип настройки</Text>
     )
 }

@@ -10,24 +10,23 @@ import {
     Text,
     useTheme,
 } from 'react-native-paper'
-/*import {
-    activateKeepAwake,
-    deactivateKeepAwake,
-} from '@sayem314/react-native-keep-awake'*/
 import KeepAwake from 'react-native-keep-awake'
 
 //yml-c
-import { IAttachedDevice, TCbEndInstall, TCbVoid } from '@/components/types'
+import { IAttachedDevice } from '@/components/types'
 import {
     INSTALL_SOFT_STAGE_NONE,
     INSTALL_SOFT_STAGE_START,
     INSTALL_SOFT_STAGE_GET_LENGTH,
     INSTALL_SOFT_STAGE_GET_CONTENT,
-    INSTALL_SOFT_STAGE_GET_START_SEND, INSTALL_SOFT_STAGE_RESULT,
+    INSTALL_SOFT_STAGE_GET_START_SEND,
+    INSTALL_SOFT_STAGE_RESULT,
 } from '@/components/consts'
 import { IAppTheme } from '@/components/theme'
-import YcBleEventEmitter from '@/components/services/bluetooth/YcBleEventEmitter'
-import BlueToothSender from '@/components/services/bluetooth/BlueToothSender'
+import {
+    YC_BLE_EVENT_CHANGE_CONNECTED,
+    YcBleDataChangeConnected,
+} from '@/components/services/bluetooth/YcBleEventEmitter'
 import {
     YC_INSTALL_FATAL_ERROR,
     YC_INSTALL_GET_SOFT_CONTENT,
@@ -42,28 +41,35 @@ import {
 } from '@/components/services/install/YcInstallEventEmitter'
 import YmlInstallSoft from '@/components/services/install/YmlInstallSoft';
 import { YmlAppContext } from '@/components/context/YmlAppContext'
+import { useRouter } from 'expo-router'
 
 
 interface IProps {
-    device: IAttachedDevice | null,
-    bleEmitter: YcBleEventEmitter,
-    bleSender: BlueToothSender,
-    nextVersion: string,
-    onReturnToDevices: TCbVoid,
-    onStartInstall: TCbVoid,
-    onEndInstall: TCbEndInstall
+    deviceId: number
+    nextVersion: string
 }
 
 let softInstaller = new YmlInstallSoft()
 
-
 export default function UpdateSoftPage(props: IProps)  {
     const ctx = useContext(YmlAppContext)!
+    const router = useRouter()
     const {YmlStyles} = useTheme<IAppTheme>()
+
+    const [curDevice] = useState<IAttachedDevice>(ctx.devices[props.deviceId]!)
 
     let [stage, setStage] = useState<number>(INSTALL_SOFT_STAGE_NONE)
     let [softLength, setSoftLength] = useState<number>(0)
     let [sendByte, setSendByte] = useState<number>(0)
+    let [isConnected, setIsConnected] = useState<boolean>(ctx.bleClient.getIsConnected())
+
+    const onBleChangeConnected = (data: YcBleDataChangeConnected) => {
+        setIsConnected(data.connected)
+    }
+
+    const returnToDevices = () => {
+        return router.navigate('/deviceList')
+    }
 
     const onSoftStartInstall = () => {
         setStage(INSTALL_SOFT_STAGE_START)
@@ -101,7 +107,6 @@ export default function UpdateSoftPage(props: IProps)  {
 
     const onGetInstallResult = (data: YcInstallResult) => {
         setStage(INSTALL_SOFT_STAGE_RESULT)
-        props.onEndInstall(data.result)
 
         if (data.result) {
             KeepAwake.deactivate()
@@ -110,6 +115,7 @@ export default function UpdateSoftPage(props: IProps)  {
                 'Установка завершена',
                 'Для завершения установки устройство будет перезагружено'
             )
+            returnToDevices()
         } else {
             onError({
                 error: 'Произошла ошибка при записи прошивки в память контроллера. Повторите попытку'
@@ -121,14 +127,15 @@ export default function UpdateSoftPage(props: IProps)  {
         KeepAwake.activate()
         onSoftStartInstall()
         softInstaller.startUpdateSoft(props.nextVersion)
-        props.onStartInstall()
     }
 
     useEffect(
         () => {
-            softInstaller.setBleSender(props.bleSender)
-            softInstaller.setBleEmitter(props.bleEmitter)
-            softInstaller.setDevice(props.device)
+            ctx.bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_CONNECTED, onBleChangeConnected)
+
+            softInstaller.setBleSender(ctx.bleClient.sender)
+            softInstaller.setBleEmitter(ctx.bleClient.emitter)
+            softInstaller.setDevice(curDevice)
 
             softInstaller.emitter.addListener(YC_INSTALL_GET_SOFT_LENGTH, onSoftGetLength)
             softInstaller.emitter.addListener(YC_INSTALL_GET_SOFT_CONTENT, onSoftGetContent)
@@ -138,6 +145,8 @@ export default function UpdateSoftPage(props: IProps)  {
             softInstaller.emitter.addListener(YC_INSTALL_RESULT, onGetInstallResult)
 
             return () => {
+                ctx.bleClient.emitter.removeAllListeners(YC_BLE_EVENT_CHANGE_CONNECTED)
+
                 softInstaller.emitter.clearAllListeners()
             }
         },
@@ -145,6 +154,38 @@ export default function UpdateSoftPage(props: IProps)  {
     )
 
     const isStartedInstall = stage > INSTALL_SOFT_STAGE_NONE
+
+    if (!isConnected) {
+        if (isStartedInstall) {
+            return (
+                <Card style={YmlStyles.warningCard} mode="contained">
+                    <Card.Title
+                        title="Установка не завершена"
+                        titleStyle={YmlStyles.warningCardTitle}
+                    />
+                    <Card.Content>
+                        <Text variant="bodyMedium" style={YmlStyles.warningCardText}>
+                            Похоже, в процессе установки произошел разрыв соединения с устройством. Перед повторной
+                            попыткой перезагрузите, пожалуйста, устройство.
+                        </Text>
+                        <Button
+                            mode='contained'
+                            icon="arrow-right-bold-circle"
+                            onPress={returnToDevices}
+                            style={{...YmlStyles.successDarkBtn, marginTop:10, marginBottom: 10}}
+                            textColor={YmlStyles.successDarkBtn.color}
+                        >
+                            Вернуться к устройствам
+                        </Button>
+                    </Card.Content>
+                </Card>
+            )
+        } else {
+            returnToDevices()
+            return null
+        }
+    }
+
     return (
         <ScrollView>
             <Card style={YmlStyles.successCard} mode="contained">
@@ -192,7 +233,7 @@ export default function UpdateSoftPage(props: IProps)  {
                     {(stage >= INSTALL_SOFT_STAGE_GET_START_SEND) &&
                         <ProgressBar animatedValue={(sendByte/softLength)} color={MD2Colors.red500} />
                     }
-                    {(stage != INSTALL_SOFT_STAGE_RESULT) &&
+                    {(stage !== INSTALL_SOFT_STAGE_RESULT) &&
                         <ActivityIndicator
                             animating={true}
                             color={MD2Colors.orange800}
@@ -204,7 +245,7 @@ export default function UpdateSoftPage(props: IProps)  {
                         <Button
                             mode='contained'
                             icon="arrow-right-bold-circle"
-                            onPress={props.onReturnToDevices}
+                            onPress={returnToDevices}
                             style={{...YmlStyles.successDarkBtn, marginTop:10, marginBottom: 10}}
                             textColor={YmlStyles.successDarkBtn.color}
                         >

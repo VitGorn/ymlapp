@@ -71,6 +71,7 @@ export default function AccountSettings()  {
                 return
             }
             setCurrentTZ(data.client.timeZone)
+            setValue('tz', data.client.timeZone)
             timeZoneOffsets = data.offset
 
             const zones: IDropdownItem<string>[] = []

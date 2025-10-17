@@ -2,6 +2,7 @@ import ToasterService from '@/components/services/ToasterService'
 import NotificationsService from '@/components/services/NotificationsService'
 import YmlLocalStorage from '@/components/services/YmlLocalStorage'
 import WebApi from '@/components/services/WebApi'
+import BlueTooth from '@/components/services/bluetooth/BlueTooth'
 
 export type TDeviceParamType = "deviceInstancesDisplayTumbler" |
     "deviceInstancesControlVal" | "deviceInstancesDisplayVal"
@@ -9,10 +10,12 @@ export type TDeviceParamType = "deviceInstancesDisplayTumbler" |
 export type TDeviceType = "yml-tr" | "yml-ot" | "pwt-sf" | "pwt-swf" | "STEN3" | "STEN3Heater"
 
 export interface IYmlAppContextData {
+    isLoaded: boolean
     devices: TDevicesList
     wifiNets: TWifiNetsList
 
     //services
+    bleClient: BlueTooth
     webApi: WebApi
     localStorage: YmlLocalStorage
     toaster: ToasterService

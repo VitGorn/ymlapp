@@ -11,8 +11,6 @@ import {
     IApiBadResponse,
     IApiClientDevicesResponse,
     IClientDevice,
-    TCbSelectDevice, TCbStartCreateDevice,
-    TDevicesList,
 } from '@/components/types'
 import CreateNewDevice from '@/components/modules/Devices/CreateNewDevice'
 import AccountSettings from '@/components/modules/Devices/AccountSettings'
@@ -22,16 +20,13 @@ import YmlTrBlock from '@/components/modules/Devices/YmlTrBlock'
 import Sten3Block from '@/components/modules/Devices/Sten3Block'
 import Sten3HeaterBlock from '@/components/modules/Devices/Sten3HeaterBlock'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
+import { SETTINGS_MODE_ACTION_ADD_DEVICE } from '@/components/consts'
+import { useRouter } from 'expo-router'
 
-interface IProps {
-    savedDevices: TDevicesList,
-    onSelectDevice: TCbSelectDevice,
-    onStartCreateDevice: TCbStartCreateDevice,
-}
-
-export default function DevicesList(props: IProps)  {
+export default function DevicesList()  {
     const ctx = useContext(YmlAppContext)!
     const {YmlStyles} = useTheme<IAppTheme>()
+    const router = useRouter()
 
     let [inLoadDevices, setInLoadDevices] = useState<boolean>(true)
     let [loadedDevices, setLoadedDevices] = useState<IClientDevice[]>([])
@@ -59,18 +54,41 @@ export default function DevicesList(props: IProps)  {
 
     }, []);
 
+    const selectOneDevice = (deviceId: number, deviceType: string) => {
+        console.log('selectOneDevice', deviceId, deviceType)
+        if (ctx.devices[deviceId]) {
+            return router.navigate({
+                pathname: '/device/[id]',
+                params: { id: deviceId }
+            })
+        }
 
-    const selectOneDevice: TCbSelectDevice = (deviceId: number, type: string): void => {
-        props.onSelectDevice(deviceId, type)
+        return router.navigate({
+            pathname: '/settings/[action]/[id]/edit',
+            params: {
+                id: deviceId,
+                action: SETTINGS_MODE_ACTION_ADD_DEVICE,
+                type: deviceType,
+                version: ''
+            }
+        })
     }
 
-    const createNewDeviceByType = (type: string) => {
-        props.onStartCreateDevice(type)
+    const createNewDeviceByType = (deviceType: string) => {
+        console.log('startCreateDevice', deviceType)
+        return router.navigate({
+            pathname: '/settings/[action]/[id]/edit',
+            params: {
+                id: 0,
+                action: SETTINGS_MODE_ACTION_ADD_DEVICE,
+                type: deviceType,
+                version: ''
+            }
+        })
     }
 
     const showOneDeviceBlock = (item: IClientDevice, key: number) => {
-        const savedDevice = (props.savedDevices && props.savedDevices[item.id]) ?
-            props.savedDevices[item.id] : null
+        const savedDevice = ctx.devices[item.id] ? ctx.devices[item.id] : null
         switch (item.deviceCode) {
             case 'yml-tr':
                 return (

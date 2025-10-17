@@ -23,20 +23,23 @@ import SensorHelper from '@/components/services/sensors/SensorHelper'
 import SensorsList from '@/components/modules/Sensors/SensorsList'
 import DropdownModal from '@/components/modules/Device/blocks/DropdownModal'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
+import HourMinuteControlParamModal
+    from '@/components/modules/Device/blocks/HourMinuteControlParamModal'
 
-const ytrSensorTypes = [
+const ytrSensorTypes: { value: "air" | "water", name: string }[] = [
     {value: 'water', name: 'Вода'},
     {value: 'air', name: 'Воздух'},
 ]
 
 interface IProps {
-    id: number,
-    guid: string,
-    inLoadDevice: boolean,
-    device: IClientDevice | null,
-    onNeedUpdateDevice: TCbVoid,
-    onSelectSchedule: TCbVoid,
-    onSelectCharts: TCbVoid,
+    id: number
+    guid: string
+    inLoadDevice: boolean
+    device: IClientDevice | null
+    onNeedUpdateDevice: TCbVoid
+    onSelectSchedule: TCbVoid
+    onSelectCharts: TCbVoid
+    isFocused: boolean
 }
 
 export default function YmlTr(props: IProps)  {
@@ -125,7 +128,7 @@ export default function YmlTr(props: IProps)  {
 
     const onlineDate = new Date(props.device.onlineAt*1000)
 
-    const currentSensor = props.device?.params.currentSensor?.value as string
+    const currentSensor = props.device?.params.currentSensor?.value as "air" | "water"
     const curControlTemp = Math.floor(parseInt(props.device?.params.curControlTemp?.value) * 10) / 10
     const curControlTemp2 = Math.floor(parseInt(props.device?.params.curControlTemp2?.value) * 10) / 10
     const hysteresis = Math.floor(parseInt(props.device?.params.hysteresis?.value) * 10) / 10
@@ -321,7 +324,7 @@ export default function YmlTr(props: IProps)  {
             <Portal>
                 <FAB.Group
                     open={openFab}
-                    visible
+                    visible={props.isFocused}
                     icon={'plus'}
                     color={colors.successText}
                     fabStyle={{backgroundColor:colors.success, borderColor: colors.successBorder,}}
@@ -401,13 +404,23 @@ export default function YmlTr(props: IProps)  {
                     onDismiss={hideModal}
                     onSave={(value: number) => {saveNumberControlParam('curControlTemp2', value)}}
                 />
-                <NumberControlParamModal
+                {/*<NumberControlParamModal*/}
+                {/*    title={"Гистерезис"}*/}
+                {/*    value={hysteresis}*/}
+                {/*    max={9}*/}
+                {/*    min={0.5}*/}
+                {/*    step={0.5}*/}
+                {/*    valueType={"float"}*/}
+                {/*    visible={openedModal === 'hysteresis'}*/}
+                {/*    onDismiss={hideModal}*/}
+                {/*    onSave={(value: number) => {saveNumberControlParam('hysteresis', value)}}*/}
+                {/*/>*/}
+                <HourMinuteControlParamModal
                     title={"Гистерезис"}
                     value={hysteresis}
-                    max={9}
-                    min={0.5}
-                    step={0.5}
-                    valueType={"float"}
+                    max={270}
+                    min={0}
+                    step={30}
                     visible={openedModal === 'hysteresis'}
                     onDismiss={hideModal}
                     onSave={(value: number) => {saveNumberControlParam('hysteresis', value)}}

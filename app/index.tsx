@@ -1,18 +1,41 @@
-import React from 'react';
+import { Redirect } from 'expo-router'
+import React, { useContext, useEffect, useState } from 'react'
 import {
-    useTheme,
-} from 'react-native-paper'
-import {View} from 'react-native';
-
+    loadAppContextData,
+    YmlAppContext,
+} from '@/components/context/YmlAppContext'
+import { View } from 'react-native'
+import { ActivityIndicator, MD2Colors, Text, useTheme } from 'react-native-paper'
 import { IAppTheme } from '@/components/theme'
-import NewAppV2 from '@/components/modules/Index/NewApp'
 
-export default function RootLayout()  {
+
+export default function IndexLayout() {
+    const ctx = useContext(YmlAppContext)
     const {YmlStyles} = useTheme<IAppTheme>()
 
-    return (
-        <View style={YmlStyles.mainContainer}>
-            <NewAppV2 />
-        </View>
+    let [isLoaded, setIsLoaded] = useState<boolean>(false)
+
+    console.log('context', ctx.isLoaded)
+
+    useEffect(
+        () => {
+            loadAppContextData().then(() => {
+                setIsLoaded(true)
+            })
+        },
+        []
     )
+
+    if (isLoaded) {
+        return <Redirect href="/home" />
+    }
+
+    return <View style={YmlStyles.smallContainer}>
+        <ActivityIndicator
+            animating={true}
+            color={MD2Colors.orange800}
+            size={150}
+            style={{}}
+        />
+    </View>
 }

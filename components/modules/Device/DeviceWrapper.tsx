@@ -28,10 +28,11 @@ import Sten3Heater from '@/components/modules/Device/Sten3Heater'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
-    savedDevice:  IAttachedDevice,
-    onBack: TCbVoid,
-    onOpenWiFiSettings: TCbVoid,
-    onOpenInstallSoft: TCbGoToInstallSoft,
+    savedDevice:  IAttachedDevice
+    onBack: TCbVoid
+    onOpenWiFiSettings: TCbVoid
+    onOpenInstallSoft: TCbGoToInstallSoft
+    isFocused: boolean
 }
 
 export default function DeviceWrapper(props: IProps)  {
@@ -200,6 +201,7 @@ export default function DeviceWrapper(props: IProps)  {
                         onNeedUpdateDevice={onNeedUpdateDevice}
                         onSelectSchedule={onSelectSchedule}
                         onSelectCharts={onSelectCharts}
+                        isFocused={props.isFocused}
                     />
                 )
             case 'STEN3':
@@ -212,6 +214,7 @@ export default function DeviceWrapper(props: IProps)  {
                         onNeedUpdateDevice={onNeedUpdateDevice}
                         onSelectSchedule={onSelectSchedule}
                         onSelectCharts={onSelectCharts}
+                        isFocused={props.isFocused}
                     />
                 )
             case 'STEN3Heater':
@@ -222,8 +225,8 @@ export default function DeviceWrapper(props: IProps)  {
                         device={loadedDevice}
                         inLoadDevice={inLoadDevice}
                         onNeedUpdateDevice={onNeedUpdateDevice}
-
                         onSelectCharts={onSelectCharts}
+                        isFocused={props.isFocused}
                     />
                 )
             default:

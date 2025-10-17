@@ -63,7 +63,7 @@ export default class WifiService {
 
         this.nets = []
 
-        const nets: Array<WifiEntry> = await WifiManager.loadWifiList()
+        const nets: WifiEntry[] = await WifiManager.loadWifiList()
         nets.forEach((net: WifiEntry) => {
 
             if (net.frequency > 2500) {

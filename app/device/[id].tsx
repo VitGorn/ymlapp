@@ -1,7 +1,7 @@
 import React, { useContext } from 'react'
 
 import { YmlAppContext } from '@/components/context/YmlAppContext'
-import { useRouter, useLocalSearchParams } from 'expo-router'
+import { useRouter, useLocalSearchParams, useNavigation } from 'expo-router'
 import DeviceWrapper from '@/components/modules/Device/DeviceWrapper'
 import {
     SETTINGS_MODE_ACTION_INSTALL_SOFT,
@@ -14,9 +14,12 @@ type TSearchParamType = {
 }
 
 export default function DeviceLayout()  {
+
     const ctx = useContext(YmlAppContext)!
     const router = useRouter()
     const localParams = useLocalSearchParams<TSearchParamType>()
+    const navigation = useNavigation();
+
     const deviceId = parseInt(localParams.id)
 
     const returnToDevices = () => {
@@ -27,7 +30,7 @@ export default function DeviceLayout()  {
         console.log('onOpenWiFiSettings')
         const currentDevice = ctx.devices[deviceId] ?? null
         return router.navigate({
-            pathname: '/settings',
+            pathname: '/settings/[action]/[id]/edit',
             params: {
                 id: deviceId,
                 action: SETTINGS_MODE_ACTION_SET_WIFI,
@@ -41,7 +44,7 @@ export default function DeviceLayout()  {
         console.log('onOpenInstallSoft')
         const currentDevice = ctx.devices[deviceId] ?? null
         return router.navigate({
-            pathname: '/settings',
+            pathname: '/settings/[action]/[id]/edit',
             params: {
                 id: deviceId,
                 action: SETTINGS_MODE_ACTION_INSTALL_SOFT,
@@ -57,6 +60,7 @@ export default function DeviceLayout()  {
             onBack={returnToDevices}
             onOpenWiFiSettings={onOpenWiFiSettings}
             onOpenInstallSoft={onOpenInstallSoft}
+            isFocused={navigation.isFocused()}
         />
     )
 }

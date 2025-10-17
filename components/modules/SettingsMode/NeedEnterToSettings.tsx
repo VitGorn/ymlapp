@@ -1,53 +1,58 @@
-import React  from 'react'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
 import {Card, Text, useTheme} from 'react-native-paper';
 
 //yml-c components
 import BleScanBtn from './BleScanBtn';
-import {TCbVoid} from '@/components/types';
 import { IAppTheme } from '@/components/theme'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 import {
-    SETTINGS_MODE_ACTION_ADD_DEVICE,
-    SETTINGS_MODE_ACTION_INSTALL_SOFT,
-    SETTINGS_MODE_ACTION_SET_WIFI,
-} from '@/components/consts'
-
+    YC_BLE_EVENT_CHANGE_STATE,
+    YC_BLE_EVENT_END_SCAN,
+    YC_BLE_EVENT_ERROR,
+    YcBleDataChangeState,
+    YcBleDataError,
+} from '@/components/services/bluetooth/YcBleEventEmitter'
+import SettingsHelper from '@/components/services/SettingsHelper'
 
 interface IProps {
     action: string
-    onStartScan: TCbVoid,
-    isScanning: boolean,
-    bleState: string,
-    isInAuth: boolean,
+    isInAuth: boolean
+
 }
 
 export default function NeedEnterToSettings(props: IProps)  {
+    const ctx = useContext(YmlAppContext)!
     const {YmlStyles, colors} = useTheme<IAppTheme>()
 
-    let comment = ""
-    switch (props.action) {
-        case SETTINGS_MODE_ACTION_ADD_DEVICE:
-            comment = "Для активации устройства приложение соединится с ним при помощи bluetooth, и завершит все настройки"
-            break
-        case SETTINGS_MODE_ACTION_SET_WIFI:
-            comment = "Для настройки соединения WIFI приложение соединится с устройством при помощи " +
-                "bluetooth, и передаст на него параметры вашей сети"
-            break
-        case SETTINGS_MODE_ACTION_INSTALL_SOFT:
-            comment = "Для обновления ПО приложение соединится с устройством при помощи " +
-                "bluetooth, и выполнит установку новой версии софта"
-            break
-    }
+    let [isScanning, setIsScanning] = useState<boolean>(false)
+    let [currentBleState, setCurrentBleState] = useState<string>(ctx.bleClient.getCurrentBleState())
 
-    const getButton = () => {
-        return (
-            <BleScanBtn
-                isScanning={props.isScanning}
-                isInAuth={props.isInAuth}
-                onStartScan={props.onStartScan}
-                disabled={props.bleState !== 'PoweredOn'}
-            />
-        )
-    }
+    const onStartScan = useCallback(() => {
+        if (isScanning) {
+            return
+        }
+
+        setIsScanning(true)
+        ctx.bleClient.startScan()
+    }, [isScanning])
+
+    useEffect(() => {
+        ctx.bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_STATE, (data: YcBleDataChangeState) => {
+            setCurrentBleState(data.state)
+        })
+        ctx.bleClient.emitter.addListener(YC_BLE_EVENT_END_SCAN,  () => {
+            setIsScanning(false)
+        })
+        ctx.bleClient.emitter.addListener(YC_BLE_EVENT_ERROR,  (data: YcBleDataError) => {
+            ctx.toaster.send('danger', data.title, data.error)
+        })
+
+        return () => {
+            ctx.bleClient.emitter.removeAllListeners(YC_BLE_EVENT_CHANGE_STATE)
+            ctx.bleClient.emitter.removeAllListeners(YC_BLE_EVENT_END_SCAN)
+            ctx.bleClient.emitter.removeAllListeners(YC_BLE_EVENT_ERROR)
+        }
+    }, [])
 
     return (
         <Card style={YmlStyles.successCard} mode="outlined">
@@ -56,16 +61,21 @@ export default function NeedEnterToSettings(props: IProps)  {
                 title={"Соединение с устройством"}
             />
             <Card.Content>
-                <Text variant="bodyMedium" style={YmlStyles.infoCardTitle}>{comment}</Text>
+                <Text variant="bodyMedium" style={YmlStyles.infoCardTitle}>{SettingsHelper.getActionComment(props.action)}</Text>
                 <Text variant="bodyMedium" style={{...YmlStyles.successCardTitle, marginTop: 20}}>Для этого:</Text>
-                {(props.bleState !== 'PoweredOn') ? <Text variant="bodyMedium"
+                {(currentBleState !== 'PoweredOn') ? <Text variant="bodyMedium"
                   style={{color: colors.dangerText}}>0. Включите bluetooth на вашем мобильном устройстве</Text> : ''}
                 <Text variant="bodyMedium" style={YmlStyles.successCardTitle}>1. Войдите в режим настроек, согласно инструкции устройства</Text>
                 <Text variant="bodyMedium" style={YmlStyles.successCardTitle}>2. Нажмите на кнопку ниже, чтобы приложение начало поиск</Text>
                 <Text variant="bodyMedium" style={YmlStyles.successCardTitle}>3. В процессе поиска телефон запросит разрешения, необходимые для работы приложения</Text>
             </Card.Content>
             <Card.Actions>
-                {getButton()}
+                <BleScanBtn
+                    isScanning={isScanning}
+                    isInAuth={props.isInAuth}
+                    onStartScan={onStartScan}
+                    disabled={currentBleState !== 'PoweredOn'}
+                />
             </Card.Actions>
         </Card>
     )

@@ -1,6 +1,6 @@
 //@ts-ignore
 import { Buffer } from 'buffer'
-import { Platform } from 'react-native'
+import { Platform, PermissionsAndroid, Permission } from 'react-native'
 import {
     BleError,
     BleManager,
@@ -9,8 +9,7 @@ import {
     DeviceId,
     State,
 } from 'react-native-ble-plx'
-//import { Permission, PERMISSIONS, requestMultiple } from 'react-native-permissions'
-import * as Permissions from 'expo-location';
+
 import Geolocation from 'react-native-geolocation-service'
 
 //yml
@@ -30,24 +29,36 @@ import YcBleEventEmitter, {
     YC_BLE_EVENT_ERROR,
     YC_BLE_EVENT_FIND_DEVICE,
     YC_BLE_EVENT_GET_INSTALL_CONTENT_OK,
-    YC_BLE_EVENT_START_SCAN,
+    YC_BLE_EVENT_START_SCAN, YcBleDataChangeAuth,
 } from '@/components/services/bluetooth/YcBleEventEmitter'
 
 export default class BlueTooth {
 
     public myRequestMtu: number = 20
 
+    private permissions_android_lt_12: Permission[] = [
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+    ]
+
+    private permissions_android_gte_12: Permission[] = [
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+        PermissionsAndroid.PERMISSIONS.BLUETOOTH_ADVERTISE,
+        PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
+        PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
+    ]
+
     private readonly BleManager: BleManager
 
     private firstDeviceId: string | null = null
 
     private currentBleDeviceId: DeviceId | false = false
-    private receivedId: number | false = false
+    private receivedId: number = 0
     private receivedWifiSsid: string = ''
     private receivedGUID: string = ''
     private receivedAddAuthParam: string = ''
     private sendAuthMessage: boolean = false
     private deviceIsAuth: boolean = false
+    private isConnected: boolean = false
 
     /**
      * @private
@@ -110,20 +121,26 @@ export default class BlueTooth {
         return this.currentBleState
     }
 
-    public getCurrentBleAuth (): boolean {
-        return this.deviceIsAuth
-    }
-
     /**
      * @returns {Promise<boolean>}
      * @private
      */
     private async checkPermissions (): Promise<boolean> {
+        let currentNeedPermissions = this.permissions_android_lt_12
+        if (Platform.OS === 'android' && Platform.Version >= 31) {
+            currentNeedPermissions = this.permissions_android_gte_12
+        }
+        const result = await PermissionsAndroid.requestMultiple(currentNeedPermissions)
+
         let error = ''
         let allResults = true
-        const { status } = await Permissions.requestForegroundPermissionsAsync();
-        if (status !== 'granted'){
-            allResults = false
+        for (const key in currentNeedPermissions) {
+            if (result[currentNeedPermissions[key]] !== PermissionsAndroid.RESULTS.GRANTED) {
+                error = 'Платформа - ' + Platform.Version + '. Разрешение - ' +
+                    currentNeedPermissions[key].toString()
+                allResults = false
+                break
+            }
         }
 
         if (!allResults) {
@@ -200,7 +217,7 @@ export default class BlueTooth {
 
     private bleScanListener (error: BleError | null, device: Device | null) {
         if (error) {
-            this.stopScan('Произошла ошибка при сканировании')
+            this.stopScan('Произошла ошибка при сканировании: ' + error)
             return
         }
         if (!device) {
@@ -289,7 +306,7 @@ export default class BlueTooth {
         this.currentBleDeviceId = false
         this.sender.setCurrentDeviceId(false)
 
-        this.receivedId = false
+        this.receivedId = 0
         this.receivedWifiSsid = ''
         this.receivedGUID = ''
         this.receivedAddAuthParam = ''
@@ -298,6 +315,7 @@ export default class BlueTooth {
         this.deviceIsAuth = false
 
         this.emitter.emit(YC_BLE_EVENT_CHANGE_CONNECTED, {connected: false})
+        this.isConnected = false
     }
 
     /**
@@ -332,13 +350,10 @@ export default class BlueTooth {
 
                     if (this.receivedId) {
                         this.deviceIsAuth = true
-                        this.emitter.emit(YC_BLE_EVENT_CHANGE_AUTH, {
-                            id: this.receivedId,
-                            guid: this.receivedGUID,
-                            ssid: this.receivedWifiSsid,
-                        })
+                        this.emitter.emit(YC_BLE_EVENT_CHANGE_AUTH, this.getConnectedDevice())
                     }
                     this.emitter.emit(YC_BLE_EVENT_CHANGE_CONNECTED, {connected: true})
+                    this.isConnected = true
                 }
                 break
             case CHARACTERISTIC_WIFI_SETTINGS:
@@ -358,7 +373,7 @@ export default class BlueTooth {
             default:
         }
 
-        if (this.receivedId !== false && this.receivedAddAuthParam && !this.sendAuthMessage) {
+        if (this.receivedId !== 0 && this.receivedAddAuthParam && !this.sendAuthMessage) {
             this.sendAuthMessage = true
             setTimeout(() => {
                 console.log('send auth', this.receivedId + '' + this.receivedAddAuthParam)
@@ -367,6 +382,17 @@ export default class BlueTooth {
         }
     }
 
+    public getIsConnected(): boolean {
+        return this.isConnected
+    }
+
+    public getConnectedDevice(): YcBleDataChangeAuth {
+        return {
+            id: this.receivedId,
+            guid: this.receivedGUID,
+            ssid: this.receivedWifiSsid,
+        }
+    }
 
     /**
      * @param {string} serviceUUID

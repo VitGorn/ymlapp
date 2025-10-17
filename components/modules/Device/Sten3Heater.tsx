@@ -25,15 +25,18 @@ import SensorsList from '@/components/modules/Sensors/SensorsList'
 //import DropdownModal from '@/components/modules/Device/blocks/DropdownModal'
 import { View } from 'react-native'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
+import HourMinuteControlParamModal
+    from '@/components/modules/Device/blocks/HourMinuteControlParamModal'
 
 interface IProps {
-    id: number,
-    guid: string,
-    inLoadDevice: boolean,
-    device: IClientDevice | null,
-    onNeedUpdateDevice: TCbVoid,
-    //onSelectSchedule: TCbVoid,
-    onSelectCharts: TCbVoid,
+    id: number
+    guid: string
+    inLoadDevice: boolean
+    device: IClientDevice | null
+    onNeedUpdateDevice: TCbVoid
+    //onSelectSchedule: TCbVoid
+    onSelectCharts: TCbVoid
+    isFocused: boolean
 }
 
 export default function Sten3Heater(props: IProps)  {
@@ -268,7 +271,7 @@ export default function Sten3Heater(props: IProps)  {
             <Portal>
                 <FAB.Group
                     open={openFab}
-                    visible
+                    visible={props.isFocused}
                     icon={'plus'}
                     color={colors.successText}
                     fabStyle={{backgroundColor:colors.success, borderColor: colors.successBorder,}}
@@ -305,20 +308,22 @@ export default function Sten3Heater(props: IProps)  {
                     onDismiss={hideModal}
                     onSave={(value: boolean) => {saveBoolControlParam('status', value)}}
                 />
-                <NumberControlParamModal
+                <HourMinuteControlParamModal
                     title={"Время ожидания"}
                     value={waitTime}
-                    max={360}
-                    min={30}
+                    max={570}
+                    min={0}
+                    step={30}
                     visible={openedModal === 'waitTime'}
                     onDismiss={hideModal}
                     onSave={(value: number) => {saveNumberControlParam('waitTime', value)}}
                 />
-                <NumberControlParamModal
+                <HourMinuteControlParamModal
                     title={"Время работы"}
                     value={workTime}
-                    max={360}
-                    min={30}
+                    max={570}
+                    min={0}
+                    step={30}
                     visible={openedModal === 'workTime'}
                     onDismiss={hideModal}
                     onSave={(value: number) => {saveNumberControlParam('workTime', value)}}

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
 import { Button, Card, HelperText, Text, TextInput, useTheme } from 'react-native-paper'
 import { useForm, Controller } from 'react-hook-form'
 
@@ -7,13 +7,16 @@ import { IAppTheme } from '@/components/theme'
 import { IDropdownItem, TWifiNetsList } from '@/components/types'
 import WifiService from '@/components/services/WifiService'
 import Select from '@/components/modules/Common/Select'
+import {
+    YC_BLE_EVENT_CHANGE_CONNECTED,
+    YcBleDataChangeConnected,
+} from '@/components/services/bluetooth/YcBleEventEmitter'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
+import { useRouter } from 'expo-router'
 
 interface IProps {
-    isNewDevice: boolean,
     oldSsid: string,
     wifiNets: TWifiNetsList,
-    onChangeWifiSettings: (ssid: string, pass: string) => void,
-    onCancelWifiSettings: () => void,
 }
 
 interface IBleWifiFormData {
@@ -25,10 +28,13 @@ const wifiService = new WifiService()
 
 export default function BleWifiForm(props: IProps)  {
     const {YmlStyles} = useTheme<IAppTheme>()
+    const ctx = useContext(YmlAppContext)!
+    const router = useRouter()
 
     let [isSubmitting, setIsSubmitting] = useState<boolean>(false)
     let [availableNets, setAvailableNets] = useState<IDropdownItem<string>[]>([])
     let [useSecureField, setUseSecureField] = useState<boolean>(true)
+    let [isConnected, setIsConnected] = useState<boolean>(ctx.bleClient.getIsConnected())
 
     const {
         control,
@@ -37,27 +43,55 @@ export default function BleWifiForm(props: IProps)  {
     } = useForm<IBleWifiFormData>();
 
     useEffect(() => {
+        ctx.bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_CONNECTED, onBleChangeConnected)
+
         wifiService.loadInfo().then(() => {
             if (!wifiService.issetInfo()) {
                 return
             }
             setAvailableNets(wifiService.getNetsOptions())
         })
+
+        return () => {
+            ctx.bleClient.emitter.removeAllListeners(YC_BLE_EVENT_CHANGE_CONNECTED)
+        }
     }, []);
 
+
+    const onBleChangeConnected = (data: YcBleDataChangeConnected) => {
+        setIsConnected(data.connected)
+    }
+
+    const onCancelWifiSettings = () => {
+        const connectedDevice = ctx.bleClient.getConnectedDevice()
+
+        ctx.toaster.send('success', 'Отмена', 'Выйдите из режима настроек в устройстве')
+        ctx.bleClient.disconnect()
+        router.navigate({
+            pathname: '/device/[id]',
+            params: { id: connectedDevice.id }
+        })
+    }
+
+    const onChangeWifiSettings = async (ssid: string, pass: string) => {
+        await ctx.bleClient.sender.writeNewWifiSettings(ssid, pass)
+        ctx.toaster.send('success', 'Сохранение wifi', 'Настройки переданы в устройство')
+
+        const newWifiNets = { ...ctx.wifiNets }
+        newWifiNets[ssid] = pass
+        await ctx.localStorage.saveWifiNets(newWifiNets)
+        ctx.wifiNets = newWifiNets
+
+        router.navigate('/deviceList')
+    }
 
     const onSubmit = useCallback((formData: IBleWifiFormData) => {
         setIsSubmitting(true)
-        props.onChangeWifiSettings(
-            formData.ssid,
-            formData.pass
-        );
+        onChangeWifiSettings(formData.ssid, formData.pass)
     }, []);
 
-
-
     const selectOldWifi = (ssid: string, pass: string) => {
-        props.onChangeWifiSettings(ssid, pass)
+        onChangeWifiSettings(ssid, pass)
     }
 
     const renderOldWifiBtn = (ssid: string, key: number) => {
@@ -74,7 +108,6 @@ export default function BleWifiForm(props: IProps)  {
             </Button>
         )
     }
-
 
     const renderMsgIssetWifi = () => {
         if (props.oldSsid === '') {
@@ -98,7 +131,7 @@ export default function BleWifiForm(props: IProps)  {
                         mode="contained"
                         icon="arrow-right-bold-circle"
                         disabled={false}
-                        onPress={() => {props.onCancelWifiSettings()}}
+                        onPress={onCancelWifiSettings}
                         style={YmlStyles.infoBtn}
                         textColor={YmlStyles.infoBtn.color}
                     >
@@ -117,7 +150,7 @@ export default function BleWifiForm(props: IProps)  {
         return (
             <Card style={YmlStyles.primaryCard} mode="contained">
                 <Card.Title
-                    title={props.isNewDevice ? "Выбор WiFi для нового устройства" : "Выбор WiFi доступа"}
+                    title={"Выбор WiFi доступа"}
                     titleStyle={YmlStyles.primaryCardTitle}
                     subtitle=''
                     subtitleStyle={YmlStyles.primaryCardTitle}
@@ -181,7 +214,7 @@ export default function BleWifiForm(props: IProps)  {
         return (
             <Card style={YmlStyles.primaryCard} mode="contained">
                 <Card.Title
-                    title={props.isNewDevice ? "Настройка WiFi для нового устройства" : "Редактирование WiFi доступов"}
+                    title={"Редактирование WiFi доступов"}
                     titleStyle={YmlStyles.primaryCardTitle}
                 />
                 <Card.Content>
@@ -230,6 +263,11 @@ export default function BleWifiForm(props: IProps)  {
                 </Card.Actions>
             </Card>
         )
+    }
+
+    if (!isConnected) {
+        router.navigate('/deviceList')
+        return null
     }
 
     return (

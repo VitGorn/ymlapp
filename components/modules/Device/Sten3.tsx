@@ -27,16 +27,17 @@ import { View } from 'react-native'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
-    id: number,
-    guid: string,
-    inLoadDevice: boolean,
-    device: IClientDevice | null,
-    onNeedUpdateDevice: TCbVoid,
-    onSelectSchedule: TCbVoid,
-    onSelectCharts: TCbVoid,
+    id: number
+    guid: string
+    inLoadDevice: boolean
+    device: IClientDevice | null
+    onNeedUpdateDevice: TCbVoid
+    onSelectSchedule: TCbVoid
+    onSelectCharts: TCbVoid
+    isFocused: boolean
 }
 
-const sten3SensorTypes = [
+const sten3SensorTypes: { value: "air" | "water", name: string }[] = [
     {value: 'water', name: 'Вода'},
     {value: 'air', name: 'Воздух'},
 ]
@@ -128,7 +129,7 @@ export default function Sten3(props: IProps)  {
     const onlineDate = new Date(props.device.onlineAt*1000)
 
     const activeTens: string[] = (props.device?.params.activeTens?.value as string).split(',')
-    const currentSensor = props.device?.params.currentSensor?.value as string
+    const currentSensor = props.device?.params.currentSensor?.value as "air" | "water"
     const hysteresis = parseInt(props.device?.params.hysteresis?.value as string)
     const power = parseInt(props.device?.params.power?.value as string)
     const waterCtrlTemp = parseInt(props.device?.params.waterCtrlTemp?.value as string)
@@ -325,7 +326,7 @@ export default function Sten3(props: IProps)  {
             <Portal>
                 <FAB.Group
                     open={openFab}
-                    visible
+                    visible={props.isFocused}
                     icon={'plus'}
                     color={colors.successText}
                     fabStyle={{backgroundColor:colors.success, borderColor: colors.successBorder,}}

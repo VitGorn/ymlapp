@@ -20,7 +20,7 @@ export default class WebApi {
     private user: IWebUser | null = null
 
     public isLogIn(): boolean {
-        return this.user === null
+        return this.user !== null
     }
 
     public saveLogIn(email: string | false, name: string | false, authKey: string | false): void {
@@ -288,15 +288,19 @@ export default class WebApi {
 
     /**
      * save client_id for device in server
+     * @param {number} id
+     * @param {string} sig
      * @param {string} email
      */
-    public async attachDevice(email: string): Promise<IApiGoodResponse|IApiBadResponse> {
+    public async attachDevice(
+        id: number,
+        sig: string,
+        email: string
+    ): Promise<IApiGoodResponse|IApiBadResponse> {
         try {
             const response = await this.sendPostRequest(
                 'app-v2/attach-device',
-                {
-                    email: email
-                }
+                { id, sig, email }
             )
             return this.prepareResponseForBadStatus(await response.json()) as
                 IApiGoodResponse|IApiBadResponse
@@ -308,7 +312,6 @@ export default class WebApi {
             }
         }
     }
-
 
     public async saveControlParam(
         id: number,

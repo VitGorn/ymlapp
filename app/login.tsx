@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router'
 import FrontLogIn from '@/components/modules/Auth/FrontLogIn'
 
 export default function DeviceListLayout()  {
-    const ctx = useContext(YmlAppContext)!
+    const ctx = useContext(YmlAppContext)
     const router = useRouter()
 
     console.log('login page')

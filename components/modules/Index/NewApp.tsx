@@ -1,13 +1,10 @@
 import { useContext, useEffect } from 'react'
 
 import { YmlAppContext } from '@/components/context/YmlAppContext'
-import { useRouter } from 'expo-router'
-
-
+import { Redirect } from 'expo-router'
 
 export default function NewAppV2()  {
     const ctx = useContext(YmlAppContext)!
-    const router = useRouter()
 
     useEffect(() => {
         //test devices, использовать если нет возможности добавить реальные устрйоства
@@ -25,8 +22,7 @@ export default function NewAppV2()  {
     }, [])
 
     if (!ctx.webApi.isLogIn()) {
-        return router.navigate('/login')
+        return <Redirect href="/login" />
     }
-
-    router.navigate('/deviceList')
+    return <Redirect href="/deviceList" />
 }
