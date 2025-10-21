@@ -94,6 +94,14 @@ const getDeviceStyle = (color1: string, color2: string): any => {
     }
 }
 
+const getBtnStyles = (color1: string, color2: string) => {
+    return {
+        backgroundColor: color1,
+        borderColor: color1,
+        color: color2,
+    }
+}
+
 //цвета https://www.figma.com/design/wadNYMGlslpAliYc1PNvJg/%D0%9C%D0%B0%D0%BA%D0%B5%D1%82%D1%8B-%D0%B4%D0%BB%D1%8F-%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F-YML?node-id=1-1531&node-type=frame&t=WTSM52aBeHFYCPMx-0
 const themeV2Colors = {
     light: {
@@ -293,36 +301,7 @@ export type TAppThemeColorsV2 = typeof themeV2Colors.light
 
 // https://getbootstrap.com/docs/5.3/customize/color/
 function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark') {
-
-
-
-    const cardTitleStyles = {
-    }
-    const cardTitleTextStyles = {
-        textTransform: 'uppercase',
-        fontWeight: '500',
-        fontFamily: "Montserrat-Medium",
-    }
-
-    //devices
-    const deviceSubTitle = {
-        marginTop: 10,
-        fontSize: 18,
-        lineHeight: 24,
-        borderBottomWidth: 1,
-    }
-    const deviceSubHead = {
-        fontSize: 18,
-        lineHeight: 24,
-    }
-    const deviceTitleText = {
-        color: themeV2Colors.other.light,
-        fontWeight: '500',
-        fontFamily: "Montserrat-Medium",
-    }
-
     const themeV2CurrentColor = themeV2Colors[colorScheme]
-
 
     return {
         smallContainer: {
@@ -353,7 +332,6 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
         sten3Card: getDeviceStyle(themeV2CurrentColor.devices.orange, themeV2CurrentColor.devices.orange2),
         sten3HeaterCard: getDeviceStyle(themeV2CurrentColor.devices.violet, themeV2CurrentColor.devices.violet2),
 
-
         deviceValueContainer50: {
             padding: 8,
             width: '50%',
@@ -361,26 +339,10 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
             justifyContent: 'center',
         },
 
-        successBtn: {
-            backgroundColor: themeV2CurrentColor.services.success2,
-            borderColor: themeV2CurrentColor.services.success2,
-            color: themeV2Colors.other.light,
-        },
-        infoBtn: {
-            backgroundColor: themeV2CurrentColor.services.info2,
-            borderColor: themeV2CurrentColor.services.info2,
-            color: themeV2Colors.other.light,
-        },
-        warningBtn: {
-            backgroundColor: themeV2CurrentColor.services.warning2,
-            borderColor: themeV2CurrentColor.services.warning2,
-            color: themeV2Colors.other.light,
-        },
-        dangerBtn: {
-            backgroundColor: themeV2CurrentColor.services.danger2,
-            borderColor: themeV2CurrentColor.services.danger2,
-            color: themeV2Colors.other.light,
-        },
+        successBtn: getBtnStyles(themeV2CurrentColor.services.success2, themeV2Colors.other.light),
+        infoBtn: getBtnStyles(themeV2CurrentColor.services.info2, themeV2Colors.other.light),
+        warningBtn: getBtnStyles(themeV2CurrentColor.services.warning2, themeV2Colors.other.light),
+        dangerBtn: getBtnStyles(themeV2CurrentColor.services.danger2, themeV2Colors.other.light),
         cancelBtn: {
             backgroundColor: 'transparent',
             borderColor: themeV2Colors.other.dark,
@@ -490,7 +452,7 @@ export interface IAppTheme extends TMD3Theme{
     colors: TAppThemeColors,
     colorsV2: TAppThemeColorsV2,
     fonts: MD3Typescale,
-    //TODO как то заменить y на более подробное описание
+    //TODO как то заменить any на более подробное описание
     YmlStyles: any,
 }
 
