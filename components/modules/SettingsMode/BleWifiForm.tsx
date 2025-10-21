@@ -65,11 +65,11 @@ export default function BleWifiForm(props: IProps)  {
         setIsConnected(data.connected)
     }
 
-    const onCancelWifiSettings = () => {
+    const onCancelWifiSettings = async () => {
         const connectedDevice = ctx.bleClient.getConnectedDevice()
 
         ctx.toaster.send('success', 'Отмена', 'Выйдите из режима настроек в устройстве')
-        ctx.bleClient.disconnect()
+        await ctx.bleClient.disconnect()
         router.navigate({
             pathname: '/device/[id]',
             params: { id: connectedDevice.id }

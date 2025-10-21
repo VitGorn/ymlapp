@@ -195,7 +195,7 @@ export default class BlueTooth {
         )
     }
 
-    public async disconnect() {
+    public async disconnect(): Promise<void> {
         if (!this.currentBleDeviceId) {
             return
         }
@@ -203,7 +203,7 @@ export default class BlueTooth {
         await this.BleManager.cancelDeviceConnection(this.currentBleDeviceId)
     }
 
-    public stopScan (error: string | null = null) {
+    public stopScan (error: string | null = null): void {
         this.BleManager.stopDeviceScan()
 
         this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
