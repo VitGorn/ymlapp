@@ -109,13 +109,13 @@ export default function PasswordAndActivation(props: IProps) {
 
         return (
             <View style={{paddingTop:20, paddingBottom: 20}}>
-                <Text variant="bodyMedium" style={YmlStyles.successCardText}>
+                <Text variant="bodyMedium" style={YmlStyles.card.success.text}>
                     Мы отправили на ваш email {props.selectedEmail} код активации
                 </Text>
-                <Text variant="bodyMedium" style={YmlStyles.successCardText}>
+                <Text variant="bodyMedium" style={YmlStyles.card.success.text}>
                     Он нужен для подтверждения правильности указанного email
                 </Text>
-                <Text variant="bodyLarge" style={[YmlStyles.successCardText, {marginTop:10}]}>
+                <Text variant="bodyLarge" style={[YmlStyles.card.success.text, {marginTop:10}]}>
                     Введите код в поле ниже:
                 </Text>
                 <Controller
@@ -145,14 +145,14 @@ export default function PasswordAndActivation(props: IProps) {
     const getPasswordText = () => {
         if (props.isNewUser) {
             return <View style={{paddingTop:20, paddingBottom: 20}}>
-                <Text variant="bodyLarge" style={YmlStyles.successCardText}>
+                <Text variant="bodyLarge" style={YmlStyles.card.success.text}>
                     Укажите пароль, который вы будете использовать для входа
                 </Text>
             </View>
         }
 
         return <View style={{paddingTop:20, paddingBottom: 20}}>
-            <Text variant="bodyLarge" style={YmlStyles.successCardText}>
+            <Text variant="bodyLarge" style={YmlStyles.card.success.text}>
                 Укажите пароль, который вы указали при регистрации
             </Text>
         </View>
@@ -250,10 +250,10 @@ export default function PasswordAndActivation(props: IProps) {
     }
 
     return (
-        <Card style={YmlStyles.successCard} mode="contained">
+        <Card style={YmlStyles.card.success.body} mode="contained">
             <Card.Title
-                titleStyle={YmlStyles.successCardTitleText}
-                style={YmlStyles.successCardTitle}
+                titleStyle={YmlStyles.card.success.titleText}
+                style={YmlStyles.card.success.title}
                 titleVariant="titleLarge"
                 title="Завершение входа на сервер"
             />

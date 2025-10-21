@@ -93,14 +93,14 @@ export default function CreateNewDevice(props: IProps)  {
 
     return (
         <Card
-            style={YmlStyles.successCard}
+            style={YmlStyles.card.success.body}
             mode="outlined"
             key="create-device-block"
             onPress={onClickBlock}
         >
             <Card.Title
-                style={YmlStyles.successCardTitle}
-                titleStyle={YmlStyles.successCardTitleText}
+                style={YmlStyles.card.success.title}
+                titleStyle={YmlStyles.card.success.titleText}
                 titleVariant="titleLarge"
                 title="Добавить"
             />

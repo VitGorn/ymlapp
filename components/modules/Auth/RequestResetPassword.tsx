@@ -75,10 +75,10 @@ export default function RequestResetPassword(props: IProps) {
     );
 
     return (
-        <Card style={YmlStyles.successCard} mode="contained">
+        <Card style={YmlStyles.card.success.body} mode="contained">
             <Card.Title
-                titleStyle={YmlStyles.successCardTitleText}
-                style={YmlStyles.successCardTitle}
+                titleStyle={YmlStyles.card.success.titleText}
+                style={YmlStyles.card.success.title}
                 titleVariant="titleLarge"
                 title="Восстановление пароля"
             />
@@ -93,7 +93,7 @@ export default function RequestResetPassword(props: IProps) {
                     right={<TextInput.Icon icon="email" />}
                     style={{marginTop: 30}}
                 />
-                <HelperText type="info" style={YmlStyles.successCardText}>
+                <HelperText type="info" style={YmlStyles.card.success.text}>
                     На почту придет код для восстановления пароля
                 </HelperText>
                 <HelperText type="error" visible={!!errors?.email}>

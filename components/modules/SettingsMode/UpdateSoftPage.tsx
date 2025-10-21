@@ -158,13 +158,14 @@ export default function UpdateSoftPage(props: IProps)  {
     if (!isConnected) {
         if (isStartedInstall) {
             return (
-                <Card style={YmlStyles.warningCard} mode="contained">
+                <Card style={YmlStyles.card.warning.body} mode="contained">
                     <Card.Title
                         title="Установка не завершена"
-                        titleStyle={YmlStyles.warningCardTitle}
+                        style={YmlStyles.card.warning.title}
+                        titleStyle={YmlStyles.card.warning.titleText}
                     />
                     <Card.Content>
-                        <Text variant="bodyMedium" style={YmlStyles.warningCardText}>
+                        <Text variant="bodyMedium" style={YmlStyles.card.warning.text}>
                             Похоже, в процессе установки произошел разрыв соединения с устройством. Перед повторной
                             попыткой перезагрузите, пожалуйста, устройство.
                         </Text>
@@ -188,14 +189,14 @@ export default function UpdateSoftPage(props: IProps)  {
 
     return (
         <ScrollView>
-            <Card style={YmlStyles.successCard} mode="contained">
+            <Card style={YmlStyles.card.success.body} mode="contained">
                 <Card.Title
                     title="Доступно обновление прошивки"
-                    style={YmlStyles.successCardTitle}
-                    titleStyle={YmlStyles.successCardTitleText}
+                    style={YmlStyles.card.success.title}
+                    titleStyle={YmlStyles.card.success.titleText}
                 />
                 <Card.Content>
-                    <Text variant="bodyLarge" style={YmlStyles.successCardText}>
+                    <Text variant="bodyLarge" style={YmlStyles.card.success.text}>
                         Вы можете обновить прошивку до версии
                           <Text style={{fontWeight:'bold'}}> {props.nextVersion}</Text>
                     </Text>

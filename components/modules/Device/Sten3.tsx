@@ -117,11 +117,11 @@ export default function Sten3(props: IProps)  {
 
     if (!props.device) {
         return (
-            <Card style={YmlStyles.infoCard} mode="contained">
+            <Card style={YmlStyles.card.info.body} mode="contained">
                 <Card.Title
                     title="Устройство еще не загружено"
-                    style={YmlStyles.infoCardTitle}
-                    titleStyle={YmlStyles.infoCardTitleText}
+                    style={YmlStyles.card.info.title}
+                    titleStyle={YmlStyles.card.info.titleText}
                 />
             </Card>
         )

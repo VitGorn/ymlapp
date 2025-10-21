@@ -1,13 +1,97 @@
 import { configureFonts, MD2Colors, MD3DarkTheme, MD3LightTheme } from 'react-native-paper'
-import { Dimensions, StyleSheet } from 'react-native'
+import { Dimensions } from 'react-native'
 import { MD3Typescale } from 'react-native-paper/src/types'
 
-function vw(percentageWidth) {
+function vw(percentageWidth: number) {
     return Dimensions.get('window').width * (percentageWidth / 100);
 }
 
-function vh(percentageHeight) {
+function vh(percentageHeight: number) {
     return Dimensions.get('window').height * (percentageHeight / 100);
+}
+
+const cardStyles = {
+    width: vw(100) - 20,
+    borderWidth: 1,
+    marginLeft: 10,
+    marginRight: 10,
+    marginTop: 10,
+}
+
+const getCardStyle = (color1: string, color2: string): any => {
+    return {
+        body: {
+            ...cardStyles,
+            backgroundColor: color1,
+            color: color2,
+            borderColor: color1,
+        },
+        text: {
+            color: color2,
+        },
+        title: {
+            backgroundColor: color2,
+        },
+        titleText: {
+            textTransform: 'uppercase',
+            fontWeight: '500',
+            fontFamily: "Montserrat-Medium",
+            color: themeV2Colors.other.light,
+        },
+    }
+}
+const getDeviceStyle = (color1: string, color2: string): any => {
+    return {
+        card: {
+            ...cardStyles,
+            backgroundColor: color1,
+            color: themeV2Colors.other.dark,
+            borderColor: 'transparent',
+            marginBottom: 10,
+        },
+        text: {
+            color: themeV2Colors.other.light
+        },
+        bodyText: {
+            color: themeV2Colors.other.dark
+        },
+        titleText: {
+            color: themeV2Colors.other.light,
+            fontWeight: '500',
+            fontFamily: "Montserrat-Medium",
+        },
+        title: {
+            backgroundColor: color2,
+        },
+        content: {
+            //TODO shadow
+        },
+        subTitle: {
+            marginTop: 10,
+            fontSize: 18,
+            lineHeight: 24,
+            borderBottomWidth: 1,
+            color: color2,
+            borderBottomColor: color2,
+        },
+        actions: {
+            backgroundColor: color2,
+            padding: 8
+        },
+
+        //more...
+        subHead: {
+            fontSize: 18,
+            lineHeight: 24,
+            borderBottomColor: color2,
+            color: color2,
+        },
+        button: {
+            borderColor: color2,
+            width: 100,
+            color:  color2,
+        }
+    }
 }
 
 //цвета https://www.figma.com/design/wadNYMGlslpAliYc1PNvJg/%D0%9C%D0%B0%D0%BA%D0%B5%D1%82%D1%8B-%D0%B4%D0%BB%D1%8F-%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F-YML?node-id=1-1531&node-type=frame&t=WTSM52aBeHFYCPMx-0
@@ -32,7 +116,9 @@ const themeV2Colors = {
             violet2: '#9358DA',
             orange2: '#EE8C45',
             green2: '#24A19C',
-        }
+        },
+        mainBackground: '#ffffff',
+        onBackground: '#201A19',
     },
     dark: {
         services: {
@@ -54,7 +140,9 @@ const themeV2Colors = {
             violet2: '#501A8F',
             orange2: '#B95105',
             green2: '#03605C',
-        }
+        },
+        mainBackground: '#0B344E',
+        onBackground: '#E3E2E6',
     },
     other: {
         light: '#F6F5F5',
@@ -124,6 +212,7 @@ const myLightColors = {
     "light": 'rgba(248,249,250,1)',
     "lightText": '#000',
     "lightBorder": '#dee2e6',
+
     "mainBackground": '#ffffff',
 
     "ymlTrCard": '#EABAE5',
@@ -205,19 +294,29 @@ export type TAppThemeColorsV2 = typeof themeV2Colors.light
 // https://getbootstrap.com/docs/5.3/customize/color/
 function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark') {
 
-    const cardStyles = {
-        width: vw(100) - 20,
-        borderWidth: 1,
-        marginLeft: 10,
-        marginRight: 10,
-        marginTop: 10,
-    }
+
 
     const cardTitleStyles = {
     }
-
     const cardTitleTextStyles = {
         textTransform: 'uppercase',
+        fontWeight: '500',
+        fontFamily: "Montserrat-Medium",
+    }
+
+    //devices
+    const deviceSubTitle = {
+        marginTop: 10,
+        fontSize: 18,
+        lineHeight: 24,
+        borderBottomWidth: 1,
+    }
+    const deviceSubHead = {
+        fontSize: 18,
+        lineHeight: 24,
+    }
+    const deviceTitleText = {
+        color: themeV2Colors.other.light,
         fontWeight: '500',
         fontFamily: "Montserrat-Medium",
     }
@@ -237,279 +336,30 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
             flex: 1,
             justifyContent: 'flex-start',
             alignItems: 'center',
-            backgroundColor: startColors.mainBackground,
+            backgroundColor: themeV2CurrentColor.mainBackground,
             margin: 0,
             padding: 0,
             paddingBottom: 15,
         },
 
-        // services: {
-        //     success: '#9EE9C7',
-        //     danger: '#E99EA1',
-        //     warning: '#F4DB93',
-        //     info: '#9ED3E9',
-        //     success2: '#22AF6F',
-        //     danger2: '#CC5155',
-        //     warning2: '#D7A925',
-        //     info2: '#348FB7',
-        // },
+        //cards
+        card: {
+            success: getCardStyle(themeV2CurrentColor.services.success, themeV2Colors.dark.services.success2),
+            warning: getCardStyle(themeV2CurrentColor.services.warning, themeV2Colors.dark.services.warning2),
+            info: getCardStyle(themeV2CurrentColor.services.info, themeV2Colors.dark.services.info2),
+        },
+        //devices
+        ymlTrCard2: getDeviceStyle(themeV2CurrentColor.devices.purple, themeV2CurrentColor.devices.purple2),
+        sten3Card: getDeviceStyle(themeV2CurrentColor.devices.orange, themeV2CurrentColor.devices.orange2),
+        sten3HeaterCard: getDeviceStyle(themeV2CurrentColor.devices.violet, themeV2CurrentColor.devices.violet2),
 
-        //success
-        successCard: {
-            ...cardStyles,
-            backgroundColor: themeV2CurrentColor.services.success,
-            color: startColors.successText,
-            borderColor: startColors.successBorder,
-        },
-        successCardText: {
-            color: themeV2Colors.other.dark,
-        },
-        successCardTitle: {
-            backgroundColor: themeV2CurrentColor.services.success2,
-            ...cardTitleStyles,
-        },
-        successCardTitleText: {
-            ...cardTitleTextStyles,
-            color: themeV2Colors.other.light,
-        },
 
-        //warning
-        warningCard: {
-            ...cardStyles,
-            backgroundColor: themeV2CurrentColor.services.warning,
-            borderColor: themeV2CurrentColor.services.warning,
-            color: themeV2Colors.other.light,
-        },
-        warningCardText: {
-            color: themeV2Colors.other.dark,
-        },
-        warningCardTitle: {
-            ...cardTitleStyles,
-            backgroundColor: themeV2CurrentColor.services.warning2,
-        },
-        warningCardTitleText: {
-            ...cardTitleTextStyles,
-            color: themeV2Colors.other.light,
-        },
-
-        //info
-        infoCard: {
-            ...cardStyles,
-            backgroundColor: themeV2CurrentColor.services.info,
-            color: startColors.infoText,
-            borderColor: themeV2CurrentColor.services.info,
-        },
-        infoCardText: {
-            color: startColors.infoText,
-        },
-        infoCardTitle: {
-            ...cardTitleStyles,
-            backgroundColor: themeV2CurrentColor.services.info2,
-        },
-        infoCardTitleText: {
-            ...cardTitleTextStyles,
-            color: themeV2Colors.other.light,
-        },
-
-        //YML-TR
-        ymlTrCard2: {
-            card: {
-                ...cardStyles,
-                backgroundColor: themeV2CurrentColor.devices.purple,
-                color: themeV2Colors.other.dark,
-                borderColor: 'transparent',
-                marginBottom: 10,
-            },
-            text: {
-                color: themeV2Colors.other.light
-            },
-            bodyText: {
-                color: themeV2Colors.other.dark
-            },
-            titleText: {
-                color: themeV2Colors.other.light,
-                fontWeight: '500',
-                fontFamily: "Montserrat-Medium",
-            },
-            title: {
-                backgroundColor: themeV2CurrentColor.devices.purple2,
-            },
-            content: {
-                //TODO shadow
-
-            },
-            subTitle: {
-                marginTop: 10,
-                fontSize: 18,
-                lineHeight: 24,
-                color: themeV2CurrentColor.devices.purple2,
-                borderBottomColor: themeV2CurrentColor.devices.purple2,
-                borderBottomWidth: 1,
-            },
-            actions: {
-                backgroundColor: themeV2CurrentColor.devices.purple2,
-                padding: 8
-            },
-
-            //more...
-            subHead: {
-                fontSize: 18,
-                lineHeight: 24,
-                borderBottomColor: themeV2CurrentColor.devices.purple2,
-                borderBottomWidth: 1,
-                paddingBottom: 2,
-                color: themeV2CurrentColor.devices.purple2,
-            },
-            button: {
-                borderColor: themeV2CurrentColor.devices.purple2,
-                width: 100,
-                color:  themeV2CurrentColor.devices.purple2,
-            }
-        },
-
-        //STEN3 themeV2Colors.devices.orange themeV2Colors.devices.orange2
-        //
-        sten3Card: {
-            card: {
-                ...cardStyles,
-                backgroundColor: themeV2CurrentColor.devices.orange,
-                color: themeV2Colors.other.dark,
-                borderColor: 'transparent',
-                marginBottom: 10,
-            },
-            text: {
-                color: themeV2Colors.other.light
-            },
-            bodyText: {
-                color: themeV2Colors.other.dark
-            },
-            titleText: {
-                color: themeV2Colors.other.light,
-                fontWeight: '500',
-                fontFamily: "Montserrat-Medium",
-            },
-            title: {
-                backgroundColor: themeV2CurrentColor.devices.orange2,
-            },
-            content: {
-                //TODO shadow
-
-            },
-            subTitle: {
-                marginTop: 10,
-                fontSize: 18,
-                lineHeight: 24,
-                color: themeV2CurrentColor.devices.orange2,
-                borderBottomColor: themeV2CurrentColor.devices.orange2,
-                borderBottomWidth: 1,
-            },
-            actions: {
-                backgroundColor: themeV2CurrentColor.devices.orange2,
-                padding: 8
-            },
-            //more...
-            subHead: {
-                fontSize: 18,
-                lineHeight: 24,
-                borderBottomColor: themeV2CurrentColor.devices.orange2,
-                borderBottomWidth: 1,
-                paddingBottom: 2,
-                color: themeV2CurrentColor.devices.orange2,
-            },
-            button: {
-                borderColor: themeV2CurrentColor.devices.orange2,
-                width: 90,
-                color:  themeV2CurrentColor.devices.orange2,
-            }
-        },
-        sten3HeaterCard: {
-            card: {
-                ...cardStyles,
-                backgroundColor: themeV2Colors[colorScheme].devices.violet,
-                color: themeV2Colors.other.dark,
-                borderColor: 'transparent',
-                marginBottom: 10,
-            },
-            text: {
-                color: themeV2Colors.other.light
-            },
-            bodyText: {
-                color: themeV2Colors.other.dark
-            },
-            titleText: {
-                color: themeV2Colors.other.light,
-                fontWeight: '500',
-                fontFamily: "Montserrat-Medium",
-            },
-            title: {
-                backgroundColor: themeV2Colors.light.devices.violet2,
-            },
-            content: {
-                //TODO shadow
-
-            },
-            subTitle: {
-                marginTop: 10,
-                fontSize: 18,
-                lineHeight: 24,
-                color: themeV2Colors.dark.devices.violet2,
-                borderBottomColor: themeV2Colors.dark.devices.violet2,
-                borderBottomWidth: 1,
-            },
-            actions: {
-                backgroundColor: themeV2Colors.light.devices.violet2,
-                padding: 8
-            },
-            //more...
-            subHead: {
-                fontSize: 18,
-                lineHeight: 24,
-                borderBottomColor: themeV2Colors.dark.devices.violet2,
-                borderBottomWidth: 1,
-                paddingBottom: 2,
-                color: themeV2Colors.dark.devices.violet2,
-            },
-            button: {
-                borderColor: themeV2Colors.dark.devices.violet2,
-                width: 90,
-                color:  themeV2Colors.dark.devices.violet2,
-            }
-        },
-        settingsCard: {
-            ...cardStyles,
-            backgroundColor: '#58DA9F',
-            color: '#ffffff',
-            borderColor: '#24A168',
-        },
-        settingsCardText: {
-            color: '#ffffff',
-        },
-        settingsCardTitle: {
-            color: '#ffffff',
-            fontWeight: '500',
-            fontFamily: "Montserrat-Medium",
-        },
         deviceValueContainer50: {
             padding: 8,
             width: '50%',
             alignItems: 'flex-start',
             justifyContent: 'center',
         },
-        whiteCard: {
-            ...cardStyles,
-            backgroundColor: startColors.light,
-            color: startColors.lightText,
-            borderColor: startColors.lightBorder,
-        },
-        whiteCardText: {
-            color: startColors.lightText,
-        },
-        whiteCardTitle: {
-            color: startColors.lightText,
-            fontWeight: '500',
-            fontFamily: "Montserrat-Medium",
-        },
-
 
         successBtn: {
             backgroundColor: themeV2CurrentColor.services.success2,
@@ -536,13 +386,16 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
             borderColor: themeV2Colors.other.dark,
             color: themeV2Colors.other.dark,
         },
+
+        //TODO
         textBtnColor: '#0B344E',
+
         appBar: {
             width:'100%',
-            backgroundColor: startColors.background,
-            color: startColors.onBackground,
+            backgroundColor: themeV2CurrentColor.mainBackground,
+            color: themeV2CurrentColor.onBackground,
             borderBottomWidth: 1,
-            borderBottomColor: startColors.onBackground,
+            borderBottomColor: themeV2CurrentColor.onBackground,
         },
 
         loaderContainer: {
@@ -552,19 +405,19 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
             height:'100%'
         },
         loaderText: {
-            color: MD2Colors.red800,
+            color: themeV2CurrentColor.services.danger2,
             marginTop:30
         },
         goToUpdateSoftFAB: {
             position: 'absolute',
-            backgroundColor: MD2Colors.green700,
+            backgroundColor: themeV2CurrentColor.services.success2,
             margin: 16,
             right: 0,
             bottom: 0,
         },
 
         updateSoftModal:{
-            backgroundColor: MD2Colors.yellow600,
+            backgroundColor: themeV2CurrentColor.services.warning2,
             padding: 30,
         },
         rowContainer: {
@@ -577,17 +430,17 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
             marginRight: 5,
             marginBottom: 5,
             borderWidth: 1,
-            backgroundColor: themeV2Colors[colorScheme].services.success,
+            backgroundColor: themeV2CurrentColor.services.success,
             color: themeV2Colors.other.light,
-            borderColor: themeV2Colors[colorScheme].services.success2,
+            borderColor: themeV2CurrentColor.services.success2,
         },
         onlineBadgeRed: {
             marginRight: 5,
             marginBottom: 5,
             borderWidth: 1,
-            backgroundColor: themeV2Colors[colorScheme].services.danger,
+            backgroundColor: themeV2CurrentColor.services.danger,
             color: themeV2Colors.other.light,
-            borderColor: themeV2Colors[colorScheme].services.danger2,
+            borderColor: themeV2CurrentColor.services.danger2,
         },
         rightText: {
             marginLeft: 'auto',
@@ -598,7 +451,7 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
             borderBottomColor: MD2Colors.grey500,
             borderBottomWidth: 1,
             paddingBottom: 2,
-            color: startColors.lightText
+            color: themeV2Colors.other.light
         },
         modalStyle: {
             backgroundColor: 'white',
@@ -608,17 +461,17 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
             marginRight: 5,
             marginBottom: 5,
             borderWidth: 1,
-            backgroundColor: themeV2Colors[colorScheme].services.success,
+            backgroundColor: themeV2CurrentColor.services.success,
             color: themeV2Colors.other.light,
-            borderColor: themeV2Colors[colorScheme].services.success2,
+            borderColor: themeV2CurrentColor.services.success2,
         },
         tenBadgeRed: {
             marginRight: 5,
             marginBottom: 5,
             borderWidth: 1,
-            backgroundColor: themeV2Colors[colorScheme].services.danger,
+            backgroundColor: themeV2CurrentColor.services.danger,
             color: themeV2Colors.other.light,
-            borderColor: themeV2Colors[colorScheme].services.danger2,
+            borderColor: themeV2CurrentColor.services.danger2,
         },
 
         //logo

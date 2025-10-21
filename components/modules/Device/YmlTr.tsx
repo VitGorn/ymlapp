@@ -117,11 +117,11 @@ export default function YmlTr(props: IProps)  {
 
     if (!props.device) {
         return (
-            <Card style={YmlStyles.infoCard} mode="contained">
+            <Card style={YmlStyles.card.info.body} mode="contained">
                 <Card.Title
                     title="Устройство еще не загружено"
-                    style={YmlStyles.infoCardTitle}
-                    titleStyle={YmlStyles.infoCardTitleText}
+                    style={YmlStyles.card.info.title}
+                    titleStyle={YmlStyles.card.info.titleText}
                 />
             </Card>
         )
@@ -131,8 +131,8 @@ export default function YmlTr(props: IProps)  {
 
     const currentSensor = props.device!.params.currentSensor?.value as "air" | "water"
     const curControlTemp = Math.floor(Number(props.device!.params.curControlTemp!.value)* 10) / 10
-    const curControlTemp2 = Math.floor(Number(props.device!.params.curControlTemp2!.value) * 10) / 10
-    const hysteresis = Math.floor(Number(props.device!.params.hysteresis!.value) * 10) / 10
+    const curControlTemp2 = Math.floor(Number(props.device!.params.curControlTemp2?.value) * 10) / 10
+    const hysteresis = Math.floor(Number(props.device!.params.hysteresis?.value) * 10) / 10
     const manualOff = props.device!.params.manualOff.value === '1'
     const tempNoty = props.device.tempNoty
     const boilerContactOn = props.device.params.boilerContactOn?.value === '1'

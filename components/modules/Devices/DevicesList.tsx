@@ -128,10 +128,11 @@ export default function DevicesList()  {
 
     if (inLoadDevices) {
         return (
-            <Card style={YmlStyles.infoCard} mode="contained">
+            <Card style={YmlStyles.card.info.body} mode="contained">
                 <Card.Title
                     title="Идет загрузка списка устройств..."
-                    titleStyle={YmlStyles.infoCardTitle}
+                    style={YmlStyles.card.info.title}
+                    titleStyle={YmlStyles.card.info.titleText}
                 />
             </Card>
         )

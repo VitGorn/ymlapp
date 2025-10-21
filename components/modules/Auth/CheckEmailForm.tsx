@@ -67,15 +67,15 @@ export default function CheckEmailForm(props: IProps) {
     }
 
     return (
-        <Card style={YmlStyles.successCard} mode="contained">
+        <Card style={YmlStyles.card.success.body} mode="contained">
             <Card.Title
-                titleStyle={YmlStyles.successCardTitleText}
-                style={YmlStyles.successCardTitle}
+                titleStyle={YmlStyles.card.success.titleText}
+                style={YmlStyles.card.success.title}
                 titleVariant="titleLarge"
                 title={props.title ? props.title : "Укажите свой email"}
             />
             <Card.Content>
-                <Text variant="bodyLarge" style={{...YmlStyles.successCardText, paddingTop: 30, paddingBottom: 30}}>
+                <Text variant="bodyLarge" style={{...YmlStyles.card.success.text, paddingTop: 30, paddingBottom: 30}}>
                     Email используется для авторизованного доступа к управлению
                 </Text>
                 <Controller

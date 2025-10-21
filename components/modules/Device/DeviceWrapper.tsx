@@ -145,11 +145,11 @@ export default function DeviceWrapper(props: IProps)  {
         }
 
         return (
-            <Card style={YmlStyles.successCard} mode="contained">
+            <Card style={YmlStyles.card.success.body} mode="contained">
                 <Card.Title
                     title="Доступно обновление прошивки"
-                    style={YmlStyles.successCardTitle}
-                    titleStyle={YmlStyles.successCardTitleText}
+                    style={YmlStyles.card.success.title}
+                    titleStyle={YmlStyles.card.success.titleText}
                 />
                 <Card.Content style={{paddingTop: 20}}>
                     <Button

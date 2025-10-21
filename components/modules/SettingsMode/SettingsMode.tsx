@@ -27,7 +27,7 @@ interface IProps {
 }
 
 export default function SettingsMode(props: IProps)  {
-
+    console.log('SettingsMode')
     const ctx = useContext(YmlAppContext)!
     const router = useRouter()
 

@@ -65,11 +65,11 @@ export default function BleWifiForm(props: IProps)  {
         setIsConnected(data.connected)
     }
 
-    const onCancelWifiSettings = async () => {
+    const onCancelWifiSettings = () => {
         const connectedDevice = ctx.bleClient.getConnectedDevice()
 
         ctx.toaster.send('success', 'Отмена', 'Выйдите из режима настроек в устройстве')
-        await ctx.bleClient.disconnect()
+        //ctx.bleClient.disconnect()
         router.navigate({
             pathname: '/device/[id]',
             params: { id: connectedDevice.id }
@@ -117,10 +117,10 @@ export default function BleWifiForm(props: IProps)  {
             return;
         }
 
-        const textStyle = [YmlStyles.successCardText, {marginBottom: 10}]
+        const textStyle = [YmlStyles.card.success.text, {marginBottom: 10}]
 
         return (
-            <Card style={YmlStyles.successCard} mode="contained">
+            <Card style={YmlStyles.card.success.body} mode="contained">
                 <Card.Content>
                     <Text variant="titleMedium" style={textStyle}>
                         В устройстве сохранены настройки для сети {props.oldSsid}.
@@ -151,16 +151,16 @@ export default function BleWifiForm(props: IProps)  {
         }
 
         return (
-            <Card style={YmlStyles.infoCard} mode="contained">
+            <Card style={YmlStyles.card.info.body} mode="contained">
                 <Card.Title
                     title={"Выбор WiFi доступа"}
-                    style={YmlStyles.infoCardTitle}
-                    titleStyle={YmlStyles.infoCardTitleText}
+                    style={YmlStyles.card.info.title}
+                    titleStyle={YmlStyles.card.info.titleText}
                     subtitle=''
-                    subtitleStyle={YmlStyles.infoCardTitle}
+                    subtitleStyle={YmlStyles.card.info.titleText}
                 />
                 <Card.Content>
-                    <Text variant="titleMedium" style={YmlStyles.infoCardText}>Вы можете выбрать одну из ранее настраиваемых сетей:</Text>
+                    <Text variant="titleMedium" style={YmlStyles.card.info.text}>Вы можете выбрать одну из ранее настраиваемых сетей:</Text>
                     {Object.keys(props.wifiNets).map(renderOldWifiBtn)}
                 </Card.Content>
             </Card>
@@ -216,11 +216,11 @@ export default function BleWifiForm(props: IProps)  {
 
     const renderFormWifi = () => {
         return (
-            <Card style={YmlStyles.infoCard} mode="contained">
+            <Card style={YmlStyles.card.info.body} mode="contained">
                 <Card.Title
                     title={"Редактирование WiFi доступов"}
-                    style={YmlStyles.infoCardTitle}
-                    titleStyle={YmlStyles.infoCardTitle}
+                    style={YmlStyles.card.info.title}
+                    titleStyle={YmlStyles.card.info.title}
                 />
                 <Card.Content>
                     {renderSelectNameField()}

@@ -49,22 +49,22 @@ export default function RequestActivation(props: IProps) {
     }
 
     return (
-        <Card style={YmlStyles.successCard} mode="contained">
+        <Card style={YmlStyles.card.success.body} mode="contained">
             <Card.Title
-                titleStyle={YmlStyles.successCardTitleText}
-                style={YmlStyles.successCardTitle}
+                titleStyle={YmlStyles.card.success.titleText}
+                style={YmlStyles.card.success.title}
                 titleVariant="titleLarge"
                 title="Запрос кода активации"
             />
             <Card.Content>
-                <Text variant="bodyMedium" style={{...YmlStyles.successCardText, marginTop: 20}}>
+                <Text variant="bodyMedium" style={{...YmlStyles.card.success.text, marginTop: 20}}>
                     Если Вы не получили письмо с кодом активации, Вы можете
                     отправить его повторно
                 </Text>
-                <Text variant="bodyMedium" style={YmlStyles.successCardText}>
+                <Text variant="bodyMedium" style={YmlStyles.card.success.text}>
                     Код будет отправлен на адрес {props.myEmail}
                 </Text>
-                <Text variant="bodyMedium" style={YmlStyles.successCardText}>
+                <Text variant="bodyMedium" style={YmlStyles.card.success.text}>
                     Код можно запрашивать раз в 10 минут
                 </Text>
             </Card.Content>

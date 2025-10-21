@@ -205,10 +205,11 @@ export default function DeviceSchedule(props: IProps)  {
         }
 
         return (
-            <Card style={YmlStyles.warningCard} mode="contained">
+            <Card style={YmlStyles.card.warning.body} mode="contained">
                 <Card.Title
                     title="Расписание не активно"
-                    titleStyle={YmlStyles.warningCardTitle}
+                    style={YmlStyles.card.warning.title}
+                    titleStyle={YmlStyles.card.warning.titleText}
                 />
                 <Card.Content>
                     <Text variant={'bodyMedium'}>Обратите внимание, что пока вы не включите расписание
@@ -223,10 +224,11 @@ export default function DeviceSchedule(props: IProps)  {
     if (!deviceSchedule) {
         return (
             <>
-                <Card style={YmlStyles.infoCard} mode="contained">
+                <Card style={YmlStyles.card.info.body} mode="contained">
                     <Card.Title
                         title="Расписание еще не загружено"
-                        titleStyle={YmlStyles.infoCardTitle}
+                        style={YmlStyles.card.info.title}
+                        titleStyle={YmlStyles.card.info.titleText}
                     />
                 </Card>
             </>

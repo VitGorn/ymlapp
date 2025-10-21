@@ -30,7 +30,7 @@ let timeZoneOffsets: {[zone in string]: number} = {}
 
 export default function AccountSettings()  {
     const ctx = useContext(YmlAppContext)!
-    const {YmlStyles} = useTheme<IAppTheme>()
+    const {YmlStyles, colorsV2} = useTheme<IAppTheme>()
 
     const [openedModal, setOpenedModal] = useState<string>('')
     const [currentTZ, setCurrentTZ] = useState<string>('')
@@ -131,18 +131,19 @@ export default function AccountSettings()  {
     return (
         <>
             <Card
-                style={YmlStyles.settingsCard}
+                style={{...YmlStyles.card.warning.body, marginBottom: 80}}
                 mode="outlined"
                 key="create-device-block"
                 onPress={onClickBlock}
             >
                 <Card.Title
-                    titleStyle={YmlStyles.settingsCardTitle}
+                    style={YmlStyles.card.warning.title}
+                    titleStyle={YmlStyles.card.warning.titleText}
                     titleVariant="titleLarge"
                     title="Настроить"
                 />
                 <Card.Content>
-                    <Text variant="bodyMedium" style={{...YmlStyles.settingsCardTitle, paddingBottom: 3}}>
+                    <Text variant="bodyMedium" style={{color: colorsV2.mainBackground}}>
                         часовой пояс
                     </Text>
                 </Card.Content>

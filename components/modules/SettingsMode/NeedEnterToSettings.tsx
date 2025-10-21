@@ -56,10 +56,10 @@ export default function NeedEnterToSettings(props: IProps)  {
     }, [])
 
     return (
-        <Card style={YmlStyles.successCard} mode="outlined">
+        <Card style={YmlStyles.card.success.body} mode="outlined">
             <Card.Title
-                style={YmlStyles.successCardTitle}
-                titleStyle={YmlStyles.successCardTitleText}
+                style={YmlStyles.card.success.title}
+                titleStyle={YmlStyles.card.success.titleText}
                 title={"Соединение с устройством"}
             />
             <Card.Content style={{paddingTop: 10}}>

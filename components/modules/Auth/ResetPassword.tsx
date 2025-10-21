@@ -83,10 +83,10 @@ export default function ResetPassword(props: IProps) {
     );
 
     return (
-        <Card style={YmlStyles.successCard} mode="contained">
+        <Card style={YmlStyles.card.success.body} mode="contained">
             <Card.Title
-                titleStyle={YmlStyles.successCardTitleText}
-                style={YmlStyles.successCardTitle}
+                titleStyle={YmlStyles.card.success.titleText}
+                style={YmlStyles.card.success.title}
                 titleVariant="titleLarge"
                 title="Восстановление пароля"
             />

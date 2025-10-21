@@ -234,10 +234,11 @@ export default function DeviceCharts(props: IProps)  {
     const renderChart = () => {
         if (!needChart || chartData === null) {
             return (
-                <Card style={YmlStyles.infoCard} mode="contained">
+                <Card style={YmlStyles.card.info.body} mode="contained">
                     <Card.Title
                         title="Недостаточно данных "
-                        titleStyle={YmlStyles.infoCardTitle}
+                        style={YmlStyles.card.info.title}
+                        titleStyle={YmlStyles.card.info.titleText}
                     />
                     <Card.Content>
                         <Text>Для построения графиков</Text>
