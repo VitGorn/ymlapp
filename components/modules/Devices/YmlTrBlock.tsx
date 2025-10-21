@@ -130,7 +130,7 @@ export default function YmlTrBlock(props: IProps)  {
                 <View style={YmlStyles.rowContainer}>
                     <Text variant="bodySmall" style={cardStyles.text}>Online: </Text>
                     <Badge style={onlineStyle}>{onlineText}</Badge>
-                    <Text variant="bodySmall" style={cardStyles.text}>Управление: </Text>
+                    <Text variant="bodySmall" style={cardStyles.text}>Нагрев: </Text>
                     <Text variant="bodySmall" style={{...cardStyles.text, fontWeight: 'bold'}}>
                         {props.device.params.boilerContactOn.value ? 'Вкл' : 'Выкл'} </Text>
                 </View>
