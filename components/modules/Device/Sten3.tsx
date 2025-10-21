@@ -407,7 +407,7 @@ export default function Sten3(props: IProps)  {
                     onSave={(value: number) => {saveNumberControlParam('hysteresis', value)}}
                 />
                 <NumberControlParamModal
-                    title={"Гистерезис"}
+                    title={"Мощность"}
                     value={power}
                     max={3}
                     min={1}

@@ -77,6 +77,7 @@ export default function YmlTr(props: IProps)  {
     }
 
     const saveNumberControlParam = (param: string, value: number) => {
+        console.log(hysteresis)
         setOpenedModal('')
         ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
@@ -405,27 +406,27 @@ export default function YmlTr(props: IProps)  {
                     onDismiss={hideModal}
                     onSave={(value: number) => {saveNumberControlParam('curControlTemp2', value)}}
                 />
-                {/*<NumberControlParamModal*/}
-                {/*    title={"Гистерезис"}*/}
-                {/*    value={hysteresis}*/}
-                {/*    max={9}*/}
-                {/*    min={0.5}*/}
-                {/*    step={0.5}*/}
-                {/*    valueType={"float"}*/}
-                {/*    visible={openedModal === 'hysteresis'}*/}
-                {/*    onDismiss={hideModal}*/}
-                {/*    onSave={(value: number) => {saveNumberControlParam('hysteresis', value)}}*/}
-                {/*/>*/}
-                <HourMinuteControlParamModal
+                <NumberControlParamModal
                     title={"Гистерезис"}
                     value={hysteresis}
-                    max={270}
-                    min={0}
-                    step={30}
+                    max={9}
+                    min={0.5}
+                    step={0.5}
+                    valueType={"float"}
                     visible={openedModal === 'hysteresis'}
                     onDismiss={hideModal}
                     onSave={(value: number) => {saveNumberControlParam('hysteresis', value)}}
                 />
+                {/*<HourMinuteControlParamModal*/}
+                {/*   title={"Гистерезис"}*/}
+                {/*    value={hysteresis}*/}
+                {/*    max={270}*/}
+                {/*    min={0}*/}
+                {/*    step={30}*/}
+                {/*    visible={openedModal === 'hysteresis'}*/}
+                 {/*   onDismiss={hideModal}*/}
+                 {/*   onSave={(value: number) => {saveNumberControlParam('hysteresis', value)}}*/}
+                {/*/>*/}
             </Portal>
         </>
     )
