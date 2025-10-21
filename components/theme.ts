@@ -50,8 +50,6 @@ const themeV2Colors = {
             violet: '#AE82E3',
             orange: '#F0AA77',
             green: '#6EC0B5',
-
-
             purple2: '#85137B',
             violet2: '#501A8F',
             orange2: '#B95105',
@@ -81,7 +79,7 @@ const myLightColors = {
     "onError": "rgb(255, 255, 255)",
     "errorContainer": "rgb(255, 218, 214)",
     "onErrorContainer": "rgb(65, 0, 2)",
-    "background": "rgb(255, 251, 255)",
+    "background": "rgb(255, 255, 255)",
     "onBackground": "rgb(32, 26, 25)",
     "surface": "rgb(255, 251, 255)",
     "onSurface": "rgb(32, 26, 25)",
@@ -105,12 +103,12 @@ const myLightColors = {
     "surfaceDisabled": "rgba(32, 26, 25, 0.12)",
     "onSurfaceDisabled": "rgba(32, 26, 25, 0.38)",
     "backdrop": "rgba(59, 45, 43, 0.4)",
-    "success": '#92CEC5',
-    "successText": themeV2Colors.light.services.success2,
-    "successBorder": '#92CEC5',
-    "successDark": '#24A19C',
-    "successDarkText": '#92CEC5',
-    "successDarkBorder": '#92CEC5',
+    "success": '#9EE9C7',
+    "successText": '#0B344E',
+    "successBorder": 'transparent',
+    "successDark": themeV2Colors.light.services.success2,
+    "successDarkText": '#F6F5F5',
+    "successDarkBorder": 'transparent',
     "danger": '#E99EA1',
     "dangerText":  themeV2Colors.light.services.danger2,
     "dangerBorder": '#E99EA1',
@@ -126,7 +124,7 @@ const myLightColors = {
     "light": 'rgba(248,249,250,1)',
     "lightText": '#000',
     "lightBorder": '#dee2e6',
-    "mainBackground": '#F6F5F5',
+    "mainBackground": '#ffffff',
 
     "ymlTrCard": '#EABAE5',
     "sten3Card": '#F6C6A3',
@@ -194,7 +192,7 @@ const myDarkColors = {
     "light": '#e9ecef',
     "lightText": '#6c757d',
     "lightBorder": 'transparent',
-    "mainBackground": '#F6F5F5',
+    "mainBackground": '#0B344E',
 
     "ymlTrCard": '#E49BDD',
     "sten3Card": '#F0AA77',
@@ -202,9 +200,10 @@ const myDarkColors = {
 }
 
 export type TAppThemeColors = typeof myDarkColors
+export type TAppThemeColorsV2 = typeof themeV2Colors.light
 
 // https://getbootstrap.com/docs/5.3/customize/color/
-function getYmlStyles(startColors: TAppThemeColors, colorScheme: string) {
+function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark') {
 
     const cardStyles = {
         width: vw(100) - 20,
@@ -214,7 +213,16 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: string) {
         marginTop: 10,
     }
 
-    const themeV2ServicesColors = themeV2Colors[colorScheme].services
+    const cardTitleStyles = {
+    }
+
+    const cardTitleTextStyles = {
+        textTransform: 'uppercase',
+        fontWeight: '500',
+        fontFamily: "Montserrat-Medium",
+    }
+
+    const themeV2CurrentColor = themeV2Colors[colorScheme]
 
 
     return {
@@ -223,6 +231,7 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: string) {
             alignItems: 'center',
             justifyContent: 'center',
             padding: 20,
+            marginTop: 100,
         },
         mainContainer: {
             flex: 1,
@@ -233,54 +242,80 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: string) {
             padding: 0,
             paddingBottom: 15,
         },
+
+        // services: {
+        //     success: '#9EE9C7',
+        //     danger: '#E99EA1',
+        //     warning: '#F4DB93',
+        //     info: '#9ED3E9',
+        //     success2: '#22AF6F',
+        //     danger2: '#CC5155',
+        //     warning2: '#D7A925',
+        //     info2: '#348FB7',
+        // },
+
+        //success
         successCard: {
             ...cardStyles,
-            backgroundColor: startColors.success,
+            backgroundColor: themeV2CurrentColor.services.success,
             color: startColors.successText,
             borderColor: startColors.successBorder,
         },
         successCardText: {
-            color: startColors.successText,
+            color: themeV2Colors.other.dark,
         },
         successCardTitle: {
-            color: startColors.successText,
-            fontWeight: '500',
-            fontFamily: "Montserrat-Medium",
+            backgroundColor: themeV2CurrentColor.services.success2,
+            ...cardTitleStyles,
         },
+        successCardTitleText: {
+            ...cardTitleTextStyles,
+            color: themeV2Colors.other.light,
+        },
+
+        //warning
         warningCard: {
             ...cardStyles,
-            backgroundColor: startColors.warning,
-            color: startColors.warningText,
-            borderColor: startColors.warningBorder,
+            backgroundColor: themeV2CurrentColor.services.warning,
+            borderColor: themeV2CurrentColor.services.warning,
+            color: themeV2Colors.other.light,
         },
         warningCardText: {
-            color: startColors.warningText,
+            color: themeV2Colors.other.dark,
         },
         warningCardTitle: {
-            color: startColors.warningText,
-            fontWeight: '500',
-            fontFamily: "Montserrat-Medium",
+            ...cardTitleStyles,
+            backgroundColor: themeV2CurrentColor.services.warning2,
         },
+        warningCardTitleText: {
+            ...cardTitleTextStyles,
+            color: themeV2Colors.other.light,
+        },
+
+        //info
         infoCard: {
             ...cardStyles,
-            backgroundColor: startColors.info,
+            backgroundColor: themeV2CurrentColor.services.info,
             color: startColors.infoText,
-            borderColor: startColors.infoBorder,
+            borderColor: themeV2CurrentColor.services.info,
         },
         infoCardText: {
             color: startColors.infoText,
         },
         infoCardTitle: {
-            color: startColors.infoText,
-            fontWeight: '500',
-            fontFamily: "Montserrat-Medium",
+            ...cardTitleStyles,
+            backgroundColor: themeV2CurrentColor.services.info2,
+        },
+        infoCardTitleText: {
+            ...cardTitleTextStyles,
+            color: themeV2Colors.other.light,
         },
 
         //YML-TR
         ymlTrCard2: {
             card: {
                 ...cardStyles,
-                backgroundColor: themeV2Colors[colorScheme].devices.purple,
+                backgroundColor: themeV2CurrentColor.devices.purple,
                 color: themeV2Colors.other.dark,
                 borderColor: 'transparent',
                 marginBottom: 10,
@@ -297,7 +332,7 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: string) {
                 fontFamily: "Montserrat-Medium",
             },
             title: {
-                backgroundColor: themeV2Colors.light.devices.purple2,
+                backgroundColor: themeV2CurrentColor.devices.purple2,
             },
             content: {
                 //TODO shadow
@@ -307,12 +342,12 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: string) {
                 marginTop: 10,
                 fontSize: 18,
                 lineHeight: 24,
-                color: themeV2Colors.dark.devices.purple2,
-                borderBottomColor: themeV2Colors.dark.devices.purple2,
+                color: themeV2CurrentColor.devices.purple2,
+                borderBottomColor: themeV2CurrentColor.devices.purple2,
                 borderBottomWidth: 1,
             },
             actions: {
-                backgroundColor: themeV2Colors.light.devices.purple2,
+                backgroundColor: themeV2CurrentColor.devices.purple2,
                 padding: 8
             },
 
@@ -320,15 +355,15 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: string) {
             subHead: {
                 fontSize: 18,
                 lineHeight: 24,
-                borderBottomColor: themeV2Colors.dark.devices.purple2,
+                borderBottomColor: themeV2CurrentColor.devices.purple2,
                 borderBottomWidth: 1,
                 paddingBottom: 2,
-                color: themeV2Colors.dark.devices.purple2,
+                color: themeV2CurrentColor.devices.purple2,
             },
             button: {
-                borderColor: themeV2Colors.dark.devices.purple2,
+                borderColor: themeV2CurrentColor.devices.purple2,
                 width: 100,
-                color:  themeV2Colors.dark.devices.purple2,
+                color:  themeV2CurrentColor.devices.purple2,
             }
         },
 
@@ -337,7 +372,7 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: string) {
         sten3Card: {
             card: {
                 ...cardStyles,
-                backgroundColor: themeV2Colors[colorScheme].devices.orange,
+                backgroundColor: themeV2CurrentColor.devices.orange,
                 color: themeV2Colors.other.dark,
                 borderColor: 'transparent',
                 marginBottom: 10,
@@ -354,7 +389,7 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: string) {
                 fontFamily: "Montserrat-Medium",
             },
             title: {
-                backgroundColor: themeV2Colors.light.devices.orange2,
+                backgroundColor: themeV2CurrentColor.devices.orange2,
             },
             content: {
                 //TODO shadow
@@ -364,27 +399,27 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: string) {
                 marginTop: 10,
                 fontSize: 18,
                 lineHeight: 24,
-                color: themeV2Colors.dark.devices.orange2,
-                borderBottomColor: themeV2Colors.dark.devices.orange2,
+                color: themeV2CurrentColor.devices.orange2,
+                borderBottomColor: themeV2CurrentColor.devices.orange2,
                 borderBottomWidth: 1,
             },
             actions: {
-                backgroundColor: themeV2Colors.light.devices.orange2,
+                backgroundColor: themeV2CurrentColor.devices.orange2,
                 padding: 8
             },
             //more...
             subHead: {
                 fontSize: 18,
                 lineHeight: 24,
-                borderBottomColor: themeV2Colors.dark.devices.orange2,
+                borderBottomColor: themeV2CurrentColor.devices.orange2,
                 borderBottomWidth: 1,
                 paddingBottom: 2,
-                color: themeV2Colors.dark.devices.orange2,
+                color: themeV2CurrentColor.devices.orange2,
             },
             button: {
-                borderColor: themeV2Colors.dark.devices.orange2,
+                borderColor: themeV2CurrentColor.devices.orange2,
                 width: 90,
-                color:  themeV2Colors.dark.devices.orange2,
+                color:  themeV2CurrentColor.devices.orange2,
             }
         },
         sten3HeaterCard: {
@@ -474,49 +509,32 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: string) {
             fontWeight: '500',
             fontFamily: "Montserrat-Medium",
         },
-        primaryCard: {
-            ...cardStyles,
-            backgroundColor: startColors.primary2,
-            color: startColors.primary2Text,
-            borderColor: startColors.primary2Border,
-        },
-        primaryCardText: {
-            color: startColors.primary2Text,
-        },
-        primaryCardTitle: {
-            color: startColors.primary2Text,
-            fontWeight: '500',
-            fontFamily: "Montserrat-Medium",
-        },
+
+
         successBtn: {
-            backgroundColor: themeV2ServicesColors.success2,
-            borderColor: themeV2ServicesColors.success2,
+            backgroundColor: themeV2CurrentColor.services.success2,
+            borderColor: themeV2CurrentColor.services.success2,
             color: themeV2Colors.other.light,
         },
-        successDarkBtn: {
-            backgroundColor: startColors.successDark,
-            borderColor: startColors.successDarkBorder,
-            color: startColors.successDarkText,
-        },
         infoBtn: {
-            backgroundColor: themeV2ServicesColors.info2,
-            borderColor: themeV2ServicesColors.info2,
+            backgroundColor: themeV2CurrentColor.services.info2,
+            borderColor: themeV2CurrentColor.services.info2,
             color: themeV2Colors.other.light,
         },
         warningBtn: {
-            backgroundColor: startColors.warning,
-            borderColor: startColors.warningBorder,
-            color: startColors.warningText,
+            backgroundColor: themeV2CurrentColor.services.warning2,
+            borderColor: themeV2CurrentColor.services.warning2,
+            color: themeV2Colors.other.light,
         },
         dangerBtn: {
-            backgroundColor: themeV2ServicesColors.danger2,
-            borderColor: themeV2ServicesColors.danger2,
+            backgroundColor: themeV2CurrentColor.services.danger2,
+            borderColor: themeV2CurrentColor.services.danger2,
             color: themeV2Colors.other.light,
         },
         cancelBtn: {
             backgroundColor: 'transparent',
-            borderColor: startColors.lightBorder,
-            color: startColors.lightText,
+            borderColor: themeV2Colors.other.dark,
+            color: themeV2Colors.other.dark,
         },
         textBtnColor: '#0B344E',
         appBar: {
@@ -602,24 +620,35 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: string) {
             color: themeV2Colors.other.light,
             borderColor: themeV2Colors[colorScheme].services.danger2,
         },
+
+        //logo
+        contentLogoWrap: {
+            flex: 1,
+            alignItems:'flex-start',
+            justifyContent: 'flex-start',
+            marginTop: 50,
+        },
+        contentLogoImg: {width: 120, height: 50, marginLeft: 20}
     }
 }
 
 type TMD3Theme = typeof MD3LightTheme
 export interface IAppTheme extends TMD3Theme{
     colors: TAppThemeColors,
+    colorsV2: TAppThemeColorsV2,
     fonts: MD3Typescale,
     //TODO как то заменить y на более подробное описание
     YmlStyles: any,
 }
 
-export function getTheme(colorScheme): IAppTheme {
+export function getTheme(colorScheme: 'light' | 'dark'): IAppTheme {
     let startTheme = MD3LightTheme
     let startColors = myLightColors
     if (colorScheme === 'dark') {
         startTheme = MD3DarkTheme
         startColors = myDarkColors
     }
+    const startColorsV2 = themeV2Colors[colorScheme]
 
     const fontConfig = {
         config: {
@@ -678,6 +707,7 @@ export function getTheme(colorScheme): IAppTheme {
         roundness: 0,
         // Specify custom property in nested object
         colors: startColors,
+        colorsV2: startColorsV2,
         fonts: configureFonts(fontConfig) as MD3Typescale,
         YmlStyles: getYmlStyles(startColors, colorScheme)
     };

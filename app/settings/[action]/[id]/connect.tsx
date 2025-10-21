@@ -11,6 +11,9 @@ import {
     YcBleDataChangeAuth,
 } from '@/components/services/bluetooth/YcBleEventEmitter'
 import { SETTINGS_MODE_ACTION_ADD_DEVICE } from '@/components/consts'
+import { ScrollView } from 'react-native'
+import { useTheme } from 'react-native-paper'
+import { IAppTheme } from '@/components/theme'
 
 type TSearchParamType = {
     id: string
@@ -21,6 +24,8 @@ type TSearchParamType = {
 
 export default function SettingsConnectLayout()  {
     const ctx = useContext(YmlAppContext)!
+    const {colors} = useTheme<IAppTheme>()
+
     const router = useRouter()
     const localParams = useLocalSearchParams<TSearchParamType>()
     const deviceId = parseInt(localParams.id)
@@ -76,7 +81,7 @@ export default function SettingsConnectLayout()  {
     }, [])
 
     return (
-        <>
+        <ScrollView style={{backgroundColor:colors.mainBackground}}>
             <DevicesTopBar
                 title={SettingsHelper.getActionName(localParams.action)}
                 onBack={closeSettings}
@@ -85,6 +90,6 @@ export default function SettingsConnectLayout()  {
                 action={localParams.action}
                 isInAuth={isInAuth}
             />
-        </>
+        </ScrollView>
     )
 }

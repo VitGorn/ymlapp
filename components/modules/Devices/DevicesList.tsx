@@ -25,7 +25,7 @@ import { useRouter } from 'expo-router'
 
 export default function DevicesList()  {
     const ctx = useContext(YmlAppContext)!
-    const {YmlStyles} = useTheme<IAppTheme>()
+    const {YmlStyles, colors} = useTheme<IAppTheme>()
     const router = useRouter()
 
     let [inLoadDevices, setInLoadDevices] = useState<boolean>(true)
@@ -138,7 +138,7 @@ export default function DevicesList()  {
     }
 
     return (
-        <ScrollView>
+        <ScrollView style={{backgroundColor:colors.mainBackground}}>
             {loadedDevices.map(showOneDeviceBlock)}
             <CreateNewDevice
                 onSelectType={createNewDeviceByType}

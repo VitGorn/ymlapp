@@ -2,9 +2,9 @@ import React, { useCallback, useContext, useEffect, useState } from 'react'
 import {
     Button,
     Card,
-    HelperText,
+    HelperText, Text,
     TextInput, useTheme,
-} from 'react-native-paper';
+} from 'react-native-paper'
 import {useForm} from 'react-hook-form';
 
 import {
@@ -14,6 +14,7 @@ import {
 } from '@/components/types';
 import { IAppTheme } from '@/components/theme'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
+import { View } from 'react-native'
 
 interface IProps {
     onCloseResetPassword: TCbVoid,
@@ -76,8 +77,10 @@ export default function RequestResetPassword(props: IProps) {
     return (
         <Card style={YmlStyles.successCard} mode="contained">
             <Card.Title
+                titleStyle={YmlStyles.successCardTitleText}
+                style={YmlStyles.successCardTitle}
+                titleVariant="titleLarge"
                 title="Восстановление пароля"
-                titleStyle={YmlStyles.successCardTitle}
             />
             <Card.Content>
                 <TextInput
@@ -88,6 +91,7 @@ export default function RequestResetPassword(props: IProps) {
                     placeholder="my@email.ru"
                     onChangeText={onChangeField('email')}
                     right={<TextInput.Icon icon="email" />}
+                    style={{marginTop: 30}}
                 />
                 <HelperText type="info" style={YmlStyles.successCardText}>
                     На почту придет код для восстановления пароля
@@ -103,8 +107,8 @@ export default function RequestResetPassword(props: IProps) {
                     disabled={isSubmitting}
                     icon="arrow-right-bold-circle"
                     onPress={handleSubmit(onSubmit)}
-                    style={YmlStyles.successDarkBtn}
-                    textColor={YmlStyles.successDarkBtn.color}
+                    style={YmlStyles.successBtn}
+                    textColor={YmlStyles.successBtn.color}
                 >
                     Отправить
                 </Button>

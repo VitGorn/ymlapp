@@ -49,7 +49,7 @@ export default function CreateNewDevice(props: IProps)  {
     const renderBlockBody = () => {
         if (!openForm) {
             return (
-                <Text variant="bodyLarge" style={{...YmlStyles.successCardTitle, paddingBottom: 3}}>новое устройство (активация)</Text>
+                <Text variant="bodyLarge" style={{paddingBottom: 3, paddingTop: 20}}>новое устройство (активация)</Text>
             )
         }
 
@@ -82,8 +82,8 @@ export default function CreateNewDevice(props: IProps)  {
                     mode='contained'
                     icon="arrow-right-bold-circle"
                     onPress={onSubmit}
-                    style={YmlStyles.successDarkBtn}
-                    textColor={YmlStyles.successDarkBtn.color}
+                    style={YmlStyles.successBtn}
+                    textColor={YmlStyles.successBtn.color}
                 >
                     Перейти к добавлению
                 </Button>
@@ -99,7 +99,8 @@ export default function CreateNewDevice(props: IProps)  {
             onPress={onClickBlock}
         >
             <Card.Title
-                titleStyle={YmlStyles.successCardTitle}
+                style={YmlStyles.successCardTitle}
+                titleStyle={YmlStyles.successCardTitleText}
                 titleVariant="titleLarge"
                 title="Добавить"
             />

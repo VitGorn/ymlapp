@@ -3,9 +3,10 @@ import React, { useState } from 'react'
 //yml-c components
 import CheckEmailForm from '@/components/modules/Auth/CheckEmailForm';
 import PasswordAndActivation from '@/components/modules/Auth/PasswordAndActivation';
-import { View } from 'react-native'
-import { useTheme } from 'react-native-paper'
+import { Image, ScrollView, View } from 'react-native'
+import { Avatar, useTheme } from 'react-native-paper'
 import { IAppTheme } from '@/components/theme'
+import ContentLogo from '@/components/modules/Common/ContentLogo'
 
 interface IProps {
     onLogIn: (email: string, userName: string, authKey: string) => void
@@ -16,7 +17,7 @@ const LOG_IN_STAGE_PASSWORD = 2
 
 export default function FrontLogIn(props: IProps) {
 
-    const {YmlStyles} = useTheme<IAppTheme>()
+    const {YmlStyles, colors} = useTheme<IAppTheme>()
 
     let [currentStage, setCurrentStage] = useState(LOG_IN_STAGE_EMAIL)
     let [selectedEmail, setSelectedEmail] = useState('')
@@ -48,18 +49,20 @@ export default function FrontLogIn(props: IProps) {
 
     if (currentStage === LOG_IN_STAGE_EMAIL) {
         return (
-            <View style={YmlStyles.smallContainer}>
+            <ScrollView style={{backgroundColor:colors.mainBackground}}>
+                <ContentLogo />
                 <CheckEmailForm
                     title="Авторизация"
                     onDone={_onCheckEmail}
                 />
-            </View>
+            </ScrollView>
         )
     }
 
     if (currentStage === LOG_IN_STAGE_PASSWORD) {
         return (
-            <View style={YmlStyles.smallContainer}>
+            <ScrollView style={{backgroundColor:colors.mainBackground}}>
+                <ContentLogo />
                 <PasswordAndActivation
                     selectedEmail={selectedEmail}
                     isNewUser={isNewUser}
@@ -67,7 +70,7 @@ export default function FrontLogIn(props: IProps) {
                     onDone={_onLogIn}
                     onBack={_getEmailStage}
                 />
-            </View>
+            </ScrollView>
         )
     }
     return

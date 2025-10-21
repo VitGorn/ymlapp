@@ -120,7 +120,8 @@ export default function YmlTr(props: IProps)  {
             <Card style={YmlStyles.infoCard} mode="contained">
                 <Card.Title
                     title="Устройство еще не загружено"
-                    titleStyle={YmlStyles.infoCardTitle}
+                    style={YmlStyles.infoCardTitle}
+                    titleStyle={YmlStyles.infoCardTitleText}
                 />
             </Card>
         )

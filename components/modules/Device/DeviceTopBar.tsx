@@ -13,7 +13,7 @@ interface IProps {
 }
 
 export default function DeviceTopBar(props: IProps)  {
-    const {YmlStyles, colors} = useTheme<IAppTheme>()
+    const {YmlStyles, colorsV2} = useTheme<IAppTheme>()
 
     const title = props.device ?
         props.device.nameFromUser ? props.device.nameFromUser : props.device.nameFromDeviceType : "Загружаем..."
@@ -33,7 +33,7 @@ export default function DeviceTopBar(props: IProps)  {
         }
 
         return (
-            <Appbar.Action icon="square-edit-outline" iconColor={colors.infoText} onPress={() => {props.onEditName!()}} />
+            <Appbar.Action icon="square-edit-outline" iconColor={colorsV2.services.info2} onPress={() => {props.onEditName!()}} />
         )
     }
 
@@ -43,7 +43,7 @@ export default function DeviceTopBar(props: IProps)  {
         }
 
         return (
-            <Appbar.Action icon="wifi-cog" iconColor={colors.successText} onPress={props.onEditWiFi} />
+            <Appbar.Action icon="wifi-cog" iconColor={colorsV2.services.success2} onPress={props.onEditWiFi} />
         )
     }
 

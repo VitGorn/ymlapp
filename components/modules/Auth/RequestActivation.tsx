@@ -3,6 +3,7 @@ import {Button, Card, Text, useTheme} from 'react-native-paper';
 
 import { IAppTheme } from '@/components/theme'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
+import { View } from 'react-native'
 
 interface IProps {
     myEmail: string,
@@ -50,11 +51,13 @@ export default function RequestActivation(props: IProps) {
     return (
         <Card style={YmlStyles.successCard} mode="contained">
             <Card.Title
+                titleStyle={YmlStyles.successCardTitleText}
+                style={YmlStyles.successCardTitle}
+                titleVariant="titleLarge"
                 title="Запрос кода активации"
-                titleStyle={YmlStyles.successCardTitle}
             />
             <Card.Content>
-                <Text variant="bodyMedium" style={YmlStyles.successCardText}>
+                <Text variant="bodyMedium" style={{...YmlStyles.successCardText, marginTop: 20}}>
                     Если Вы не получили письмо с кодом активации, Вы можете
                     отправить его повторно
                 </Text>
@@ -73,8 +76,8 @@ export default function RequestActivation(props: IProps) {
                     disabled={isActivationSubmitting}
                     icon="arrow-right-bold-circle"
                     onPress={sendActivation}
-                    style={YmlStyles.successDarkBtn}
-                    textColor={YmlStyles.successDarkBtn.color}
+                    style={YmlStyles.successBtn}
+                    textColor={YmlStyles.successBtn.color}
                 >
                     Отправить
                 </Button>

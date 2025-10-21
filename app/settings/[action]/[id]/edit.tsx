@@ -5,6 +5,7 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router'
 import SettingsMode from '@/components/modules/SettingsMode/SettingsMode'
 import DevicesTopBar from '@/components/modules/Devices/DevicesTopBar'
 import SettingsHelper from '@/components/services/SettingsHelper'
+import { SETTINGS_MODE_ACTION_ADD_DEVICE } from '@/components/consts'
 
 type TSearchParamType = {
     id: string
@@ -43,7 +44,7 @@ export default function SettingsEditLayout()  {
         }}  />
     }
 
-    if (!ctx.devices[parseInt(localParams.id)]) {
+    if (localParams.action !== SETTINGS_MODE_ACTION_ADD_DEVICE && !ctx.devices[parseInt(localParams.id)]) {
         ctx.toaster.send('danger', 'Устройство не найдено')
         return <Redirect href={{
             pathname: '/deviceList',

@@ -3,8 +3,10 @@ import {
     Button,
     Card,
     HelperText,
-    TextInput, useTheme,
-} from 'react-native-paper';
+    Text,
+    TextInput,
+    useTheme,
+} from 'react-native-paper'
 import {useForm} from 'react-hook-form';
 
 
@@ -15,6 +17,7 @@ import {
 } from '@/components/types';
 import { IAppTheme } from '@/components/theme'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
+import { View } from 'react-native'
 
 interface IProps {
     onCloseResetPassword: TCbVoid
@@ -29,6 +32,8 @@ export default function ResetPassword(props: IProps) {
     const {YmlStyles} = useTheme<IAppTheme>()
 
     let [isSubmitting, setIsSubmitting] = useState(false)
+    let [useSecureField, setUseSecureField] = useState<boolean>(true)
+
     const {
         register,
         handleSubmit,
@@ -80,10 +85,12 @@ export default function ResetPassword(props: IProps) {
     return (
         <Card style={YmlStyles.successCard} mode="contained">
             <Card.Title
+                titleStyle={YmlStyles.successCardTitleText}
+                style={YmlStyles.successCardTitle}
+                titleVariant="titleLarge"
                 title="Восстановление пароля"
-                titleStyle={YmlStyles.successCardTitle}
             />
-            <Card.Content>
+            <Card.Content style={{paddingTop: 30}}>
                 <TextInput
                     mode="flat"
                     label="Код сброса пароля"
@@ -97,13 +104,18 @@ export default function ResetPassword(props: IProps) {
                 </HelperText>
 
                 <TextInput
-                    secureTextEntry
+                    secureTextEntry={useSecureField}
                     mode="flat"
                     label="Новый пароль"
                     error={!!errors?.password}
                     onChangeText={onChangeField('password')}
                     autoComplete="new-password"
-                    right={<TextInput.Icon icon="security" />}
+                    right={<TextInput.Icon
+                        icon={useSecureField ? "eye" : "eye-off"}
+                        onPress={() => {
+                            setUseSecureField(!useSecureField)
+                        }}
+                    />}
                 />
                 <HelperText type="error" visible={!!errors?.password}>
                     {errors?.password?.message}
@@ -117,8 +129,8 @@ export default function ResetPassword(props: IProps) {
                     disabled={isSubmitting}
                     icon="arrow-right-bold-circle"
                     onPress={handleSubmit(onSubmit)}
-                    style={YmlStyles.successDarkBtn}
-                    textColor={YmlStyles.successDarkBtn.color}
+                    style={YmlStyles.successBtn}
+                    textColor={YmlStyles.successBtn.color}
                 >
                     Сохранить пароль
                 </Button>

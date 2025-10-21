@@ -37,7 +37,7 @@ interface IProps {
 
 export default function DeviceWrapper(props: IProps)  {
     const ctx = useContext(YmlAppContext)!
-    const {YmlStyles} = useTheme<IAppTheme>()
+    const {YmlStyles, colors} = useTheme<IAppTheme>()
 
     const [openedModal, setOpenedModal] = useState<string>('')
     const [editedDeviceName, setEditedDeviceName] = useState<string>('')
@@ -148,15 +148,16 @@ export default function DeviceWrapper(props: IProps)  {
             <Card style={YmlStyles.successCard} mode="contained">
                 <Card.Title
                     title="Доступно обновление прошивки"
-                    titleStyle={YmlStyles.successCardTitle}
+                    style={YmlStyles.successCardTitle}
+                    titleStyle={YmlStyles.successCardTitleText}
                 />
-                <Card.Content>
+                <Card.Content style={{paddingTop: 20}}>
                     <Button
                         mode='contained'
                         icon="arrow-right-bold-circle"
                         onPress={() => props.onOpenInstallSoft(nextSoftVersion!)}
-                        style={YmlStyles.successDarkBtn}
-                        textColor={YmlStyles.successDarkBtn.color}
+                        style={YmlStyles.successBtn}
+                        textColor={YmlStyles.successBtn.color}
                     >
                         Перейти к установке версии {nextSoftVersion}
                     </Button>
@@ -296,7 +297,8 @@ export default function DeviceWrapper(props: IProps)  {
                 onEditWiFi={(openSchedule || openChart) ? undefined : props.onOpenWiFiSettings}
             />
             {renderChart()}
-            <ScrollView style={{width: "100%"}}>
+
+            <ScrollView style={{width: "100%", backgroundColor:colors.mainBackground}}>
                 {renderDeviceSoftUpdate()}
                 {renderDevice()}
                 {

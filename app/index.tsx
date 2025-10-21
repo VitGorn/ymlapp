@@ -13,17 +13,17 @@ export default function IndexLayout() {
     const ctx = useContext(YmlAppContext)
     const {YmlStyles} = useTheme<IAppTheme>()
 
-    let [isLoaded, setIsLoaded] = useState<boolean>(false)
-
-    console.log('context', ctx.isLoaded)
+    let [isLoaded, setIsLoaded] = useState<boolean>(ctx.isLoaded)
 
     useEffect(
         () => {
-            loadAppContextData().then(() => {
-                setIsLoaded(true)
-            })
+            if (!isLoaded) {
+                loadAppContextData().then(() => {
+                    setIsLoaded(true)
+                })
+            }
         },
-        []
+        [isLoaded]
     )
 
     if (isLoaded) {

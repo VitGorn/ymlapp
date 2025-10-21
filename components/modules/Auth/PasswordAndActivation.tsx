@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import React, { useCallback, useContext, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form';
 import {
     TextInput,
@@ -20,6 +20,7 @@ import RequestResetPassword from '@/components/modules/Auth/RequestResetPassword
 import RequestActivation from '@/components/modules/Auth/RequestActivation';
 import { IAppTheme } from '@/components/theme'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
+import { View } from 'react-native'
 
 interface IProps {
     selectedEmail: string,
@@ -38,10 +39,11 @@ interface IPasswordAndActivationFormData {
 export default function PasswordAndActivation(props: IProps) {
     const {YmlStyles} = useTheme<IAppTheme>()
 
-    let [openedResetPassword, setOpenedResetPassword] = useState(false)
-    let [sendRequestResetPassword, setSendRequestResetPassword] = useState(false)
-    let [openedActivation, setOpenedActivation] = useState(false)
-    let [isSubmitting, setIsSubmitting] = useState(false)
+    let [openedResetPassword, setOpenedResetPassword] = useState<boolean>(false)
+    let [sendRequestResetPassword, setSendRequestResetPassword] = useState<boolean>(false)
+    let [openedActivation, setOpenedActivation] = useState<boolean>(false)
+    let [isSubmitting, setIsSubmitting] = useState<boolean>(false)
+    let [useSecureField, setUseSecureField] = useState<boolean>(true)
 
     const ctx = useContext(YmlAppContext)!
 
@@ -106,7 +108,7 @@ export default function PasswordAndActivation(props: IProps) {
         }
 
         return (
-            <>
+            <View style={{paddingTop:20, paddingBottom: 20}}>
                 <Text variant="bodyMedium" style={YmlStyles.successCardText}>
                     Мы отправили на ваш email {props.selectedEmail} код активации
                 </Text>
@@ -136,24 +138,24 @@ export default function PasswordAndActivation(props: IProps) {
                 <HelperText type="error" visible={!!errors?.code}>
                     {errors?.code?.message}
                 </HelperText>
-            </>
+            </View>
         )
     }
 
     const getPasswordText = () => {
         if (props.isNewUser) {
-            return (
-                <Text variant="bodyMedium" style={YmlStyles.successCardText}>
+            return <View style={{paddingTop:20, paddingBottom: 20}}>
+                <Text variant="bodyLarge" style={YmlStyles.successCardText}>
                     Укажите пароль, который вы будете использовать для входа
                 </Text>
-            )
+            </View>
         }
 
-        return (
-            <Text variant="bodyMedium" style={YmlStyles.successCardText}>
+        return <View style={{paddingTop:20, paddingBottom: 20}}>
+            <Text variant="bodyLarge" style={YmlStyles.successCardText}>
                 Укажите пароль, который вы указали при регистрации
             </Text>
-        )
+        </View>
     }
 
     const getNameFormPart = () => {
@@ -248,11 +250,12 @@ export default function PasswordAndActivation(props: IProps) {
     }
 
     return (
-        <Card style={YmlStyles.successCard}
-              mode="contained">
+        <Card style={YmlStyles.successCard} mode="contained">
             <Card.Title
+                titleStyle={YmlStyles.successCardTitleText}
+                style={YmlStyles.successCardTitle}
+                titleVariant="titleLarge"
                 title="Завершение входа на сервер"
-                titleStyle={YmlStyles.successCardTitle}
             />
             <Card.Content>
                 {getActivationFormPart()}
@@ -265,13 +268,18 @@ export default function PasswordAndActivation(props: IProps) {
                     }}
                     render={({field: {onChange}}) =>
                         <TextInput
-                            secureTextEntry
+                            secureTextEntry={useSecureField}
                             mode="flat"
                             label="Пароль"
                             error={!!errors?.password}
                             onChangeText={onChange}
                             autoComplete="password"
-                            right={<TextInput.Icon icon="security"/>}
+                            right={<TextInput.Icon
+                                icon={useSecureField ? "eye" : "eye-off"}
+                                onPress={() => {
+                                    setUseSecureField(!useSecureField)
+                                }}
+                            />}
                         />
                     }
                     name="password"
@@ -299,8 +307,8 @@ export default function PasswordAndActivation(props: IProps) {
                     disabled={isSubmitting}
                     icon="arrow-right-bold-circle"
                     onPress={handleSubmit(onSubmit)}
-                    style={YmlStyles.successDarkBtn}
-                    textColor={YmlStyles.successDarkBtn.color}
+                    style={YmlStyles.successBtn}
+                    textColor={YmlStyles.successBtn.color}
                 >
                     Отправить
                 </Button>

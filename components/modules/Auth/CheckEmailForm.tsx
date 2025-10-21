@@ -16,6 +16,7 @@ import {
 } from '@/components/types';
 import { IAppTheme } from '@/components/theme'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
+import { View } from 'react-native'
 
 interface IProps {
     title?: string,
@@ -66,14 +67,15 @@ export default function CheckEmailForm(props: IProps) {
     }
 
     return (
-        <Card style={YmlStyles.successCard}
-              mode="contained">
+        <Card style={YmlStyles.successCard} mode="contained">
             <Card.Title
+                titleStyle={YmlStyles.successCardTitleText}
+                style={YmlStyles.successCardTitle}
+                titleVariant="titleLarge"
                 title={props.title ? props.title : "Укажите свой email"}
-                titleStyle={YmlStyles.successCardTitle}
             />
             <Card.Content>
-                <Text variant="bodyLarge" style={YmlStyles.successCardText}>
+                <Text variant="bodyLarge" style={{...YmlStyles.successCardText, paddingTop: 30, paddingBottom: 30}}>
                     Email используется для авторизованного доступа к управлению
                 </Text>
                 <Controller
@@ -93,7 +95,7 @@ export default function CheckEmailForm(props: IProps) {
                             autoComplete="email"
                             keyboardType="email-address"
                             textContentType="emailAddress"
-                            right={<TextInput.Icon icon="email" />}
+                            right={<TextInput.Icon icon="email-outline" />}
                             value={value}
                             onChangeText={onChange}
                             error={!!errors?.email}
@@ -112,8 +114,8 @@ export default function CheckEmailForm(props: IProps) {
                     disabled={isSubmitting}
                     icon="arrow-right-bold-circle"
                     onPress={handleSubmit(onSubmit)}
-                    style={YmlStyles.successDarkBtn}
-                    textColor={YmlStyles.successDarkBtn.color}
+                    style={YmlStyles.successBtn}
+                    textColor={YmlStyles.successBtn.color}
                 >
                     Отправить
                 </Button>

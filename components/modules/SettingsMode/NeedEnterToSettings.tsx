@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react'
-import {Card, Text, useTheme} from 'react-native-paper';
+import { Card, Divider, Text, useTheme } from 'react-native-paper'
 
 //yml-c components
 import BleScanBtn from './BleScanBtn';
@@ -13,6 +13,7 @@ import {
     YcBleDataError,
 } from '@/components/services/bluetooth/YcBleEventEmitter'
 import SettingsHelper from '@/components/services/SettingsHelper'
+import ContentSubHeader from '@/components/modules/Common/ContentSubHeader'
 
 interface IProps {
     action: string
@@ -22,7 +23,7 @@ interface IProps {
 
 export default function NeedEnterToSettings(props: IProps)  {
     const ctx = useContext(YmlAppContext)!
-    const {YmlStyles, colors} = useTheme<IAppTheme>()
+    const {YmlStyles, colors, colorsV2} = useTheme<IAppTheme>()
 
     let [isScanning, setIsScanning] = useState<boolean>(false)
     let [currentBleState, setCurrentBleState] = useState<string>(ctx.bleClient.getCurrentBleState())
@@ -57,17 +58,22 @@ export default function NeedEnterToSettings(props: IProps)  {
     return (
         <Card style={YmlStyles.successCard} mode="outlined">
             <Card.Title
-                titleStyle={YmlStyles.successCardTitle}
+                style={YmlStyles.successCardTitle}
+                titleStyle={YmlStyles.successCardTitleText}
                 title={"Соединение с устройством"}
             />
-            <Card.Content>
-                <Text variant="bodyMedium" style={YmlStyles.infoCardTitle}>{SettingsHelper.getActionComment(props.action)}</Text>
-                <Text variant="bodyMedium" style={{...YmlStyles.successCardTitle, marginTop: 20}}>Для этого:</Text>
+            <Card.Content style={{paddingTop: 10}}>
+
+                <Text variant="bodyMedium">{SettingsHelper.getActionComment(props.action)}</Text>
+                <Text variant="bodyMedium">{SettingsHelper.getActionComment(props.action)}</Text>
+
+                <ContentSubHeader color={colorsV2.services.success2} title="Ваши действия" />
+
                 {(currentBleState !== 'PoweredOn') ? <Text variant="bodyMedium"
                   style={{color: colors.dangerText}}>0. Включите bluetooth на вашем мобильном устройстве</Text> : ''}
-                <Text variant="bodyMedium" style={YmlStyles.successCardTitle}>1. Войдите в режим настроек, согласно инструкции устройства</Text>
-                <Text variant="bodyMedium" style={YmlStyles.successCardTitle}>2. Нажмите на кнопку ниже, чтобы приложение начало поиск</Text>
-                <Text variant="bodyMedium" style={YmlStyles.successCardTitle}>3. В процессе поиска телефон запросит разрешения, необходимые для работы приложения</Text>
+                <Text variant="bodyMedium">1. Войдите в режим настроек, согласно инструкции устройства</Text>
+                <Text variant="bodyMedium">2. Нажмите на кнопку ниже, чтобы приложение начало поиск</Text>
+                <Text variant="bodyMedium">3. В процессе поиска телефон запросит разрешения, необходимые для работы приложения</Text>
             </Card.Content>
             <Card.Actions>
                 <BleScanBtn

@@ -172,8 +172,8 @@ export default function UpdateSoftPage(props: IProps)  {
                             mode='contained'
                             icon="arrow-right-bold-circle"
                             onPress={returnToDevices}
-                            style={{...YmlStyles.successDarkBtn, marginTop:10, marginBottom: 10}}
-                            textColor={YmlStyles.successDarkBtn.color}
+                            style={{...YmlStyles.successBtn, marginTop:10, marginBottom: 10}}
+                            textColor={YmlStyles.successBtn.color}
                         >
                             Вернуться к устройствам
                         </Button>
@@ -191,7 +191,8 @@ export default function UpdateSoftPage(props: IProps)  {
             <Card style={YmlStyles.successCard} mode="contained">
                 <Card.Title
                     title="Доступно обновление прошивки"
-                    titleStyle={YmlStyles.successCardTitle}
+                    style={YmlStyles.successCardTitle}
+                    titleStyle={YmlStyles.successCardTitleText}
                 />
                 <Card.Content>
                     <Text variant="bodyLarge" style={YmlStyles.successCardText}>
@@ -246,8 +247,8 @@ export default function UpdateSoftPage(props: IProps)  {
                             mode='contained'
                             icon="arrow-right-bold-circle"
                             onPress={returnToDevices}
-                            style={{...YmlStyles.successDarkBtn, marginTop:10, marginBottom: 10}}
-                            textColor={YmlStyles.successDarkBtn.color}
+                            style={{...YmlStyles.successBtn, marginTop:10, marginBottom: 10}}
+                            textColor={YmlStyles.successBtn.color}
                         >
                             Вернуться к устройствам
                         </Button>

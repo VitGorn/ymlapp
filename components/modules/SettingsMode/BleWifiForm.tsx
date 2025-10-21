@@ -101,8 +101,8 @@ export default function BleWifiForm(props: IProps)  {
                 mode="contained"
                 icon="wifi"
                 onPress={() => selectOldWifi(ssid, props.wifiNets[ssid])}
-                style={{...YmlStyles.successDarkBtn, marginTop: 5, marginBottom: 5}}
-                textColor={YmlStyles.successDarkBtn.color}
+                style={{...YmlStyles.successBtn, marginTop: 5, marginBottom: 5}}
+                textColor={YmlStyles.successBtn.color}
             >
                 {ssid}
             </Button>
@@ -148,15 +148,16 @@ export default function BleWifiForm(props: IProps)  {
         }
 
         return (
-            <Card style={YmlStyles.primaryCard} mode="contained">
+            <Card style={YmlStyles.infoCard} mode="contained">
                 <Card.Title
                     title={"Выбор WiFi доступа"}
-                    titleStyle={YmlStyles.primaryCardTitle}
+                    style={YmlStyles.infoCardTitle}
+                    titleStyle={YmlStyles.infoCardTitleText}
                     subtitle=''
-                    subtitleStyle={YmlStyles.primaryCardTitle}
+                    subtitleStyle={YmlStyles.infoCardTitle}
                 />
                 <Card.Content>
-                    <Text variant="titleMedium" style={YmlStyles.primaryCardText}>Вы можете выбрать одну из ранее настраиваемых сетей:</Text>
+                    <Text variant="titleMedium" style={YmlStyles.infoCardText}>Вы можете выбрать одну из ранее настраиваемых сетей:</Text>
                     {Object.keys(props.wifiNets).map(renderOldWifiBtn)}
                 </Card.Content>
             </Card>
@@ -212,10 +213,11 @@ export default function BleWifiForm(props: IProps)  {
 
     const renderFormWifi = () => {
         return (
-            <Card style={YmlStyles.primaryCard} mode="contained">
+            <Card style={YmlStyles.infoCard} mode="contained">
                 <Card.Title
                     title={"Редактирование WiFi доступов"}
-                    titleStyle={YmlStyles.primaryCardTitle}
+                    style={YmlStyles.infoCardTitle}
+                    titleStyle={YmlStyles.infoCardTitle}
                 />
                 <Card.Content>
                     {renderSelectNameField()}
