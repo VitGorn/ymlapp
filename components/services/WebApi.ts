@@ -169,23 +169,22 @@ export default class WebApi {
         }
     }
 
-    //TODO почему закомментировано?
     public async getChartForSten3Heater (
         id: number,
         sig: string,
         period: 'day' | 'month'
     ): Promise<IApiDeviceChartResponse | IApiBadResponse> {
-        /*    try {
-                const response = await this.sendGetRequest('app-v2/get-chart-sten3-heater', { id, sig, period })
-                return this.prepareResponseForBadStatus(await response.json()) as
-                    IApiDeviceChartResponse | IApiBadResponse
-            } catch (e) {
-                console.log('error getChartForSten3Heater', e)
-                return {
-                    ok: 0,
-                    error: 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку',
-                }
-            }*/
+        try {
+            const response = await this.sendGetRequest('app-v2/get-chart-sten3-heater', { id, sig, period })
+            return this.prepareResponseForBadStatus(await response.json()) as
+                IApiDeviceChartResponse | IApiBadResponse
+        } catch (e) {
+            console.log('error getChartForSten3Heater', e)
+            return {
+                ok: 0,
+                error: 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку',
+            }
+        }
     }
 
     public async getDeviceSchedule (id: number, sig: string): Promise<IApiDeviceScheduleResponse | IApiBadResponse> {

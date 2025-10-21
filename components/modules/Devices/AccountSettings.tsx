@@ -142,8 +142,8 @@ export default function AccountSettings()  {
                     titleVariant="titleLarge"
                     title="Настроить"
                 />
-                <Card.Content>
-                    <Text variant="bodyMedium" style={{color: colorsV2.mainBackground}}>
+                <Card.Content style={{paddingTop: 20}}>
+                    <Text variant="bodyMedium" style={{color: colorsV2.onBackground}}>
                         часовой пояс
                     </Text>
                 </Card.Content>
