@@ -77,7 +77,6 @@ export default function YmlTr(props: IProps)  {
     }
 
     const saveNumberControlParam = (param: string, value: number) => {
-        console.log(hysteresis)
         setOpenedModal('')
         ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
@@ -145,13 +144,13 @@ export default function YmlTr(props: IProps)  {
     let waterTemp = 0
     const waterSensor = SensorHelper.getSensorForRole(props.device.sensors, 'water1')
     if (waterSensor !== null) {
-        waterTemp = Math.floor(parseInt(waterSensor.value1) * 10) / 10
+        waterTemp = Math.floor(Number(waterSensor.value1) * 10) / 10
     }
 
     let airTemp = 0
     const airSensor = SensorHelper.getSensorForRole(props.device.sensors, 'air1')
     if (airSensor !== null) {
-        airTemp = Math.floor(parseInt(airSensor.value1) * 10) / 10
+        airTemp = Math.floor(Number(airSensor.value1) * 10) / 10
     }
 
     return (
