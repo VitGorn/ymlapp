@@ -57,6 +57,9 @@ export default function BleWifiForm(props: IProps)  {
         }
     }, []);
 
+    const changePwdSee = useCallback(() => {
+        setUseSecureField(!useSecureField)
+    }, [useSecureField])
 
     const onBleChangeConnected = (data: YcBleDataChangeConnected) => {
         setIsConnected(data.connected)
@@ -236,9 +239,7 @@ export default function BleWifiForm(props: IProps)  {
                                     value={value}
                                     right={<TextInput.Icon
                                         icon={useSecureField ? "eye" : "eye-off"}
-                                        onPress={() => {
-                                            setUseSecureField(!useSecureField)
-                                        }}
+                                        onPress={changePwdSee}
                                     />}
                                     style={{marginTop: 5}}
                                 />

@@ -129,12 +129,12 @@ export default function Sten3(props: IProps)  {
 
     const onlineDate = new Date(props.device.onlineAt*1000)
 
-    const activeTens: string[] = (props.device?.params.activeTens?.value as string).split(',')
-    const currentSensor = props.device?.params.currentSensor?.value as "air" | "water"
-    const hysteresis = parseInt(props.device?.params.hysteresis?.value as string)
-    const power = parseInt(props.device?.params.power?.value as string)
-    const waterCtrlTemp = parseInt(props.device?.params.waterCtrlTemp?.value as string)
-    const airCtrlTemp = parseInt(props.device?.params.airCtrlTemp?.value as string)
+    const activeTens: string[] = (props.device.params.activeTens?.value as string).split(',')
+    const currentSensor = props.device.params.currentSensor?.value as "air" | "water"
+    const hysteresis = parseInt(props.device.params.hysteresis?.value as string)
+    const power = parseInt(props.device.params.power!.value as string)
+    const waterCtrlTemp = parseInt(props.device.params.waterCtrlTemp?.value as string)
+    const airCtrlTemp = parseInt(props.device.params.airCtrlTemp?.value as string)
     const isOn = props.device.params.isOn ? props.device.params.isOn.value === '1' : false
 
     const lastOnline = props.device.onlineAt ? onlineDate.toLocaleDateString() + '\n' +  onlineDate.toLocaleTimeString(): '---'

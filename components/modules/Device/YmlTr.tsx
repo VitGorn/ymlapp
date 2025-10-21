@@ -130,11 +130,11 @@ export default function YmlTr(props: IProps)  {
 
     const onlineDate = new Date(props.device.onlineAt*1000)
 
-    const currentSensor = props.device?.params.currentSensor?.value as "air" | "water"
-    const curControlTemp = Math.floor(parseInt(props.device?.params.curControlTemp?.value) * 10) / 10
-    const curControlTemp2 = Math.floor(parseInt(props.device?.params.curControlTemp2?.value) * 10) / 10
-    const hysteresis = Math.floor(parseInt(props.device?.params.hysteresis?.value) * 10) / 10
-    const manualOff = props.device?.params.manualOff.value === '1'
+    const currentSensor = props.device!.params.currentSensor?.value as "air" | "water"
+    const curControlTemp = Math.floor(Number(props.device!.params.curControlTemp!.value)* 10) / 10
+    const curControlTemp2 = Math.floor(Number(props.device!.params.curControlTemp2!.value) * 10) / 10
+    const hysteresis = Math.floor(Number(props.device!.params.hysteresis!.value) * 10) / 10
+    const manualOff = props.device!.params.manualOff.value === '1'
     const tempNoty = props.device.tempNoty
     const boilerContactOn = props.device.params.boilerContactOn?.value === '1'
     const useSchedule = props.device.existSchedule
