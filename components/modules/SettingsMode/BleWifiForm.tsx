@@ -12,7 +12,7 @@ import {
     YcBleDataChangeConnected,
 } from '@/components/services/bluetooth/YcBleEventEmitter'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
-import { useRouter } from 'expo-router'
+import { Redirect, useRouter } from 'expo-router'
 
 interface IProps {
     oldSsid: string,
@@ -269,8 +269,7 @@ export default function BleWifiForm(props: IProps)  {
     }
 
     if (!isConnected) {
-        router.navigate('/deviceList')
-        return null
+        return <Redirect href='/deviceList' />
     }
 
     return (
