@@ -85,11 +85,17 @@ export default function Sten3Heater(props: IProps)  {
     }
 
     const saveNumberControlParam = (param: string, value: number) => {
+        if (param == 'status' && value == 1) {
+            value = 2
+        }
         setOpenedModal('')
         ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
         ctx.webApi.saveControlParam(props.id, props.guid, param, value.toString())
                 .then(afterSaveControlParam)
+        if (param == 'status' && value == 2) {
+            value = 1
+        }
     }
 
     const afterSaveControlParam = (data: IApiGoodResponse | IApiBadResponse) => {
@@ -128,7 +134,13 @@ export default function Sten3Heater(props: IProps)  {
 
     const activeTens: string[] = (props.device?.params.activeTens?.value as string).split(',')
     const waitTime = parseInt(props.device?.params.waitTime?.value as string)
+    let hours = Math.floor(waitTime / 60)
+    let minutes = waitTime % 60
+    const waitTimeFormat = hours + ':' + (minutes < 10 ? '0' + minutes : minutes)
     const workTime = parseInt(props.device?.params.workTime?.value as string)
+    hours = Math.floor(workTime / 60)
+    minutes = workTime % 60
+    const workTimeFormat = hours + ':' + (minutes < 10 ? '0' + minutes : minutes)
     const workTemp = parseInt(props.device?.params.workTemp?.value as string)
     const status = props.device.params.status ? props.device.params.status.value === '1' : false
 
@@ -148,7 +160,7 @@ export default function Sten3Heater(props: IProps)  {
                     <List.Section style={{marginTop:0}}>
                         <List.Subheader style={cardStyles.subHead}>Настройки</List.Subheader>
                         <List.Item
-                            title="Котел включен:"
+                            title="Каменка включена:"
                             titleStyle={cardStyles.bodyText}
                             right={() => { return (
                                 <Button
@@ -172,7 +184,7 @@ export default function Sten3Heater(props: IProps)  {
                                     textColor={cardStyles.button.color}
                                     style={cardStyles.button}
                                 >
-                                    {waitTime} мин.
+                                    {waitTimeFormat}
                                 </Button>
                             ) }}
                         />
@@ -187,7 +199,7 @@ export default function Sten3Heater(props: IProps)  {
                                     textColor={cardStyles.button.color}
                                     style={cardStyles.button}
                                 >
-                                    {workTime} мин.
+                                    {workTimeFormat}
                                 </Button>
                             ) }}
                         />
@@ -307,7 +319,7 @@ export default function Sten3Heater(props: IProps)  {
                     value={status}
                     visible={openedModal === 'status'}
                     onDismiss={hideModal}
-                    onSave={(value: boolean) => {saveBoolControlParam('status', value)}}
+                    onSave={(value: boolean) => {saveNumberControlParam('status', value)}}
                 />
                 <HourMinuteControlParamModal
                     title={"Время ожидания"}

@@ -128,6 +128,7 @@ export default function DeviceCharts(props: IProps)  {
                 config: {
                     color: currentProcessColor,
                     circleColor: currentProcessColor,
+                    lineWidth: 4,
                 },
                 values: chart.values
             })
@@ -169,6 +170,7 @@ export default function DeviceCharts(props: IProps)  {
                     config: {
                         color: currentProcessColor,
                         circleColor: currentProcessColor,
+                        lineWidth: 4,
                     },
                     values: response.sensorsChart[parseInt(sensorNum)][parseInt(valueNum)]
                 })
