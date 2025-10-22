@@ -29,12 +29,12 @@ const wifiService = new WifiService()
 export default function BleWifiForm(props: IProps)  {
     const {YmlStyles} = useTheme<IAppTheme>()
     const ctx = useContext(YmlAppContext)!
-    const router = useRouter()
 
     let [isSubmitting, setIsSubmitting] = useState<boolean>(false)
     let [availableNets, setAvailableNets] = useState<IDropdownItem<string>[]>([])
     let [useSecureField, setUseSecureField] = useState<boolean>(true)
     let [isConnected, setIsConnected] = useState<boolean>(ctx.bleClient.getIsConnected())
+    let [isSaved, setIsSaved] = useState<boolean>(false)
     let [isCanceled, setIsCanceled] = useState<boolean>(false)
     const [connectedDeviceId] = useState<number>(ctx.bleClient.getConnectedDevice().id)
 
@@ -81,8 +81,7 @@ export default function BleWifiForm(props: IProps)  {
         newWifiNets[ssid] = pass
         await ctx.localStorage.saveWifiNets(newWifiNets)
         ctx.wifiNets = newWifiNets
-
-        router.navigate('/deviceList')
+        setIsSaved(true)
     }
 
     const onSubmit = useCallback((formData: IBleWifiFormData) => {
@@ -272,7 +271,7 @@ export default function BleWifiForm(props: IProps)  {
         }} />
     }
 
-    if (!isConnected) {
+    if (!isConnected || isSaved) {
         return <Redirect href='/deviceList' />
     }
 
