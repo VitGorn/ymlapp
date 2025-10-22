@@ -35,6 +35,8 @@ export default function BleWifiForm(props: IProps)  {
     let [availableNets, setAvailableNets] = useState<IDropdownItem<string>[]>([])
     let [useSecureField, setUseSecureField] = useState<boolean>(true)
     let [isConnected, setIsConnected] = useState<boolean>(ctx.bleClient.getIsConnected())
+    let [isCanceled, setIsCanceled] = useState<boolean>(false)
+    const [connectedDeviceId] = useState<number>(ctx.bleClient.getConnectedDevice().id)
 
     const {
         control,
@@ -65,15 +67,10 @@ export default function BleWifiForm(props: IProps)  {
         setIsConnected(data.connected)
     }
 
-    const onCancelWifiSettings = () => {
-        const connectedDevice = ctx.bleClient.getConnectedDevice()
-
+    const onCancelWifiSettings = async () => {
         ctx.toaster.send('success', 'Отмена', 'Выйдите из режима настроек в устройстве')
-        //ctx.bleClient.disconnect()
-        router.navigate({
-            pathname: '/device/[id]',
-            params: { id: connectedDevice.id }
-        })
+        setIsCanceled(true)
+        await ctx.bleClient.disconnect()
     }
 
     const onChangeWifiSettings = async (ssid: string, pass: string) => {
@@ -266,6 +263,13 @@ export default function BleWifiForm(props: IProps)  {
                 </Card.Actions>
             </Card>
         )
+    }
+
+    if (isCanceled) {
+        return <Redirect href={{
+            pathname: '/device/[id]',
+            params: { id: connectedDeviceId }
+        }} />
     }
 
     if (!isConnected) {
