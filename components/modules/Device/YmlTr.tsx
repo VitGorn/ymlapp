@@ -135,7 +135,8 @@ export default function YmlTr(props: IProps)  {
     const hysteresis = Math.floor(Number(props.device!.params.hysteresis?.value) * 10) / 10
     const manualOff = props.device!.params.manualOff.value === '1'
     const tempNoty = props.device.tempNoty
-    const boilerContactOn = props.device.params.boilerContactOn?.value === '1'
+    const boilerContactOn = props.device.params.boilerContactOn.value
+    //const boilerContactOn = props.device.params.boilerContactOn?.value === '1'
     const useSchedule = props.device.existSchedule
 
     const lastOnline = props.device.onlineAt ? onlineDate.toLocaleDateString() + '\n' +  onlineDate.toLocaleTimeString(): '---'
@@ -290,7 +291,7 @@ export default function YmlTr(props: IProps)  {
                             ) }}
                         />
                         <List.Item
-                            title="Управление включено:"
+                            title="Нагрев включено:"
                             titleStyle={cardStyles.bodyText}
                             right={() => { return (
                                 <Text variant="bodyLarge" style={cardStyles.bodyText}>{boilerContactOn ? 'Да' : 'Нет'}</Text>
