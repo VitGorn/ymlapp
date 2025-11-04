@@ -59,6 +59,19 @@ export default function Sten3Heater(props: IProps)  {
         setOpenedModal(name)
     }
 
+    const statusPress = (name: string) => {
+        let statusCash = parseInt(props.device.params.status?.value as string)
+
+        if (statusCash == 0) {
+            statusCash = 2
+        } else if (statusCash == 2) {
+            statusCash = 3
+        } else {
+            statusCash = 0
+        }
+        saveNumberControlParam (name, statusCash)
+    }
+
     const saveUseSchedule = (value: boolean) => {
         setOpenedModal('')
         ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
@@ -85,17 +98,11 @@ export default function Sten3Heater(props: IProps)  {
     }
 
     const saveNumberControlParam = (param: string, value: number) => {
-        if (param == 'status' && value == 1) {
-            value = 2
-        }
         setOpenedModal('')
         ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
 
         ctx.webApi.saveControlParam(props.id, props.guid, param, value.toString())
                 .then(afterSaveControlParam)
-        if (param == 'status' && value == 2) {
-            value = 1
-        }
     }
 
     const afterSaveControlParam = (data: IApiGoodResponse | IApiBadResponse) => {
@@ -142,7 +149,7 @@ export default function Sten3Heater(props: IProps)  {
     minutes = workTime % 60
     const workTimeFormat = hours + ':' + (minutes < 10 ? '0' + minutes : minutes)
     const workTemp = parseInt(props.device?.params.workTemp?.value as string)
-    const status = props.device.params.status ? props.device.params.status.value === '1' : false
+    const status = props.device.params.status ? props.device.params.status.value !== '0' : false
 
     const lastOnline = props.device.onlineAt ? onlineDate.toLocaleDateString() + '\n' +  onlineDate.toLocaleTimeString(): '---'
     const currentVersion = props.device.curSoft ? props.device.curSoft : 'не известно'
@@ -165,7 +172,7 @@ export default function Sten3Heater(props: IProps)  {
                             right={() => { return (
                                 <Button
                                     mode="outlined"
-                                    onPress={() => openModal('status')}
+                                    onPress={() => statusPress('status')}
                                     textColor={cardStyles.button.color}
                                     style={cardStyles.button}
                                 >
@@ -313,13 +320,6 @@ export default function Sten3Heater(props: IProps)  {
                             // do something if the speed dial is open
                         }
                     }}
-                />
-                <BoolControlParamModal
-                    title={"Каменка включена"}
-                    value={status}
-                    visible={openedModal === 'status'}
-                    onDismiss={hideModal}
-                    onSave={(value: boolean) => {saveNumberControlParam('status', value)}}
                 />
                 <HourMinuteControlParamModal
                     title={"Время ожидания"}

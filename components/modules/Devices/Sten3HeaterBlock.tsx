@@ -34,6 +34,27 @@ export default function Sten3HeaterBlock(props: IProps)  {
     const onlineText = onlineAtAge > 150 ? '-' : '+'
 
     const activeTens: string[] = (props.device?.params.activeTens?.value as string).split(',')
+    let currentWaitTime = parseInt(props.device?.params.currentWaitTime?.value as string) / 60
+    let hours = Math.floor(currentWaitTime / 60)
+    let minutes = Math.floor(currentWaitTime % 60)
+    const currentWaitTimeFormat = hours + ':' + (minutes < 10 ? '0' + minutes : minutes)
+    let currentWorkTime = parseInt(props.device?.params.currentWorkTime?.value as string) / 60
+    hours = Math.floor(currentWorkTime / 60)
+    minutes = Math.floor(currentWorkTime % 60)
+    const currentWorkTimeFormat = hours + ':' + (minutes < 10 ? '0' + minutes : minutes)
+    const status = parseInt(props.device?.params.status?.value as string)
+    let statusLabel
+    let statusValue
+    if (status == 2) {
+        statusLabel = 'время ожидания'
+        statusValue = currentWaitTimeFormat
+    } else if (status == 3) {
+        statusLabel = 'время работы'
+        statusValue = currentWorkTimeFormat
+    } else {
+        statusLabel = ''
+        statusValue = ''
+    }
 
     let curAirTemp = 0
     const airSensor = SensorHelper.getSensorForRole(props.device.sensors, 'air1')
@@ -56,6 +77,7 @@ export default function Sten3HeaterBlock(props: IProps)  {
                 <Badge style={YmlStyles[activeTens[2] === "1" ? "tenBadgeGreen" : "tenBadgeRed"]}>3</Badge>
             </View>
         </View>
+
     }
 
     const getTempsItems = () => {
@@ -82,10 +104,15 @@ export default function Sten3HeaterBlock(props: IProps)  {
             </View>
             <View style={YmlStyles.rowContainer}>
                 {getTensState()}
+                <DeviceValue50
+                    name={statusLabel}
+                    value={statusValue}
+                    textStyle={cardStyles.bodyText}
+                />
             </View>
         </>
     }
-
+    //currentWorkTime currentWaitTime
     return (
         <Card
             style={cardStyles.card}
