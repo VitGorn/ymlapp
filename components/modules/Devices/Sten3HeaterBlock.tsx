@@ -135,9 +135,6 @@ export default function Sten3HeaterBlock(props: IProps)  {
                 <View style={YmlStyles.rowContainer}>
                     <Text variant="bodySmall" style={cardStyles.text}>Online: </Text>
                     <Badge style={onlineStyle}>{onlineText}</Badge>
-                    <Text variant="bodySmall" style={cardStyles.text}>Каменка: </Text>
-                    <Text variant="bodySmall" style={{...cardStyles.text, fontWeight: 'bold'}}>
-                        {props.device.params.status.value === '1' ? 'Вкл' : 'Выкл'} </Text>
                 </View>
             </View>
         </Card>
