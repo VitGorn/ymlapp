@@ -303,6 +303,7 @@ export default class BlueTooth {
     }
 
     public onDisconnect () {
+        console.log('onDisconnect device BT')
         this.currentBleDeviceId = false
         this.sender.setCurrentDeviceId(false)
 
