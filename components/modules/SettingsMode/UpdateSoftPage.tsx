@@ -13,7 +13,7 @@ import {
 import KeepAwake from 'react-native-keep-awake'
 
 //yml-c
-import { IAttachedDevice } from '@/components/types'
+import { IAttachedDevice, TCbVoid } from '@/components/types'
 import {
     INSTALL_SOFT_STAGE_NONE,
     INSTALL_SOFT_STAGE_START,
@@ -47,6 +47,7 @@ import { useRouter } from 'expo-router'
 interface IProps {
     deviceId: number
     nextVersion: string
+    onCloseSettings: TCbVoid
 }
 
 let softInstaller = new YmlInstallSoft()
@@ -68,7 +69,8 @@ export default function UpdateSoftPage(props: IProps)  {
     }
 
     const returnToDevices = () => {
-        return router.navigate('/deviceList')
+        props.onCloseSettings()
+        //return router.navigate('/deviceList')
     }
 
     const onSoftStartInstall = () => {
@@ -176,7 +178,7 @@ export default function UpdateSoftPage(props: IProps)  {
                             style={{...YmlStyles.successBtn, marginTop:10, marginBottom: 10}}
                             textColor={YmlStyles.successBtn.color}
                         >
-                            Вернуться к устройствам
+                            Вернуться к устройству
                         </Button>
                     </Card.Content>
                 </Card>

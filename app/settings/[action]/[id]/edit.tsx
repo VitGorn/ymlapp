@@ -17,31 +17,36 @@ type TSearchParamType = {
 
 export default function SettingsEditLayout()  {
     const ctx = useContext(YmlAppContext)!
-    const router = useRouter()
     const localParams = useLocalSearchParams<TSearchParamType>()
 
     const deviceId = localParams.id ? parseInt(localParams.id) : 0
     const nextVersion = localParams.version ? localParams.version : null
 
     let [isConnected] = useState<boolean>(ctx.bleClient.getIsConnected())
+    let [isClosed, setIsClosed] = useState<boolean>(false)
 
     const closeSettings = async () => {
+        setIsClosed(true)
         await ctx.bleClient.disconnect()
-        if (parseInt(localParams.id) !== 0) {
-            router.navigate({
-                pathname: '/device/[id]',
-                params: { id: localParams.id }
-            })
-        } else {
-            router.navigate('/deviceList')
-        }
     }
 
+    console.log('SettingsEditLayout', isConnected, isClosed, localParams.id)
     if (!isConnected) {
-        return <Redirect href={{
-            pathname: '/settings/[action]/[id]/connect',
-            params: localParams
-        }}  />
+        if (isClosed) {
+            if (parseInt(localParams.id) !== 0) {
+                return <Redirect href={{
+                    pathname: '/device/[id]',
+                    params: { id: localParams.id }
+                }}  />
+            } else {
+                return <Redirect href='/deviceList' />
+            }
+        } else {
+            return <Redirect href={{
+                pathname: '/settings/[action]/[id]/connect',
+                params: localParams
+            }}  />
+        }
     }
 
     if (localParams.action !== SETTINGS_MODE_ACTION_ADD_DEVICE && !ctx.devices[parseInt(localParams.id)]) {
@@ -64,6 +69,7 @@ export default function SettingsEditLayout()  {
                 deviceType={localParams.type}
                 oldSsid={localParams.ssid}
                 nextVersion={nextVersion}
+                onCloseSettings={closeSettings}
             />
         </>
 

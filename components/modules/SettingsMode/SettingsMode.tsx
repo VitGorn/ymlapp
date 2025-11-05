@@ -9,7 +9,7 @@ import {
 } from '@/components/consts'
 import {
     IApiBadResponse,
-    IApiGoodResponse,
+    IApiGoodResponse, TCbVoid,
 } from '@/components/types'
 import BleWifiForm from '@/components/modules/SettingsMode/BleWifiForm'
 import UpdateSoftPage from '@/components/modules/SettingsMode/UpdateSoftPage'
@@ -20,10 +20,11 @@ import { useRouter } from 'expo-router'
 
 interface IProps {
     action: string
-    deviceId: number,
-    deviceType: string,
-    nextVersion: string | null,
-    oldSsid: string,
+    deviceId: number
+    deviceType: string
+    nextVersion: string | null
+    oldSsid: string
+    onCloseSettings: TCbVoid
 }
 
 export default function SettingsMode(props: IProps)  {
@@ -63,10 +64,11 @@ export default function SettingsMode(props: IProps)  {
         if (props.deviceId !== 0) {
             await ctx.bleClient.disconnect()
             await addNewDevice(connectedDevice.id, connectedDevice.guid, props.deviceType)
-            router.navigate({
-                pathname: '/device/[id]',
-                params: { id: connectedDevice.id }
-            })
+            props.onCloseSettings()
+            // router.navigate({
+            //     pathname: '/device/[id]',
+            //     params: { id: connectedDevice.id }
+            // })
         } else {
             await addNewDevice(connectedDevice.id, connectedDevice.guid, props.deviceType)
             router.navigate({
@@ -109,6 +111,7 @@ export default function SettingsMode(props: IProps)  {
             <UpdateSoftPage
                 deviceId={props.deviceId}
                 nextVersion={props.nextVersion}
+                onCloseSettings={props.onCloseSettings}
             />
         )
     }
