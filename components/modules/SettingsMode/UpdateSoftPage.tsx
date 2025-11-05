@@ -158,106 +158,102 @@ export default function UpdateSoftPage(props: IProps)  {
     const isStartedInstall = stage > INSTALL_SOFT_STAGE_NONE
 
     if (!isConnected) {
-        if (isStartedInstall) {
-            return (
-                <Card style={YmlStyles.card.warning.body} mode="contained">
-                    <Card.Title
-                        title="Установка не завершена"
-                        style={YmlStyles.card.warning.title}
-                        titleStyle={YmlStyles.card.warning.titleText}
-                    />
-                    <Card.Content>
-                        <Text variant="bodyMedium" style={YmlStyles.card.warning.text}>
-                            Похоже, в процессе установки произошел разрыв соединения с устройством. Перед повторной
-                            попыткой перезагрузите, пожалуйста, устройство.
-                        </Text>
-                        <Button
-                            mode='contained'
-                            icon="arrow-right-bold-circle"
-                            onPress={returnToDevices}
-                            style={{...YmlStyles.successBtn, marginTop:10, marginBottom: 10}}
-                            textColor={YmlStyles.successBtn.color}
-                        >
-                            Вернуться к устройству
-                        </Button>
-                    </Card.Content>
-                </Card>
-            )
-        } else {
+        if (!isStartedInstall || stage === INSTALL_SOFT_STAGE_RESULT) {
             returnToDevices()
             return null
+        } else {
+            return <Card style={YmlStyles.card.warning.body} mode="contained">
+                <Card.Title
+                    title="Установка не завершена"
+                    style={YmlStyles.card.warning.title}
+                    titleStyle={YmlStyles.card.warning.titleText}
+                />
+                <Card.Content>
+                    <Text variant="bodyMedium" style={YmlStyles.card.warning.text}>
+                        Похоже, в процессе установки произошел разрыв соединения с устройством. Перед повторной
+                        попыткой перезагрузите, пожалуйста, устройство.
+                    </Text>
+                    <Button
+                        mode='contained'
+                        icon="arrow-right-bold-circle"
+                        onPress={returnToDevices}
+                        style={{...YmlStyles.successBtn, marginTop:10, marginBottom: 10}}
+                        textColor={YmlStyles.successBtn.color}
+                    >
+                        Вернуться к устройству
+                    </Button>
+                </Card.Content>
+            </Card>
         }
     }
 
-    return (
-        <ScrollView>
-            <Card style={YmlStyles.card.success.body} mode="contained">
-                <Card.Title
-                    title="Доступно обновление прошивки"
-                    style={YmlStyles.card.success.title}
-                    titleStyle={YmlStyles.card.success.titleText}
-                />
-                <Card.Content>
-                    <Text variant="bodyLarge" style={YmlStyles.card.success.text}>
-                        Вы можете обновить прошивку до версии
-                          <Text style={{fontWeight:'bold'}}> {props.nextVersion}</Text>
-                    </Text>
-                </Card.Content>
-                <Card.Actions>
+    return <ScrollView>
+        <Card style={YmlStyles.card.success.body} mode="contained">
+            <Card.Title
+                title="Доступно обновление прошивки"
+                style={YmlStyles.card.success.title}
+                titleStyle={YmlStyles.card.success.titleText}
+            />
+            <Card.Content>
+                <Text variant="bodyLarge" style={YmlStyles.card.success.text}>
+                    Вы можете обновить прошивку до версии
+                      <Text style={{fontWeight:'bold'}}> {props.nextVersion}</Text>
+                </Text>
+            </Card.Content>
+            <Card.Actions>
+                <Button
+                    mode='contained'
+                    buttonColor={MD2Colors.blue600}
+                    style={[YmlStyles.successBtn,{marginTop:5}]}
+                    textColor={YmlStyles.successBtn.color}
+                    onPress={startSoftUpdate}
+                    disabled={false}
+                    icon="arrow-right-bold-circle"
+                >
+                    Обновить
+                </Button>
+            </Card.Actions>
+        </Card>
+        <Portal>
+            <Modal
+                visible={isStartedInstall}
+                dismissable={false}
+                contentContainerStyle={YmlStyles.updateSoftModal}
+            >
+                <Text variant="bodyLarge">Идет установка</Text>
+                <Text variant="bodyMedium">Пожалуйста, не выключайте телефон и устройство...</Text>
+                {(stage >= INSTALL_SOFT_STAGE_GET_LENGTH) &&
+                    <Text variant="bodyMedium">* Загружен размер новой прошивки {softLength ? (softLength/1000).toFixed(2)+' кБ' : '...'}</Text>
+                }
+                {(stage >= INSTALL_SOFT_STAGE_GET_CONTENT) &&
+                    <Text variant="bodyMedium">* Загружен код новой прошивки</Text>
+                }
+                {(stage >= INSTALL_SOFT_STAGE_GET_START_SEND) &&
+                    <Text variant="bodyMedium">* Отправляем прошивку в устройство</Text>
+                }
+                {(stage >= INSTALL_SOFT_STAGE_GET_START_SEND) &&
+                    <ProgressBar animatedValue={(sendByte/softLength)} color={MD2Colors.red500} />
+                }
+                {(stage !== INSTALL_SOFT_STAGE_RESULT) &&
+                    <ActivityIndicator
+                        animating={true}
+                        color={MD2Colors.orange800}
+                        size={30}
+                        style={{ marginTop: 20 }}
+                    />
+                }
+                {(stage >= INSTALL_SOFT_STAGE_RESULT) &&
                     <Button
                         mode='contained'
-                        buttonColor={MD2Colors.blue600}
-                        style={[YmlStyles.successBtn,{marginTop:5}]}
-                        textColor={YmlStyles.successBtn.color}
-                        onPress={startSoftUpdate}
-                        disabled={false}
                         icon="arrow-right-bold-circle"
+                        onPress={returnToDevices}
+                        style={{...YmlStyles.successBtn, marginTop:10, marginBottom: 10}}
+                        textColor={YmlStyles.successBtn.color}
                     >
-                        Обновить
+                        Вернуться к устройствам
                     </Button>
-                </Card.Actions>
-            </Card>
-            <Portal>
-                <Modal
-                    visible={isStartedInstall}
-                    dismissable={false}
-                    contentContainerStyle={YmlStyles.updateSoftModal}
-                >
-                    <Text variant="bodyLarge">Идет установка</Text>
-                    <Text variant="bodyMedium">Пожалуйста, не выключайте телефон и устройство...</Text>
-                    {(stage >= INSTALL_SOFT_STAGE_GET_LENGTH) &&
-                        <Text variant="bodyMedium">* Загружен размер новой прошивки {softLength ? (softLength/1000).toFixed(2)+' кБ' : '...'}</Text>
-                    }
-                    {(stage >= INSTALL_SOFT_STAGE_GET_CONTENT) &&
-                        <Text variant="bodyMedium">* Загружен код новой прошивки</Text>
-                    }
-                    {(stage >= INSTALL_SOFT_STAGE_GET_START_SEND) &&
-                        <Text variant="bodyMedium">* Отправляем прошивку в устройство</Text>
-                    }
-                    {(stage >= INSTALL_SOFT_STAGE_GET_START_SEND) &&
-                        <ProgressBar animatedValue={(sendByte/softLength)} color={MD2Colors.red500} />
-                    }
-                    {(stage !== INSTALL_SOFT_STAGE_RESULT) &&
-                        <ActivityIndicator
-                            animating={true}
-                            color={MD2Colors.orange800}
-                            size={30}
-                            style={{ marginTop: 20 }}
-                        />
-                    }
-                    {(stage >= INSTALL_SOFT_STAGE_RESULT) &&
-                        <Button
-                            mode='contained'
-                            icon="arrow-right-bold-circle"
-                            onPress={returnToDevices}
-                            style={{...YmlStyles.successBtn, marginTop:10, marginBottom: 10}}
-                            textColor={YmlStyles.successBtn.color}
-                        >
-                            Вернуться к устройствам
-                        </Button>
-                    }
-                </Modal>
-            </Portal>
-        </ScrollView>
-    )
+                }
+            </Modal>
+        </Portal>
+    </ScrollView>
 }
