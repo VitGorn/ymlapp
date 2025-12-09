@@ -117,26 +117,30 @@ export default function DeviceCharts(props: IProps)  {
 
         graphColorsCounter = 0
 
+        let currentSensor = props.device.params.currentSensor?.value
         response.points.forEach((chart: IApiOneDeviceChart)=> {
+            if ((currentSensor === 'water' && chart.label === 'Контролируемая температура воды')
+            || (currentSensor === 'air' && chart.label === 'Контролируемая температура воздуха')){
 
-            let currentColor = graphColors[graphColorsCounter]
-            graphColorsCounter++
-            let currentProcessColor = processColor(currentColor)
+                let currentColor = graphColors[graphColorsCounter]
+                graphColorsCounter++
+                let currentProcessColor = processColor(currentColor)
 
-            newChartData.dataSets!.push({
-                label: chart.label,
-                config: {
-                    color: currentProcessColor,
-                    circleColor: currentProcessColor,
-                    lineWidth: 4,
-                },
-                values: chart.values
-            })
+                newChartData.dataSets!.push({
+                    label: chart.label,
+                    config: {
+                        color: currentProcessColor,
+                        circleColor: currentProcessColor,
+                        lineWidth: 4,
+                    },
+                    values: chart.values
+                })
 
-            LEGENDS.push({
-                label: chart.label,
-                color: currentColor
-            })
+                LEGENDS.push({
+                    label: chart.label,
+                    color: currentColor
+                })
+            }
         })
 
         Object.keys(response.sensorsChart).forEach((sensorNum: string) => {
@@ -189,6 +193,7 @@ export default function DeviceCharts(props: IProps)  {
         const localStorage = new YmlLocalStorage()
         localStorage.getTimeZoneOffset().then((offset: number) => {
             timeZoneOffset = offset
+            console.log('timeZoneOffset', timeZoneOffset)
         })
         LEGENDS = []
     }, [])

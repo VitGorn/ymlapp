@@ -36,8 +36,6 @@ export default function Layout() {
         [colorScheme]
     )
 
-
-    console.log('111')
     return (
         <PaperProvider theme={stenTheme}>
             <YmlAppContext.Provider value={appContext}>

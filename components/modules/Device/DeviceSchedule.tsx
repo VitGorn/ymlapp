@@ -47,7 +47,7 @@ const scheduleThTextStyle = {color: '#ffffff', textAlign: 'center'}
 
 const helper = new ScheduleHelper()
 
-export default function DeviceSchedule(props: IProps)  {
+export default function А(props: IProps)  {
     const ctx = useContext(YmlAppContext)!
     const {YmlStyles} = useTheme<IAppTheme>()
 
@@ -55,6 +55,8 @@ export default function DeviceSchedule(props: IProps)  {
     const [startSelectItem, setStartSelectItem] = useState<null | TSelectedScheduleItem>(null)
     const [selectedItems, setSelectedItems] = useState<TScheduleSelectedItems>({})
     const [openedModal, setOpenedModal] = useState<string>('')
+    const step = ctx.devices[props.id].type === 'yml-tr'?0.5:1
+    const valueType = ctx.devices[props.id].type === 'yml-tr'?'float':'int'
 
     const hideModal = () => {
         setOpenedModal('')
@@ -271,7 +273,7 @@ export default function DeviceSchedule(props: IProps)  {
                     iconColor={YmlStyles.infoBtn.color}
                  />
             </View>
-            <ScrollView style={{width: "100%", height: Dimensions.get('window').height - 150}}>
+            <ScrollView style={{width: "100%", height: Dimensions.get('window').height+150}}>
                 <View style={hourRowStyle}>
                     <View style={dayColStyle}>
                         <View style={scheduleThStyle}>
@@ -289,6 +291,8 @@ export default function DeviceSchedule(props: IProps)  {
                     max={props.max}
                     min={props.min}
                     visible={openedModal === 'setTemp'}
+                    step={step}
+                    valueType={valueType}
                     onDismiss={hideModal}
                     onSave={(value: number) => {setNewTempForSelectedItems(value)}}
                 />

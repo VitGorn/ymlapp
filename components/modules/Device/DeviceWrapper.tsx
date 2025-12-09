@@ -277,7 +277,7 @@ export default function DeviceWrapper(props: IProps)  {
 
     useEffect(() => {
         loadDevice()
-        const intervalId = setInterval(loadDevice, 30000)
+        const intervalId = setInterval(loadDevice, 15000)
 
         ctx.webApi.getNextSoftVersion(props.savedDevice.myId, props.savedDevice.GUID).then((version: string | null) => {
             setNextSoftVersion(version)
