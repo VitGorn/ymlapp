@@ -456,6 +456,33 @@ async def health_check():
     return {"status": "healthy", "timestamp": datetime.now(timezone.utc).isoformat()}
 
 
+# ==================== UNIVERSAL PROXY ====================
+# This allows the Expo web app to use the same API paths as mobile
+
+from starlette.requests import Request
+from starlette.responses import Response
+
+@api_router.api_route("/app-v2/{path:path}", methods=["GET", "POST"])
+async def proxy_app_v2(path: str, request: Request):
+    """Universal proxy for app-v2 endpoints"""
+    # Get query params
+    params = dict(request.query_params)
+    
+    if request.method == "GET":
+        result = await proxy_get_request(f"app-v2/{path}", params)
+    else:
+        # For POST, get form data
+        try:
+            form_data = await request.form()
+            data = dict(form_data)
+            data.update(params)
+        except:
+            data = params
+        result = await proxy_post_request(f"app-v2/{path}", data)
+    
+    return result
+
+
 # Include the router in the main app
 app.include_router(api_router)
 
