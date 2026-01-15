@@ -9,6 +9,9 @@ export const DevicesProvider = ({ children }) => {
     return saved ? JSON.parse(saved) : {};
   });
 
+  // Full device data from API (cached)
+  const [devicesData, setDevicesData] = useState({});
+
   // Save device to local storage
   const saveDevice = useCallback((id, guid, type) => {
     setSavedDevices(prev => {
@@ -41,6 +44,28 @@ export const DevicesProvider = ({ children }) => {
     return !!savedDevices[id];
   }, [savedDevices]);
 
+  // Cache full device data from API
+  const cacheDeviceData = useCallback((device) => {
+    setDevicesData(prev => ({
+      ...prev,
+      [device.id]: device
+    }));
+  }, []);
+
+  // Cache multiple devices
+  const cacheAllDevices = useCallback((devices) => {
+    const newData = {};
+    devices.forEach(device => {
+      newData[device.id] = device;
+    });
+    setDevicesData(newData);
+  }, []);
+
+  // Get cached device data
+  const getCachedDevice = useCallback((id) => {
+    return devicesData[id] || null;
+  }, [devicesData]);
+
   return (
     <DevicesContext.Provider value={{
       savedDevices,
@@ -48,6 +73,10 @@ export const DevicesProvider = ({ children }) => {
       removeDevice,
       getSavedDevice,
       isDeviceSaved,
+      devicesData,
+      cacheDeviceData,
+      cacheAllDevices,
+      getCachedDevice,
     }}>
       {children}
     </DevicesContext.Provider>
