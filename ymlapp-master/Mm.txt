@@ -1,0 +1,2 @@
+ Make sure to complete the guide at https://docs.expo.dev/push-notifications/fcm-credentials/ : Default FirebaseApp is not initialized in this process com.ymlcontrol.all. Make sure to call FirebaseApp.initializeApp(Context) first.]
+ ERROR  Warning: Error: Objects are not valid as a React child (found: [object Error]). If you meant to render a collection of children, use an array instead.
