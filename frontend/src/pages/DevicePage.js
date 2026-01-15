@@ -173,7 +173,7 @@ function NumberEditModal({ open, onClose, title, value, min, max, step = 1, unit
 function BoolEditModal({ open, onClose, title, value, onSave }) {
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent>
+      <DialogContent className="rounded-none">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
@@ -182,21 +182,21 @@ function BoolEditModal({ open, onClose, title, value, onSave }) {
             <Button 
               variant={!value ? "default" : "outline"}
               onClick={() => { onSave(false); onClose(false); }}
-              className="w-24"
+              className="w-24 rounded-none"
             >
               Нет
             </Button>
             <Button 
               variant={value ? "default" : "outline"}
               onClick={() => { onSave(true); onClose(false); }}
-              className="w-24"
+              className="w-24 rounded-none"
             >
               Да
             </Button>
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onClose(false)}>Отмена</Button>
+          <Button variant="outline" onClick={() => onClose(false)} className="rounded-none">Отмена</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
