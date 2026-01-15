@@ -206,12 +206,14 @@ function BoolEditModal({ open, onClose, title, value, onSave }) {
 function DropdownEditModal({ open, onClose, title, value, options, onSave }) {
   const [selected, setSelected] = useState(value);
   
-  useEffect(() => {
-    setSelected(value);
-  }, [value, open]);
+  const handleOpenChange = (isOpen) => {
+    if (!isOpen) {
+      onClose(false);
+    }
+  };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={handleOpenChange} key={`${open}-${value}`}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
