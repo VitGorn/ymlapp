@@ -37,3 +37,4 @@ yarn-error.*
 *.tsbuildinfo
 
 app-example
+frontend/node_modules/.cache/default-development/9.pack

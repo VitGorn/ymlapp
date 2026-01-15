@@ -79,6 +79,22 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+      <Route
+        path="/device/:id/charts"
+        element={
+          <ProtectedRoute>
+            <DeviceChartsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/device/:id/schedule"
+        element={
+          <ProtectedRoute>
+            <DeviceSchedulePage />
+          </ProtectedRoute>
+        }
+      />
 
       {/* Redirect root to devices */}
       <Route path="/" element={<Navigate to="/devices" replace />} />
