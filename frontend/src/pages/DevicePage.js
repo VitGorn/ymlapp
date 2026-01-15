@@ -3,15 +3,15 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useDevices } from '@/context/DevicesContext';
 import { useTheme } from '@/context/ThemeContext';
-import { devicesApi } from '@/lib/api';
+import { devicesApi, scheduleApi } from '@/lib/api';
 import toaster from '@/components/ui/toaster-service';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
 import {
   Dialog,
   DialogContent,
@@ -20,6 +20,13 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   Loader2,
   ArrowLeft,
   Edit,
@@ -27,27 +34,22 @@ import {
   Wifi,
   WifiOff,
   Thermometer,
-  Droplets,
   Settings,
-  Power,
   Save,
   Flame,
   Cpu,
   Clock,
   Battery,
+  BarChart3,
+  Calendar,
+  ChevronRight,
 } from 'lucide-react';
 
 // Helper to format time from unix timestamp
-function formatTime(timestamp) {
-  if (!timestamp) return '-';
+function formatDateTime(timestamp) {
+  if (!timestamp) return '---';
   const date = new Date(timestamp * 1000);
-  return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-}
-
-function formatDate(timestamp) {
-  if (!timestamp) return '-';
-  const date = new Date(timestamp * 1000);
-  return date.toLocaleDateString('ru-RU');
+  return date.toLocaleDateString('ru-RU') + '\n' + date.toLocaleTimeString('ru-RU');
 }
 
 // Get sensor value by role
@@ -57,136 +59,216 @@ function getSensorValue(sensors, role) {
   return sensor ? parseFloat(sensor.value1) : null;
 }
 
-// Parameter display component
-function ParamDisplay({ label, value, unit = '', icon: Icon }) {
+// List item component (like React Native Paper List.Item)
+function ListItem({ title, description, right, onClick, style }) {
   return (
-    <div className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-700">
-      <div className="flex items-center gap-2">
-        {Icon && <Icon className="h-5 w-5 text-muted-foreground" />}
-        <span className="text-sm text-muted-foreground">{label}</span>
+    <div 
+      className={`flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-700 ${onClick ? 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800' : ''}`}
+      onClick={onClick}
+      style={style}
+    >
+      <div className="flex-1">
+        <div className="text-sm font-medium">{title}</div>
+        {description && <div className="text-xs text-muted-foreground">{description}</div>}
       </div>
-      <span className="font-bold text-lg">{value}{unit}</span>
+      <div className="ml-4">{right}</div>
     </div>
   );
 }
 
-// Temperature control component with slider
-function TemperatureControl({ label, value, min, max, onSave, accentColor }) {
-  const [tempValue, setTempValue] = useState(parseFloat(value) || min);
-  const [isEditing, setIsEditing] = useState(false);
-
-  const handleSave = () => {
-    onSave(tempValue);
-    setIsEditing(false);
-  };
-
+// Section header
+function SectionHeader({ title, color }) {
   return (
-    <Card className="mb-4">
-      <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
-        <CardTitle className="text-white text-sm flex items-center gap-2">
-          <Thermometer className="h-4 w-4" />
-          {label}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="pt-4">
-        <div className="text-center mb-4">
-          <span className="text-4xl font-bold">{tempValue}</span>
-          <span className="text-2xl ml-1">°С</span>
-        </div>
-        
-        {isEditing ? (
-          <div className="space-y-4">
-            <Slider
-              value={[tempValue]}
-              onValueChange={([val]) => setTempValue(val)}
-              min={min}
-              max={max}
-              step={1}
-              className="my-4"
-            />
-            <div className="flex justify-between text-sm text-muted-foreground">
-              <span>{min}°С</span>
-              <span>{max}°С</span>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="outline" className="flex-1" onClick={() => setIsEditing(false)}>
-                Отмена
-              </Button>
-              <Button className="flex-1" onClick={handleSave} style={{ backgroundColor: accentColor }}>
-                <Save className="h-4 w-4 mr-2" />
-                Сохранить
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <Button 
-            variant="outline" 
-            className="w-full" 
-            onClick={() => setIsEditing(true)}
-          >
-            <Edit className="h-4 w-4 mr-2" />
-            Изменить уставку
-          </Button>
-        )}
-      </CardContent>
-    </Card>
+    <div 
+      className="py-2 px-3 -mx-4 mt-4 mb-2 font-semibold text-sm"
+      style={{ backgroundColor: color, color: '#fff' }}
+    >
+      {title}
+    </div>
   );
 }
 
-// Sensor card component
-function SensorCard({ sensor, accentColor }) {
+// Parameter button (editable)
+function ParamButton({ value, onClick, color }) {
   return (
-    <Card className="mb-2">
-      <CardContent className="py-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Thermometer className="h-4 w-4" style={{ color: accentColor }} />
-            <div>
-              <div className="font-medium">{sensor.name || `Датчик #${sensor.num}`}</div>
-              <div className="text-xs text-muted-foreground">
-                {sensor.role === 'water1' && 'Теплоноситель'}
-                {sensor.role === 'air1' && 'Воздух'}
-                {sensor.role === 'floor1' && 'Теплый пол'}
-                {!['water1', 'air1', 'floor1'].includes(sensor.role) && sensor.role}
-              </div>
-            </div>
-          </div>
-          <div className="text-right">
-            <div className="text-2xl font-bold">{sensor.value1}</div>
-            {sensor.buttery && (
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Battery className="h-3 w-3" />
-                {sensor.buttery}
-              </div>
-            )}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <Button 
+      variant="outline" 
+      size="sm"
+      onClick={onClick}
+      style={{ borderColor: color, color: color, minWidth: '80px' }}
+    >
+      {value}
+    </Button>
   );
 }
 
-// TEN (heating element) status component
-function TensStatus({ activeTens, colors }) {
+// TEN badges component
+function TenBadges({ activeTens }) {
   const tens = (activeTens || '0,0,0').split(',');
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-sm font-medium">ТЭНы:</span>
-      <div className="flex gap-1">
-        {tens.map((state, i) => (
-          <Badge 
-            key={i} 
-            className="w-8 h-8 flex items-center justify-center text-sm font-bold"
-            style={{ 
-              backgroundColor: state === '1' ? '#22c55e' : '#ef4444',
-              color: '#fff'
-            }}
-          >
-            {i + 1}
-          </Badge>
-        ))}
-      </div>
+    <div className="flex gap-1">
+      {tens.map((state, i) => (
+        <Badge 
+          key={i} 
+          className="w-7 h-7 flex items-center justify-center text-sm font-bold rounded-full"
+          style={{ 
+            backgroundColor: state === '1' ? '#22c55e' : '#ef4444',
+            color: '#fff'
+          }}
+        >
+          {i + 1}
+        </Badge>
+      ))}
     </div>
+  );
+}
+
+// Number edit modal
+function NumberEditModal({ open, onClose, title, value, min, max, step = 1, unit = '°C', onSave }) {
+  const [editValue, setEditValue] = useState(value);
+  
+  useEffect(() => {
+    setEditValue(value);
+  }, [value, open]);
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <div className="py-4 space-y-4">
+          <div className="text-center text-4xl font-bold">
+            {editValue} {unit}
+          </div>
+          <Slider
+            value={[editValue]}
+            onValueChange={([val]) => setEditValue(val)}
+            min={min}
+            max={max}
+            step={step}
+          />
+          <div className="flex justify-between text-sm text-muted-foreground">
+            <span>{min} {unit}</span>
+            <span>{max} {unit}</span>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onClose(false)}>Отмена</Button>
+          <Button onClick={() => { onSave(editValue); onClose(false); }}>
+            <Save className="h-4 w-4 mr-2" />
+            Сохранить
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Bool edit modal
+function BoolEditModal({ open, onClose, title, value, onSave }) {
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <div className="py-4 space-y-4">
+          <div className="flex items-center justify-center gap-4">
+            <Button 
+              variant={!value ? "default" : "outline"}
+              onClick={() => { onSave(false); onClose(false); }}
+              className="w-24"
+            >
+              Нет
+            </Button>
+            <Button 
+              variant={value ? "default" : "outline"}
+              onClick={() => { onSave(true); onClose(false); }}
+              className="w-24"
+            >
+              Да
+            </Button>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onClose(false)}>Отмена</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Dropdown edit modal
+function DropdownEditModal({ open, onClose, title, value, options, onSave }) {
+  const [selected, setSelected] = useState(value);
+  
+  useEffect(() => {
+    setSelected(value);
+  }, [value, open]);
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <div className="py-4">
+          <Select value={selected} onValueChange={setSelected}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map(opt => (
+                <SelectItem key={opt.value} value={opt.value}>{opt.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onClose(false)}>Отмена</Button>
+          <Button onClick={() => { onSave(selected); onClose(false); }}>
+            <Save className="h-4 w-4 mr-2" />
+            Сохранить
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Sensor list component
+function SensorsList({ sensors, accentColor }) {
+  const activeSensors = (sensors || []).filter(s => s.deleted !== 1);
+  
+  if (activeSensors.length === 0) return null;
+
+  return (
+    <>
+      <SectionHeader title="Датчики" color={accentColor} />
+      {activeSensors.map(sensor => (
+        <ListItem
+          key={sensor.num}
+          title={sensor.name || `Датчик #${sensor.num}`}
+          description={
+            sensor.role === 'water1' ? 'Теплоноситель' :
+            sensor.role === 'air1' ? 'Воздух' :
+            sensor.role === 'floor1' ? 'Теплый пол' : sensor.role
+          }
+          right={
+            <div className="text-right">
+              <div className="text-lg font-bold">{sensor.value1}</div>
+              {sensor.buttery && (
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Battery className="h-3 w-3" />
+                  {sensor.buttery}
+                </div>
+              )}
+            </div>
+          }
+        />
+      ))}
+    </>
   );
 }
 
@@ -194,17 +276,16 @@ export default function DevicePage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { isLoggedIn } = useAuth();
-  const { getCachedDevice, cacheDeviceData } = useDevices();
+  const { getCachedDevice } = useDevices();
   const { colors } = useTheme();
 
   const [loading, setLoading] = useState(true);
   const [device, setDevice] = useState(null);
-  const [editNameDialog, setEditNameDialog] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [saving, setSaving] = useState(false);
   const [isOnline, setIsOnline] = useState(false);
+  const [openedModal, setOpenedModal] = useState('');
+  const [saving, setSaving] = useState(false);
 
-  // Load device from cache or redirect
+  // Load device from cache
   useEffect(() => {
     if (!isLoggedIn()) {
       navigate('/login');
@@ -213,16 +294,11 @@ export default function DevicePage() {
 
     const cachedDevice = getCachedDevice(parseInt(id));
     if (cachedDevice) {
-      // Use functional updates to avoid lint warnings
-      const updateState = () => {
-        setDevice(cachedDevice);
-        const nowSec = Math.floor(Date.now() / 1000);
-        setIsOnline(cachedDevice.onlineAt && (nowSec - cachedDevice.onlineAt) < 150);
-        setLoading(false);
-      };
-      updateState();
+      setDevice(cachedDevice);
+      const nowSec = Math.floor(Date.now() / 1000);
+      setIsOnline(cachedDevice.onlineAt && (nowSec - cachedDevice.onlineAt) < 150);
+      setLoading(false);
     } else {
-      // No cached data - redirect to devices list to load data
       toaster.warning('Данные не загружены', 'Загрузите список устройств');
       navigate('/devices');
     }
@@ -239,19 +315,20 @@ export default function DevicePage() {
   }, [device]);
 
   const handleRefresh = () => {
-    // Redirect to devices to reload data
     navigate('/devices');
     toaster.info('Обновление', 'Загрузка актуальных данных...');
   };
 
+  // Save control param (shows message for web version)
   const handleSaveParam = async (param, value) => {
-    // Note: Without real GUID, we can only show UI but API calls won't work
-    toaster.warning('Веб-версия', 'Для изменения параметров используйте мобильное приложение');
+    toaster.info('Сохраняем...', 'Отправляем настройку на сервер');
+    // Note: For full functionality, need real GUID from Bluetooth pairing
+    // For web demo, show info message
+    toaster.warning('Веб-версия', 'Для сохранения параметров требуется привязка через мобильное приложение');
   };
 
-  const handleSaveName = async () => {
-    toaster.warning('Веб-версия', 'Для изменения названия используйте мобильное приложение');
-    setEditNameDialog(false);
+  const handleSaveUseSchedule = async (value) => {
+    toaster.warning('Веб-версия', 'Для управления расписанием используйте мобильное приложение');
   };
 
   if (loading) {
@@ -268,13 +345,10 @@ export default function DevicePage() {
   if (!device) {
     return (
       <div className="min-h-screen" style={{ backgroundColor: colors.mainBackground }}>
-        <header className="sticky top-0 z-10 border-b" style={{ backgroundColor: colors.mainBackground, borderColor: colors.onBackground }}>
-          <div className="container mx-auto px-4 py-3 flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => navigate('/devices')}>
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-            <h1 className="text-xl font-semibold" style={{ color: colors.onBackground }}>Ошибка</h1>
-          </div>
+        <header className="sticky top-0 z-10 border-b p-4" style={{ backgroundColor: colors.mainBackground }}>
+          <Button variant="ghost" size="icon" onClick={() => navigate('/devices')}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
         </header>
         <main className="container mx-auto px-4 py-6">
           <Card>
@@ -290,34 +364,555 @@ export default function DevicePage() {
 
   const deviceName = device.nameFromUser || device.nameFromDeviceType;
   const params = device.params || {};
-  const sensors = (device.sensors || []).filter(s => s.deleted !== 1);
+  const sensors = device.sensors || [];
 
-  // Get accent color based on device type
-  let accentColor, DeviceIcon;
+  // Get accent color and icon based on device type
+  let accentColor, cardBgColor, DeviceIcon;
   switch (device.deviceCode) {
     case 'yml-tr':
       accentColor = colors.devices.purple2;
+      cardBgColor = colors.devices.purple;
       DeviceIcon = Thermometer;
       break;
     case 'STEN3':
       accentColor = colors.devices.orange2;
+      cardBgColor = colors.devices.orange;
       DeviceIcon = Cpu;
       break;
     case 'STEN3Heater':
       accentColor = colors.devices.violet2;
+      cardBgColor = colors.devices.violet;
       DeviceIcon = Flame;
       break;
     default:
       accentColor = colors.devices.green2;
+      cardBgColor = colors.devices.green;
       DeviceIcon = Settings;
   }
 
-  // Get current temperatures
-  const curWaterTemp = getSensorValue(sensors, 'water1');
-  const curAirTemp = getSensorValue(sensors, 'air1');
+  // Get temperatures
+  const waterTemp = getSensorValue(sensors, 'water1') || 0;
+  const airTemp = getSensorValue(sensors, 'air1') || 0;
+
+  // Render device-specific content
+  const renderDeviceContent = () => {
+    switch (device.deviceCode) {
+      case 'yml-tr':
+        return renderYmlTr();
+      case 'STEN3':
+        return renderSten3();
+      case 'STEN3Heater':
+        return renderSten3Heater();
+      default:
+        return <p>Устройство не поддерживается</p>;
+    }
+  };
+
+  // YML-TR Device Content
+  const renderYmlTr = () => {
+    const currentSensor = params.currentSensor?.value || 'air';
+    const curControlTemp = Math.floor(Number(params.curControlTemp?.value || 24) * 10) / 10;
+    const curControlTemp2 = Math.floor(Number(params.curControlTemp2?.value || 40) * 10) / 10;
+    const hysteresis = Math.floor(Number(params.hysteresis?.value || 2) * 10) / 10;
+    const manualOff = params.manualOff?.value === '1';
+    const tempNoty = device.tempNoty;
+    const boilerContactOn = params.boilerContactOn?.value;
+    const useSchedule = device.existSchedule;
+
+    return (
+      <>
+        <SectionHeader title="Настройки" color={accentColor} />
+        
+        <ListItem 
+          title="Источник управления:"
+          description="(по какой температуре управлять котлом)"
+          right={
+            <ParamButton 
+              value={currentSensor === 'water' ? 'Вода' : 'Воздух'} 
+              onClick={() => setOpenedModal('currentSensor')}
+              color={accentColor}
+            />
+          }
+        />
+        
+        <ListItem 
+          title="Отключить котел:"
+          right={
+            <ParamButton 
+              value={manualOff ? 'Да' : 'Нет'} 
+              onClick={() => setOpenedModal('manualOff')}
+              color={accentColor}
+            />
+          }
+        />
+        
+        <ListItem 
+          title="Уведомлять о низкой"
+          description="комнатной температуре:"
+          right={
+            <ParamButton 
+              value={tempNoty ? 'Да' : 'Нет'} 
+              onClick={() => setOpenedModal('tempNoty')}
+              color={accentColor}
+            />
+          }
+        />
+
+        {currentSensor === 'water' ? (
+          <ListItem 
+            title="Контролируемая"
+            description="t°C(вода):"
+            right={
+              <ParamButton 
+                value={`${curControlTemp2} °C`} 
+                onClick={() => setOpenedModal('curControlTemp2')}
+                color={accentColor}
+              />
+            }
+          />
+        ) : (
+          <ListItem 
+            title="Контролируемая"
+            description="t°C(воздух):"
+            right={
+              <ParamButton 
+                value={`${curControlTemp} °C`} 
+                onClick={() => setOpenedModal('curControlTemp')}
+                color={accentColor}
+              />
+            }
+          />
+        )}
+
+        <ListItem 
+          title="Гистерезис:"
+          right={
+            <ParamButton 
+              value={`${hysteresis} °C`} 
+              onClick={() => setOpenedModal('hysteresis')}
+              color={accentColor}
+            />
+          }
+        />
+
+        <ListItem 
+          title="Использовать"
+          description="суточное расписание:"
+          right={
+            <ParamButton 
+              value={useSchedule ? 'Да' : 'Нет'} 
+              onClick={() => setOpenedModal('useSchedule')}
+              color={accentColor}
+            />
+          }
+        />
+
+        <SectionHeader title="Текущее состояние" color={accentColor} />
+        
+        <ListItem 
+          title="Температура воздуха:"
+          right={<span className="text-lg font-bold">{airTemp} °C</span>}
+        />
+        
+        <ListItem 
+          title="Температура"
+          description="теплоносителя:"
+          right={<span className="text-lg font-bold">{waterTemp} °C</span>}
+        />
+        
+        <ListItem 
+          title="Нагрев включен:"
+          right={<span className="text-lg font-bold">{boilerContactOn ? 'Да' : 'Нет'}</span>}
+        />
+        
+        <ListItem 
+          title="Последний online:"
+          right={<span className="text-sm text-right whitespace-pre-line">{formatDateTime(device.onlineAt)}</span>}
+        />
+        
+        <ListItem 
+          title="Версия ПО:"
+          right={<span className="font-medium">{device.curSoft || 'не известно'}</span>}
+        />
+
+        <SensorsList sensors={sensors} accentColor={accentColor} />
+
+        {/* Modals */}
+        <DropdownEditModal
+          open={openedModal === 'currentSensor'}
+          onClose={() => setOpenedModal('')}
+          title="Выбор источника управления"
+          value={currentSensor}
+          options={[
+            { value: 'water', name: 'Вода' },
+            { value: 'air', name: 'Воздух' },
+          ]}
+          onSave={(v) => handleSaveParam('currentSensor', v)}
+        />
+        <BoolEditModal
+          open={openedModal === 'manualOff'}
+          onClose={() => setOpenedModal('')}
+          title="Отключить котел"
+          value={manualOff}
+          onSave={(v) => handleSaveParam('manualOff', v)}
+        />
+        <BoolEditModal
+          open={openedModal === 'tempNoty'}
+          onClose={() => setOpenedModal('')}
+          title="Уведомлять о низкой комнатной температуре"
+          value={tempNoty}
+          onSave={(v) => handleSaveParam('tempNoty', v)}
+        />
+        <BoolEditModal
+          open={openedModal === 'useSchedule'}
+          onClose={() => setOpenedModal('')}
+          title="Использовать суточное расписание"
+          value={useSchedule}
+          onSave={(v) => handleSaveUseSchedule(v)}
+        />
+        <NumberEditModal
+          open={openedModal === 'curControlTemp'}
+          onClose={() => setOpenedModal('')}
+          title="Контролируемая температура (воздух)"
+          value={curControlTemp}
+          min={5}
+          max={40}
+          step={0.5}
+          onSave={(v) => handleSaveParam('curControlTemp', v)}
+        />
+        <NumberEditModal
+          open={openedModal === 'curControlTemp2'}
+          onClose={() => setOpenedModal('')}
+          title="Контролируемая температура (теплоноситель)"
+          value={curControlTemp2}
+          min={5}
+          max={85}
+          step={0.5}
+          onSave={(v) => handleSaveParam('curControlTemp2', v)}
+        />
+        <NumberEditModal
+          open={openedModal === 'hysteresis'}
+          onClose={() => setOpenedModal('')}
+          title="Гистерезис"
+          value={hysteresis}
+          min={0.5}
+          max={9}
+          step={0.5}
+          onSave={(v) => handleSaveParam('hysteresis', v)}
+        />
+      </>
+    );
+  };
+
+  // STEN3 Device Content
+  const renderSten3 = () => {
+    const activeTens = params.activeTens?.value || '0,0,0';
+    const currentSensor = params.currentSensor?.value || 'air';
+    const hysteresis = parseInt(params.hysteresis?.value || '2');
+    const power = parseInt(params.power?.value || '1');
+    const waterCtrlTemp = parseInt(params.waterCtrlTemp?.value || '40');
+    const airCtrlTemp = parseInt(params.airCtrlTemp?.value || '24');
+    const isOn = params.isOn?.value === '1';
+
+    return (
+      <>
+        <SectionHeader title="Настройки" color={accentColor} />
+        
+        <ListItem 
+          title="Источник управления:"
+          description="(по какой температуре управлять котлом)"
+          right={
+            <ParamButton 
+              value={currentSensor === 'water' ? 'Вода' : 'Воздух'} 
+              onClick={() => setOpenedModal('currentSensor')}
+              color={accentColor}
+            />
+          }
+        />
+        
+        <ListItem 
+          title="Котел включен:"
+          right={
+            <ParamButton 
+              value={isOn ? 'Да' : 'Нет'} 
+              onClick={() => setOpenedModal('isOn')}
+              color={accentColor}
+            />
+          }
+        />
+
+        {currentSensor === 'water' ? (
+          <ListItem 
+            title="Контролируемая"
+            description="t°C(вода):"
+            right={
+              <ParamButton 
+                value={`${waterCtrlTemp} °C`} 
+                onClick={() => setOpenedModal('waterCtrlTemp')}
+                color={accentColor}
+              />
+            }
+          />
+        ) : (
+          <ListItem 
+            title="Контролируемая"
+            description="t°C(воздух):"
+            right={
+              <ParamButton 
+                value={`${airCtrlTemp} °C`} 
+                onClick={() => setOpenedModal('airCtrlTemp')}
+                color={accentColor}
+              />
+            }
+          />
+        )}
+
+        <ListItem 
+          title="Гистерезис:"
+          right={
+            <ParamButton 
+              value={`${hysteresis} °C`} 
+              onClick={() => setOpenedModal('hysteresis')}
+              color={accentColor}
+            />
+          }
+        />
+
+        <ListItem 
+          title="Мощность:"
+          right={
+            <ParamButton 
+              value={`${power}`} 
+              onClick={() => setOpenedModal('power')}
+              color={accentColor}
+            />
+          }
+        />
+
+        <SectionHeader title="Текущее состояние" color={accentColor} />
+        
+        <ListItem 
+          title="Температура воздуха:"
+          right={<span className="text-lg font-bold">{airTemp} °C</span>}
+        />
+        
+        <ListItem 
+          title="Температура"
+          description="теплоносителя:"
+          right={<span className="text-lg font-bold">{waterTemp} °C</span>}
+        />
+        
+        <ListItem 
+          title="Включенные"
+          description="тены:"
+          right={<TenBadges activeTens={activeTens} />}
+        />
+        
+        <ListItem 
+          title="Последний online:"
+          right={<span className="text-sm text-right whitespace-pre-line">{formatDateTime(device.onlineAt)}</span>}
+        />
+        
+        <ListItem 
+          title="Версия ПО:"
+          right={<span className="font-medium">{device.curSoft || 'не известно'}</span>}
+        />
+
+        <SensorsList sensors={sensors} accentColor={accentColor} />
+
+        {/* Modals */}
+        <DropdownEditModal
+          open={openedModal === 'currentSensor'}
+          onClose={() => setOpenedModal('')}
+          title="Выбор источника управления"
+          value={currentSensor}
+          options={[
+            { value: 'water', name: 'Вода' },
+            { value: 'air', name: 'Воздух' },
+          ]}
+          onSave={(v) => handleSaveParam('currentSensor', v)}
+        />
+        <BoolEditModal
+          open={openedModal === 'isOn'}
+          onClose={() => setOpenedModal('')}
+          title="Котел включен"
+          value={isOn}
+          onSave={(v) => handleSaveParam('isOn', v)}
+        />
+        <NumberEditModal
+          open={openedModal === 'airCtrlTemp'}
+          onClose={() => setOpenedModal('')}
+          title="Контролируемая температура (воздух)"
+          value={airCtrlTemp}
+          min={5}
+          max={40}
+          onSave={(v) => handleSaveParam('airCtrlTemp', v)}
+        />
+        <NumberEditModal
+          open={openedModal === 'waterCtrlTemp'}
+          onClose={() => setOpenedModal('')}
+          title="Контролируемая температура (вода)"
+          value={waterCtrlTemp}
+          min={5}
+          max={90}
+          onSave={(v) => handleSaveParam('waterCtrlTemp', v)}
+        />
+        <NumberEditModal
+          open={openedModal === 'hysteresis'}
+          onClose={() => setOpenedModal('')}
+          title="Гистерезис"
+          value={hysteresis}
+          min={1}
+          max={9}
+          onSave={(v) => handleSaveParam('hysteresis', v)}
+        />
+        <NumberEditModal
+          open={openedModal === 'power'}
+          onClose={() => setOpenedModal('')}
+          title="Мощность"
+          value={power}
+          min={1}
+          max={3}
+          unit=""
+          onSave={(v) => handleSaveParam('power', v)}
+        />
+      </>
+    );
+  };
+
+  // STEN3 Heater Device Content
+  const renderSten3Heater = () => {
+    const activeTens = params.activeTens?.value || '0,0,0';
+    const waitTime = parseInt(params.waitTime?.value || '0');
+    const workTime = parseInt(params.workTime?.value || '0');
+    const workTemp = parseInt(params.workTemp?.value || '80');
+    const status = params.status?.value !== '0';
+
+    const formatTime = (minutes) => {
+      const h = Math.floor(minutes / 60);
+      const m = minutes % 60;
+      return `${h}:${m < 10 ? '0' + m : m}`;
+    };
+
+    return (
+      <>
+        <SectionHeader title="Настройки" color={accentColor} />
+        
+        <ListItem 
+          title="Каменка включена:"
+          right={
+            <ParamButton 
+              value={status ? 'Да' : 'Нет'} 
+              onClick={() => setOpenedModal('status')}
+              color={accentColor}
+            />
+          }
+        />
+        
+        <ListItem 
+          title="Время ожидания:"
+          right={
+            <ParamButton 
+              value={formatTime(waitTime)} 
+              onClick={() => setOpenedModal('waitTime')}
+              color={accentColor}
+            />
+          }
+        />
+        
+        <ListItem 
+          title="Время работы:"
+          right={
+            <ParamButton 
+              value={formatTime(workTime)} 
+              onClick={() => setOpenedModal('workTime')}
+              color={accentColor}
+            />
+          }
+        />
+
+        <ListItem 
+          title="Контролируемая"
+          description="t°C:"
+          right={
+            <ParamButton 
+              value={`${workTemp} °C`} 
+              onClick={() => setOpenedModal('workTemp')}
+              color={accentColor}
+            />
+          }
+        />
+
+        <SectionHeader title="Текущее состояние" color={accentColor} />
+        
+        <ListItem 
+          title="Температура:"
+          right={<span className="text-lg font-bold">{airTemp} °C</span>}
+        />
+        
+        <ListItem 
+          title="Включенные"
+          description="тены:"
+          right={<TenBadges activeTens={activeTens} />}
+        />
+        
+        <ListItem 
+          title="Последний online:"
+          right={<span className="text-sm text-right whitespace-pre-line">{formatDateTime(device.onlineAt)}</span>}
+        />
+        
+        <ListItem 
+          title="Версия ПО:"
+          right={<span className="font-medium">{device.curSoft || 'не известно'}</span>}
+        />
+
+        <SensorsList sensors={sensors} accentColor={accentColor} />
+
+        {/* Modals */}
+        <BoolEditModal
+          open={openedModal === 'status'}
+          onClose={() => setOpenedModal('')}
+          title="Каменка включена"
+          value={status}
+          onSave={(v) => handleSaveParam('status', v ? '2' : '0')}
+        />
+        <NumberEditModal
+          open={openedModal === 'waitTime'}
+          onClose={() => setOpenedModal('')}
+          title="Время ожидания"
+          value={waitTime}
+          min={0}
+          max={570}
+          step={30}
+          unit="мин"
+          onSave={(v) => handleSaveParam('waitTime', v)}
+        />
+        <NumberEditModal
+          open={openedModal === 'workTime'}
+          onClose={() => setOpenedModal('')}
+          title="Время работы"
+          value={workTime}
+          min={0}
+          max={570}
+          step={30}
+          unit="мин"
+          onSave={(v) => handleSaveParam('workTime', v)}
+        />
+        <NumberEditModal
+          open={openedModal === 'workTemp'}
+          onClose={() => setOpenedModal('')}
+          title="Контролируемая температура"
+          value={workTemp}
+          min={40}
+          max={120}
+          onSave={(v) => handleSaveParam('workTemp', v)}
+        />
+      </>
+    );
+  };
 
   return (
-    <div className="min-h-screen pb-6" style={{ backgroundColor: colors.mainBackground }}>
+    <div className="min-h-screen pb-20" style={{ backgroundColor: colors.mainBackground }}>
       {/* Header */}
       <header className="sticky top-0 z-10" style={{ backgroundColor: accentColor }}>
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
@@ -337,7 +932,6 @@ export default function DevicePage() {
                     {isOnline ? '+' : '-'}
                   </Badge>
                 </div>
-                {device.curSoft && <span>v{device.curSoft}</span>}
               </div>
             </div>
           </div>
@@ -345,257 +939,40 @@ export default function DevicePage() {
             <Button variant="ghost" size="icon" onClick={handleRefresh} className="text-white hover:bg-white/20">
               <RefreshCw className="h-5 w-5" />
             </Button>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={() => {
-                setNewName(deviceName);
-                setEditNameDialog(true);
-              }} 
-              className="text-white hover:bg-white/20"
-            >
-              <Edit className="h-5 w-5" />
-            </Button>
           </div>
         </div>
       </header>
 
       {/* Main content */}
-      <main className="container mx-auto px-4 pt-4">
-        {/* Status Card */}
-        <Card className="mb-4">
-          <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
-            <CardTitle className="text-white text-sm flex items-center gap-2">
-              <Power className="h-4 w-4" />
-              Статус устройства
-            </CardTitle>
-          </CardHeader>
+      <main className="container mx-auto px-4 pt-2">
+        <Card className="mb-4" style={{ backgroundColor: cardBgColor, border: 'none' }}>
           <CardContent className="pt-4">
-            <ParamDisplay 
-              label="Состояние" 
-              value={isOnline ? 'Онлайн' : 'Оффлайн'} 
-              icon={isOnline ? Wifi : WifiOff}
-            />
-            <ParamDisplay 
-              label="Последняя активность" 
-              value={`${formatDate(device.onlineAt)} ${formatTime(device.onlineAt)}`}
-              icon={Clock}
-            />
-            {device.curSoft && (
-              <ParamDisplay label="Прошивка" value={`v${device.curSoft}`} icon={Settings} />
-            )}
-            
-            {/* Device-specific status */}
-            {device.deviceCode === 'yml-tr' && params.boilerContactOn && (
-              <ParamDisplay 
-                label="Нагрев" 
-                value={params.boilerContactOn.value ? 'Включен' : 'Выключен'} 
-                icon={Flame}
-              />
-            )}
-            {device.deviceCode === 'STEN3' && params.isOn && (
-              <ParamDisplay 
-                label="Котел" 
-                value={params.isOn.value === '1' ? 'Включен' : 'Выключен'} 
-                icon={Flame}
-              />
-            )}
+            {renderDeviceContent()}
           </CardContent>
         </Card>
 
-        {/* Temperature Display */}
-        <Card className="mb-4">
-          <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
-            <CardTitle className="text-white text-sm flex items-center gap-2">
-              <Thermometer className="h-4 w-4" />
-              Температура
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <div className="grid grid-cols-2 gap-4">
-              {curAirTemp !== null && (
-                <div className="text-center p-4 rounded-lg" style={{ backgroundColor: colors.devices.purple + '40' }}>
-                  <div className="text-xs text-muted-foreground mb-1">Воздух</div>
-                  <div className="text-3xl font-bold">{curAirTemp.toFixed(1)}</div>
-                  <div className="text-lg">°С</div>
-                </div>
-              )}
-              {curWaterTemp !== null && (
-                <div className="text-center p-4 rounded-lg" style={{ backgroundColor: colors.devices.orange + '40' }}>
-                  <div className="text-xs text-muted-foreground mb-1">Теплоноситель</div>
-                  <div className="text-3xl font-bold">{curWaterTemp.toFixed(1)}</div>
-                  <div className="text-lg">°С</div>
-                </div>
-              )}
-            </div>
-
-            {/* Control temperature */}
-            <div className="mt-4 pt-4 border-t">
-              <div className="text-sm font-medium mb-2">Уставка регулировки</div>
-              {device.deviceCode === 'yml-tr' && (
-                <div className="grid grid-cols-2 gap-4">
-                  {params.curControlTemp && (
-                    <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800">
-                      <div className="text-xs text-muted-foreground">Воздух</div>
-                      <div className="text-2xl font-bold">{params.curControlTemp.value} °С</div>
-                    </div>
-                  )}
-                  {params.curControlTemp2 && (
-                    <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800">
-                      <div className="text-xs text-muted-foreground">Теплоноситель</div>
-                      <div className="text-2xl font-bold">{params.curControlTemp2.value} °С</div>
-                    </div>
-                  )}
-                </div>
-              )}
-              {device.deviceCode === 'STEN3' && (
-                <div className="grid grid-cols-2 gap-4">
-                  {params.airCtrlTemp && (
-                    <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800">
-                      <div className="text-xs text-muted-foreground">Воздух</div>
-                      <div className="text-2xl font-bold">{params.airCtrlTemp.value} °С</div>
-                    </div>
-                  )}
-                  {params.waterCtrlTemp && (
-                    <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800">
-                      <div className="text-xs text-muted-foreground">Теплоноситель</div>
-                      <div className="text-2xl font-bold">{params.waterCtrlTemp.value} °С</div>
-                    </div>
-                  )}
-                </div>
-              )}
-              {device.deviceCode === 'STEN3Heater' && params.workTemp && (
-                <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800">
-                  <div className="text-xs text-muted-foreground">Рабочая температура</div>
-                  <div className="text-2xl font-bold">{params.workTemp.value} °С</div>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* TENs status for STEN3 devices */}
-        {(device.deviceCode === 'STEN3' || device.deviceCode === 'STEN3Heater') && params.activeTens && (
-          <Card className="mb-4">
-            <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
-              <CardTitle className="text-white text-sm flex items-center gap-2">
-                <Flame className="h-4 w-4" />
-                Нагревательные элементы
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-4">
-              <TensStatus activeTens={params.activeTens.value} colors={colors} />
-              
-              {/* Work/Wait time for STEN3Heater */}
-              {device.deviceCode === 'STEN3Heater' && (
-                <div className="mt-4 pt-4 border-t grid grid-cols-2 gap-4">
-                  {params.currentWorkTime && (
-                    <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800">
-                      <div className="text-xs text-muted-foreground">Время работы</div>
-                      <div className="text-xl font-bold">
-                        {Math.floor(parseInt(params.currentWorkTime.value) / 3600)}:
-                        {String(Math.floor((parseInt(params.currentWorkTime.value) % 3600) / 60)).padStart(2, '0')}
-                      </div>
-                    </div>
-                  )}
-                  {params.currentWaitTime && (
-                    <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800">
-                      <div className="text-xs text-muted-foreground">Время ожидания</div>
-                      <div className="text-xl font-bold">
-                        {Math.floor(parseInt(params.currentWaitTime.value) / 3600)}:
-                        {String(Math.floor((parseInt(params.currentWaitTime.value) % 3600) / 60)).padStart(2, '0')}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Sensors */}
-        {sensors.length > 0 && (
-          <Card className="mb-4">
-            <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
-              <CardTitle className="text-white text-sm flex items-center gap-2">
-                <Thermometer className="h-4 w-4" />
-                Датчики ({sensors.length})
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-4">
-              {sensors.map((sensor) => (
-                <SensorCard key={sensor.num} sensor={sensor} accentColor={accentColor} />
-              ))}
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Schedule status */}
-        {device.existSchedule !== undefined && (
-          <Card className="mb-4">
-            <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
-              <CardTitle className="text-white text-sm flex items-center gap-2">
-                <Clock className="h-4 w-4" />
-                Расписание
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-4">
-              <div className="flex items-center justify-between">
-                <span>Использование расписания</span>
-                <Badge variant={device.existSchedule ? "success" : "secondary"}>
-                  {device.existSchedule ? 'Включено' : 'Выключено'}
-                </Badge>
-              </div>
-              <p className="text-xs text-muted-foreground mt-2">
-                Для редактирования расписания используйте мобильное приложение.
-              </p>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Web version notice */}
-        <Card className="border-0" style={{ backgroundColor: colors.services.info }}>
-          <CardHeader className="py-3 rounded-t" style={{ backgroundColor: colors.services.info2 }}>
-            <CardTitle className="text-white text-sm">Ограничения веб-версии</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-4 text-sm" style={{ color: '#0B344E' }}>
-            <p>
-              Веб-версия позволяет <strong>просматривать</strong> данные устройств.
-            </p>
-            <p className="mt-2">
-              Для <strong>управления</strong> (изменение уставок, расписания) используйте мобильное приложение.
-            </p>
-          </CardContent>
-        </Card>
+        {/* Action buttons */}
+        <div className="fixed bottom-4 right-4 flex flex-col gap-2">
+          <Button 
+            className="rounded-full shadow-lg"
+            style={{ backgroundColor: colors.services.success2 }}
+            onClick={() => toaster.info('Графики', 'Функция в разработке')}
+          >
+            <BarChart3 className="h-5 w-5 mr-2" />
+            История температур
+          </Button>
+          {device.deviceCode === 'yml-tr' && (
+            <Button 
+              className="rounded-full shadow-lg"
+              style={{ backgroundColor: colors.services.success2 }}
+              onClick={() => toaster.info('Расписание', 'Функция в разработке')}
+            >
+              <Calendar className="h-5 w-5 mr-2" />
+              Суточное расписание
+            </Button>
+          )}
+        </div>
       </main>
-
-      {/* Edit Name Dialog */}
-      <Dialog open={editNameDialog} onOpenChange={setEditNameDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Изменить название</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="deviceName">Название устройства</Label>
-              <Input
-                id="deviceName"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                placeholder="Введите название"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditNameDialog(false)}>
-              Отмена
-            </Button>
-            <Button onClick={handleSaveName} disabled={saving}>
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Сохранить'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
