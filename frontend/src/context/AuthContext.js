@@ -8,16 +8,24 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     // Check for saved auth on mount
-    const savedAuth = localStorage.getItem('authKey');
-    const savedEmail = localStorage.getItem('userEmail');
-    const savedName = localStorage.getItem('userName');
+    const loadSavedAuth = () => {
+      const savedAuth = localStorage.getItem('authKey');
+      const savedEmail = localStorage.getItem('userEmail');
+      const savedName = localStorage.getItem('userName');
+      
+      if (savedAuth && savedEmail) {
+        return {
+          email: savedEmail,
+          name: savedName || '',
+          authKey: savedAuth,
+        };
+      }
+      return null;
+    };
     
-    if (savedAuth && savedEmail) {
-      setUser({
-        email: savedEmail,
-        name: savedName || '',
-        authKey: savedAuth,
-      });
+    const savedUser = loadSavedAuth();
+    if (savedUser) {
+      setUser(savedUser);
     }
     setIsLoading(false);
   }, []);
