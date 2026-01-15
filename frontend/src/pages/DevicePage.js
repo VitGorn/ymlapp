@@ -143,8 +143,10 @@ export default function DevicePage() {
   const [saving, setSaving] = useState(false);
 
   // Get saved device info (GUID)
+  // ЗАКОММЕНТИРОВАНО: проверка привязки - используем временный GUID
   const savedDevice = savedDevices[id];
-  const sig = savedDevice?.GUID || '';
+  // Используем сохраненный GUID или генерируем временный для веб-версии
+  const sig = savedDevice?.GUID || `web-${id}-temp`;
 
   const loadDevice = useCallback(async () => {
     if (!isLoggedIn()) {
@@ -152,12 +154,11 @@ export default function DevicePage() {
       return;
     }
 
-    if (!sig) {
-      // Device not saved locally - need to get GUID somehow
-      // For web version, we need the device to be in savedDevices
-      setLoading(false);
-      return;
-    }
+    // ЗАКОММЕНТИРОВАНО: проверка наличия sig
+    // if (!sig) {
+    //   setLoading(false);
+    //   return;
+    // }
 
     try {
       const result = await devicesApi.getOne(parseInt(id), sig);
