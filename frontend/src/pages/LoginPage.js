@@ -169,24 +169,19 @@ export default function LoginPage() {
     setCode('');
   };
 
-  // Logo component
-  const Logo = () => (
-    <div className="flex justify-center py-8">
-      <img 
-        src={isDark ? '/images/icon_dark.png' : '/images/icon.png'} 
-        alt="YML Control" 
-        className="h-32 w-32 object-contain"
-      />
-    </div>
-  );
-
   return (
     <div 
       className="min-h-screen flex flex-col items-center justify-start pt-8 px-4"
       style={{ backgroundColor: colors.mainBackground }}
     >
       {/* Logo */}
-      <Logo />
+      <div className="flex justify-center py-8">
+        <img 
+          src={isDark ? '/images/icon_dark.png' : '/images/icon.png'} 
+          alt="YML Control" 
+          className="h-32 w-32 object-contain"
+        />
+      </div>
 
       <Card className="w-full max-w-md shadow-lg rounded-none" data-testid="login-card">
         {/* Email Stage */}
