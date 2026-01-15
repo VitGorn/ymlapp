@@ -1,0 +1,433 @@
+import React, { useContext, useState } from 'react'
+import {
+    Button,
+    Card,
+    FAB,
+    List,
+    Portal,
+    Text,
+    useTheme,
+} from 'react-native-paper'
+
+//yml-c components
+import { IAppTheme } from '@/components/theme'
+import {
+    IApiBadResponse,
+    IApiGoodResponse,
+    IClientDevice,
+    TCbVoid,
+} from '@/components/types'
+import BoolControlParamModal from '@/components/modules/Device/blocks/BoolControlParamModal'
+import NumberControlParamModal from '@/components/modules/Device/blocks/NumberControlParamModal'
+import SensorHelper from '@/components/services/sensors/SensorHelper'
+import SensorsList from '@/components/modules/Sensors/SensorsList'
+import DropdownModal from '@/components/modules/Device/blocks/DropdownModal'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
+import HourMinuteControlParamModal
+    from '@/components/modules/Device/blocks/HourMinuteControlParamModal'
+
+const ytrSensorTypes: { value: "air" | "water", name: string }[] = [
+    {value: 'water', name: 'Вода'},
+    {value: 'air', name: 'Воздух'},
+]
+
+interface IProps {
+    id: number
+    guid: string
+    inLoadDevice: boolean
+    device: IClientDevice | null
+    onNeedUpdateDevice: TCbVoid
+    onSelectSchedule: TCbVoid
+    onSelectCharts: TCbVoid
+    isFocused: boolean
+}
+
+export default function YmlTr(props: IProps)  {
+    const ctx = useContext(YmlAppContext)!
+    const {YmlStyles, colors} = useTheme<IAppTheme>()
+    const cardStyles = YmlStyles.ymlTrCard2
+
+    const [openedModal, setOpenedModal] = useState<string>('')
+    const [openFab, setOpenFab] = useState<boolean>(false);
+
+    const onFabStateChange = (open: boolean) => {
+        setOpenFab(open)
+    }
+
+    const hideModal = () => {
+        setOpenedModal('')
+    }
+
+    const openModal = (name: string) => {
+        setOpenedModal(name)
+    }
+
+    const saveUseSchedule = (value: boolean) => {
+        setOpenedModal('')
+        ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
+
+        ctx.webApi.saveUseSchedule(props.id, props.guid, value ? '1' : '0').then(afterSaveControlParam)
+    }
+
+    const saveBoolControlParam = (param: string, value: boolean) => {
+        setOpenedModal('')
+        ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
+
+        ctx.webApi.saveControlParam(props.id, props.guid, param, value ? '1' : '0').then(afterSaveControlParam)
+    }
+
+    const saveNumberControlParam = (param: string, value: number) => {
+        setOpenedModal('')
+        ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
+
+        ctx.webApi.saveControlParam(props.id, props.guid, param, value.toString())
+                .then(afterSaveControlParam)
+    }
+
+    const saveStringControlParam = (param: string, value: string) => {
+        setOpenedModal('')
+        ctx.toaster.send('info', 'Сохраняем...', 'Отправляем настройку на сервер')
+
+        if (param === 'currentSensor') {
+            saveUseSchedule(false)
+        }
+
+        ctx.webApi.saveControlParam(props.id, props.guid, param, value).then(afterSaveControlParam)
+    }
+
+    const afterSaveControlParam = (data: IApiGoodResponse | IApiBadResponse) => {
+        if (data.ok === 0) {
+            ctx.toaster.send(
+                'danger',
+                'Ошибка при сохранении параметра',
+                data.error
+                    ? data.error
+                    : 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку',
+            )
+            return
+        }
+
+        ctx.toaster.send(
+            'success',
+            'Сохранение завершено',
+            'Обновляем устройство'
+        )
+        props.onNeedUpdateDevice()
+    }
+
+    if (!props.device) {
+        return (
+            <Card style={YmlStyles.card.info.body} mode="contained">
+                <Card.Title
+                    title="Устройство еще не загружено"
+                    style={YmlStyles.card.info.title}
+                    titleStyle={YmlStyles.card.info.titleText}
+                />
+            </Card>
+        )
+    }
+
+    const onlineDate = new Date(props.device.onlineAt*1000)
+
+    const currentSensor = props.device!.params.currentSensor?.value as "air" | "water"
+    const curControlTemp = Math.floor(Number(props.device!.params.curControlTemp!.value)* 10) / 10
+    const curControlTemp2 = Math.floor(Number(props.device!.params.curControlTemp2?.value) * 10) / 10
+    const hysteresis = Math.floor(Number(props.device!.params.hysteresis?.value) * 10) / 10
+    const manualOff = props.device!.params.manualOff.value === '1'
+    const tempNoty = props.device.tempNoty
+    const boilerContactOn = props.device.params.boilerContactOn.value
+    //const boilerContactOn = props.device.params.boilerContactOn?.value === '1'
+    const useSchedule = props.device.existSchedule
+
+    const lastOnline = props.device.onlineAt ? onlineDate.toLocaleDateString() + '\n' +  onlineDate.toLocaleTimeString(): '---'
+    const currentVersion = props.device.curSoft ? props.device.curSoft : 'не известно'
+
+    let waterTemp = 0
+    const waterSensor = SensorHelper.getSensorForRole(props.device.sensors, 'water1')
+    if (waterSensor !== null) {
+        waterTemp = Math.floor(Number(waterSensor.value1) * 10) / 10
+    }
+
+    let airTemp = 0
+    const airSensor = SensorHelper.getSensorForRole(props.device.sensors, 'air1')
+    if (airSensor !== null) {
+        airTemp = Math.floor(Number(airSensor.value1) * 10) / 10
+    }
+
+    return (
+        <>
+            <Card style={{...cardStyles.card, marginBottom: 20}} mode="elevated">
+                <Card.Content>
+                    <List.Section style={{marginTop:0}}>
+                        <List.Subheader style={cardStyles.subHead}>Настройки</List.Subheader>
+                        <List.Item
+                            title="Источник управления:"
+                            description="(по какой температуре управлять котлом)"
+                            titleStyle={cardStyles.bodyText}
+                            descriptionStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Button
+                                    mode="outlined"
+                                    onPress={() => openModal('currentSensor')}
+                                    compact={true}
+                                    textColor={cardStyles.button.color}
+                                    style={cardStyles.button}
+                                >
+                                    {currentSensor === "water" ? 'Вода' : 'Воздух'}
+                                </Button>
+                            ) }}
+                        />
+                        <List.Item
+                            title="Отключить котел:"
+                            titleStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Button
+                                    mode="outlined"
+                                    onPress={() => openModal('manualOff')}
+                                    textColor={cardStyles.button.color}
+                                    style={cardStyles.button}
+                                >
+                                    {manualOff ? 'Да' : 'Нет'}
+                                </Button>
+                            ) }}
+                        />
+                        <List.Item
+                            title="Уведомлять о низкой"
+                            description="комнатной температуре:"
+                            titleStyle={cardStyles.bodyText}
+                            descriptionStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Button
+                                    mode="outlined"
+                                    onPress={() => openModal('tempNoty')}
+                                    textColor={cardStyles.button.color}
+                                    style={cardStyles.button}
+
+                                >
+                                    {tempNoty ? 'Да' : 'Нет'}
+                                </Button>
+                            ) }}
+                        />
+                        {currentSensor === "water" && <List.Item
+                            title="Контролируемая"
+                            description="t°C(вода):"
+                            titleStyle={cardStyles.bodyText}
+                            descriptionStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Button
+                                    mode="outlined"
+                                    onPress={() => openModal('curControlTemp2')}
+                                    textColor={cardStyles.button.color}
+                                    style={cardStyles.button}
+                                >
+                                    {curControlTemp2} °C
+                                </Button>
+                            )}}
+                        />}
+                        {currentSensor === "air" && <List.Item
+                            title="Контролируемая"
+                            description="t°C(воздух):"
+                            titleStyle={cardStyles.bodyText}
+                            descriptionStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Button
+                                    mode="outlined"
+                                    onPress={() => openModal('curControlTemp')}
+                                    textColor={cardStyles.button.color}
+                                    style={cardStyles.button}
+                                >
+                                    {curControlTemp} °C
+                                </Button>
+                            )}}
+                        />}
+                        <List.Item
+                            title="Гистерезис:"
+                            titleStyle={cardStyles.bodyText}
+                            descriptionStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Button
+                                    mode="outlined"
+                                    onPress={() => openModal('hysteresis')}
+                                    textColor={cardStyles.button.color}
+                                    style={cardStyles.button}
+                                >
+                                    {hysteresis} °C
+                                </Button>
+                            ) }}
+                        />
+
+                        <List.Item
+                            title="Использовать"
+                            description="суточное расписание:"
+                            titleStyle={cardStyles.bodyText}
+                            descriptionStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Button
+                                    mode="outlined"
+                                    onPress={() => openModal('useSchedule')}
+                                    textColor={cardStyles.button.color}
+                                    style={cardStyles.button}
+                                >
+                                    {useSchedule ? 'Да' : 'Нет'}
+                                </Button>
+                            )}}
+                        />
+
+                        <List.Subheader style={cardStyles.subHead}>Текущее состояние</List.Subheader>
+                        <List.Item
+                            title="Температура воздуха:"
+                            titleStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Text variant="bodyLarge" style={cardStyles.bodyText}>{airTemp} °C</Text>
+                            ) }}
+                        />
+                        <List.Item
+                            title="Температура"
+                            description="теплоносителя:"
+                            titleStyle={cardStyles.bodyText}
+                            descriptionStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Text variant="bodyLarge" style={cardStyles.bodyText}>{waterTemp} °C</Text>
+                            ) }}
+                        />
+                        <List.Item
+                            title="Нагрев включено:"
+                            titleStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Text variant="bodyLarge" style={cardStyles.bodyText}>{boilerContactOn ? 'Да' : 'Нет'}</Text>
+                            ) }}
+                        />
+                        <List.Item
+                            title="Последний online:"
+                            titleStyle={cardStyles.bodyText}
+                            right={() => {return (
+                                <Text variant="bodyMedium" style={{...cardStyles.bodyText, textAlign: 'right'}}>{lastOnline}</Text>
+                            )}}
+                        />
+                        <List.Item
+                            title="Версия ПО:"
+                            titleStyle={cardStyles.bodyText}
+                            right={() => {return (
+                                <Text variant="titleMedium" style={cardStyles.bodyText}>{currentVersion}</Text>
+                            )}}
+                        />
+
+                        <SensorsList
+                            id={props.id}
+                            guid={props.guid}
+                            device={props.device}
+                            styleSubHead={cardStyles.subHead}
+                            styleText={cardStyles.bodyText}
+                            onNeedUpdateDevice={props.onNeedUpdateDevice}
+                        />
+                    </List.Section>
+                </Card.Content>
+            </Card>
+            <Portal>
+                <FAB.Group
+                    open={openFab}
+                    visible={props.isFocused}
+                    icon={'plus'}
+                    color={colors.successText}
+                    fabStyle={{backgroundColor:colors.success, borderColor: colors.successBorder,}}
+                    label={"Доп. настройки"}
+                    actions={[
+                        {
+                            icon: 'chart-box-outline',
+                            label: 'История температур',
+                            color: colors.successText,
+                            labelTextColor: colors.successText,
+                            onPress: () => props.onSelectCharts(),
+                        },
+                        {
+                            icon: 'calendar',
+                            label: 'Суточное расписание',
+                            color: colors.successText,
+                            labelTextColor: colors.successText,
+                            onPress: () => props.onSelectSchedule(),
+                        }
+                    ]}
+                    onStateChange={(state: {open: boolean}) => {onFabStateChange(state.open)}}
+                    onPress={() => {
+                        if (openFab) {
+                            onFabStateChange(false)
+                            // do something if the speed dial is open
+                        }
+                    }}
+                />
+                <DropdownModal
+                    visible={openedModal === 'currentSensor'}
+                    onDismiss={hideModal}
+                    title={"Выбор источника управления"}
+                    value={currentSensor}
+                    values={ytrSensorTypes}
+                    onSave={(sensor: "air" | "water") => {saveStringControlParam('currentSensor', sensor)}}
+                />
+                <BoolControlParamModal
+                    title={"Отключить котел"}
+                    value={manualOff}
+                    visible={openedModal === 'manualOff'}
+                    onDismiss={hideModal}
+                    onSave={(value: boolean) => {saveBoolControlParam('manualOff', value)}}
+                />
+                <BoolControlParamModal
+                    title={"Уведомлять о низкой комнатной температуре"}
+                    value={tempNoty}
+                    visible={openedModal === 'tempNoty'}
+                    onDismiss={hideModal}
+                    onSave={(value: boolean) => {saveBoolControlParam('tempNoty', value)}}
+                />
+                <BoolControlParamModal
+                    title={"Использовать суточное расписание"}
+                    value={useSchedule}
+                    visible={openedModal === 'useSchedule'}
+                    onDismiss={hideModal}
+                    onSave={(value: boolean) => {saveUseSchedule(value)}}
+                />
+                <NumberControlParamModal
+                    title={"Контролируемая температура(воздух)"}
+                    value={curControlTemp}
+                    max={40}
+                    min={5}
+                    step={0.5}
+                    valueType={"float"}
+                    visible={openedModal === 'curControlTemp'}
+                    onDismiss={hideModal}
+                    onSave={(value: number) => {saveNumberControlParam('curControlTemp', value)}}
+                />
+                <NumberControlParamModal
+                    title={"Контролируемая температура(теплоноситель)"}
+                    value={curControlTemp2}
+                    max={85}
+                    min={5}
+                    step={0.5}
+                    valueType={"float"}
+                    visible={openedModal === 'curControlTemp2'}
+                    onDismiss={hideModal}
+                    onSave={(value: number) => {saveNumberControlParam('curControlTemp2', value)}}
+                />
+                <NumberControlParamModal
+                    title={"Гистерезис"}
+                    value={hysteresis}
+                    max={9}
+                    min={0.5}
+                    step={0.5}
+                    valueType={"float"}
+                    visible={openedModal === 'hysteresis'}
+                    onDismiss={hideModal}
+                    onSave={(value: number) => {saveNumberControlParam('hysteresis', value)}}
+                />
+                {/*<HourMinuteControlParamModal*/}
+                {/*   title={"Гистерезис"}*/}
+                {/*    value={hysteresis}*/}
+                {/*    max={270}*/}
+                {/*    min={0}*/}
+                {/*    step={30}*/}
+                {/*    visible={openedModal === 'hysteresis'}*/}
+                 {/*   onDismiss={hideModal}*/}
+                 {/*   onSave={(value: number) => {saveNumberControlParam('hysteresis', value)}}*/}
+                {/*/>*/}
+            </Portal>
+        </>
+    )
+}
