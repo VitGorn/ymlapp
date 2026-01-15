@@ -43,10 +43,19 @@ function getDeviceTypeName(deviceCode) {
 }
 
 function DeviceCard({ device, savedDevice, onSelect, colors }) {
-  // Use useMemo to avoid impure Date.now() in render
-  const isOnline = React.useMemo(() => {
-    return device.onlineAt && (Date.now() / 1000 - device.onlineAt) < 120;
+  // Check if device is online (updated less than 2 minutes ago)
+  const [isOnline, setIsOnline] = React.useState(false);
+  
+  React.useEffect(() => {
+    const checkOnline = () => {
+      const nowSec = Math.floor(Date.now() / 1000);
+      setIsOnline(device.onlineAt && (nowSec - device.onlineAt) < 120);
+    };
+    checkOnline();
+    const interval = setInterval(checkOnline, 30000);
+    return () => clearInterval(interval);
   }, [device.onlineAt]);
+  
   const deviceName = device.nameFromUser || device.nameFromDeviceType;
   
   // Get card colors based on device type
