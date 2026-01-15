@@ -5,13 +5,15 @@ import {
     Text,
     useTheme,
 } from 'react-native-paper'
-import { View } from 'react-native'
+import { View, Platform } from 'react-native'
 
 //yml-c components
 import { IClientDevice, IAttachedDevice, TCbSelectDevice } from '@/components/types'
 import { IAppTheme } from '@/components/theme'
 import DeviceValue50 from '@/components/modules/Devices/Elements/DeviceValue50'
 import SensorHelper from '@/components/services/sensors/SensorHelper'
+
+const isWeb = Platform.OS === 'web'
 
 
 interface IProps {
