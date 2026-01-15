@@ -954,7 +954,7 @@ export default function DevicePage() {
 
       {/* Main content */}
       <main className="container mx-auto px-4 pt-2">
-        <Card className="mb-4" style={{ backgroundColor: cardBgColor, border: 'none' }}>
+        <Card className="mb-4 rounded-none" style={{ backgroundColor: cardBgColor, border: 'none' }}>
           <CardContent className="pt-4">
             {renderDeviceContent()}
           </CardContent>
