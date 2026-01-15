@@ -3,7 +3,7 @@ import {
     Card,
     useTheme
 } from 'react-native-paper';
-import {ScrollView} from 'react-native';
+import {ScrollView, Platform} from 'react-native';
 
 //yml-c components
 import { IAppTheme } from '@/components/theme'
@@ -22,6 +22,8 @@ import Sten3HeaterBlock from '@/components/modules/Devices/Sten3HeaterBlock'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
 import { SETTINGS_MODE_ACTION_ADD_DEVICE } from '@/components/consts'
 import { useRouter } from 'expo-router'
+
+const isWeb = Platform.OS === 'web'
 
 export default function DevicesList()  {
     const ctx = useContext(YmlAppContext)!
