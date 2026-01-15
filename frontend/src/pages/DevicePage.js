@@ -95,6 +95,7 @@ function ParamButton({ value, onClick, color }) {
       variant="outline" 
       size="sm"
       onClick={onClick}
+      className="rounded-none"
       style={{ borderColor: color, color: color, minWidth: '80px' }}
     >
       {value}

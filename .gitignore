@@ -38,3 +38,4 @@ yarn-error.*
 
 app-example
 frontend/node_modules/.cache/default-development/9.pack
+frontend/node_modules/.cache/default-development/8.pack
