@@ -353,7 +353,7 @@ export default function DeviceSchedulePage() {
           </DialogHeader>
           <div className="py-4 space-y-3 text-sm">
             <p><strong>1.</strong> Выберите нужные часы/дни (клетки расписания с температурой)</p>
-            <p><strong>2.</strong> Нажмите "Установить", укажите необходимую температуру</p>
+            <p><strong>2.</strong> Нажмите «Установить», укажите необходимую температуру</p>
             <p><strong>3.</strong> Повторяйте пункты 1 и 2 пока не будет настроено все расписание</p>
             
             <p className="font-bold mt-4">Выбор клеток:</p>
