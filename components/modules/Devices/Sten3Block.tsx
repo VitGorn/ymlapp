@@ -145,7 +145,7 @@ export default function Sten3Block(props: IProps)  {
                 subtitleStyle={{color:colors.error, fontSize: 12}}
                 titleVariant="titleLarge"
                 title={props.device.nameFromUser ? props.device.nameFromUser : props.device.nameFromDeviceType}
-                subtitle={props.savedDevice ? '' : 'требуется активация на данном устройстве'}
+                subtitle={isWeb ? '' : (props.savedDevice ? '' : 'требуется активация на данном устройстве')}
             />
             <Card.Content style={cardStyles.content}>
                 {getTempsItems()}
