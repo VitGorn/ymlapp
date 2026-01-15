@@ -7,6 +7,8 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import LoginPage from '@/pages/LoginPage';
 import DevicesPage from '@/pages/DevicesPage';
 import DevicePage from '@/pages/DevicePage';
+import DeviceChartsPage from '@/pages/DeviceChartsPage';
+import DeviceSchedulePage from '@/pages/DeviceSchedulePage';
 import '@/App.css';
 
 // Protected route wrapper
