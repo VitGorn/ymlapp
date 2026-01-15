@@ -7,6 +7,7 @@ import { devicesApi } from '@/lib/api';
 import toaster from '@/components/ui/toaster-service';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,130 +15,307 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { Loader2, LogOut, Settings, RefreshCw, Moon, Sun, Wifi, WifiOff, Thermometer, Flame, Cpu } from 'lucide-react';
+import { Loader2, LogOut, Settings, RefreshCw, Moon, Sun, Wifi, WifiOff, Thermometer, Flame, Cpu, Droplets } from 'lucide-react';
 
-function getDeviceIcon(deviceCode) {
-  switch (deviceCode) {
-    case 'yml-tr':
-      return <Thermometer className="h-6 w-6" />;
-    case 'STEN3':
-      return <Cpu className="h-6 w-6" />;
-    case 'STEN3Heater':
-      return <Flame className="h-6 w-6" />;
-    default:
-      return <Thermometer className="h-6 w-6" />;
-  }
+// Helper to get sensor value by role
+function getSensorValue(sensors, role) {
+  if (!sensors) return null;
+  const sensor = sensors.find(s => s.role === role && s.deleted !== 1);
+  return sensor ? parseFloat(sensor.value1) : null;
 }
 
-function getDeviceTypeName(deviceCode) {
-  switch (deviceCode) {
-    case 'yml-tr':
-      return 'YML-TR Терморегулятор';
-    case 'STEN3':
-      return 'STEN3 Контроллер';
-    case 'STEN3Heater':
-      return 'STEN3 Обогреватель';
-    default:
-      return deviceCode;
-  }
-}
-
-function DeviceCard({ device, savedDevice, onSelect, colors }) {
-  // Check if device is online (updated less than 2 minutes ago)
+// YML-TR Device Card (Терморегулятор)
+function YmlTrCard({ device, onSelect, colors }) {
   const [isOnline, setIsOnline] = React.useState(false);
   
   React.useEffect(() => {
     const checkOnline = () => {
       const nowSec = Math.floor(Date.now() / 1000);
-      setIsOnline(device.onlineAt && (nowSec - device.onlineAt) < 120);
+      setIsOnline(device.onlineAt && (nowSec - device.onlineAt) < 150);
     };
     checkOnline();
     const interval = setInterval(checkOnline, 30000);
     return () => clearInterval(interval);
   }, [device.onlineAt]);
-  
+
   const deviceName = device.nameFromUser || device.nameFromDeviceType;
+  const params = device.params || {};
   
-  // Get card colors based on device type
-  let cardBg, cardAccent;
-  switch (device.deviceCode) {
-    case 'yml-tr':
-      cardBg = colors.devices.purple;
-      cardAccent = colors.devices.purple2;
-      break;
-    case 'STEN3':
-      cardBg = colors.devices.orange;
-      cardAccent = colors.devices.orange2;
-      break;
-    case 'STEN3Heater':
-      cardBg = colors.devices.violet;
-      cardAccent = colors.devices.violet2;
-      break;
-    default:
-      cardBg = colors.devices.green;
-      cardAccent = colors.devices.green2;
+  // Get temperatures
+  const curWaterTemp = getSensorValue(device.sensors, 'water1') || 0;
+  const curAirTemp = getSensorValue(device.sensors, 'air1') || 0;
+  const isWaterMode = params.currentSensor?.value === 'water';
+  const controlTemp = isWaterMode 
+    ? (params.curControlTemp2?.value || '-') 
+    : (params.curControlTemp?.value || '-');
+  const boilerOn = params.boilerContactOn?.value;
+
+  return (
+    <Card 
+      className="cursor-pointer hover:shadow-lg transition-shadow mb-4 border-0"
+      style={{ backgroundColor: colors.devices.purple }}
+      onClick={() => onSelect(device.id)}
+      data-testid={`device-card-${device.id}`}
+    >
+      <CardHeader className="py-3 rounded-t" style={{ backgroundColor: colors.devices.purple2 }}>
+        <CardTitle className="flex items-center gap-3 text-white text-lg">
+          <Thermometer className="h-5 w-5" />
+          <span>{deviceName}</span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 pb-2">
+        {/* Primary sensor section */}
+        <div className="mb-3">
+          <div className="text-sm font-medium border-b pb-1 mb-2" style={{ borderColor: colors.devices.purple2, color: colors.devices.purple2 }}>
+            {isWaterMode ? 'Теплоноситель' : 'Воздух'}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="text-sm" style={{ color: '#0B344E' }}>
+              <span className="text-xs text-gray-600">температура</span>
+              <div className="text-xl font-bold">{isWaterMode ? curWaterTemp.toFixed(1) : curAirTemp.toFixed(1)} °С</div>
+            </div>
+            <div className="text-sm" style={{ color: '#0B344E' }}>
+              <span className="text-xs text-gray-600">регулировка</span>
+              <div className="text-xl font-bold">{controlTemp} °С</div>
+            </div>
+          </div>
+        </div>
+        
+        {/* Secondary sensor section */}
+        <div className="mb-2">
+          <div className="text-sm font-medium border-b pb-1 mb-2" style={{ borderColor: colors.devices.purple2, color: colors.devices.purple2 }}>
+            {isWaterMode ? 'Воздух' : 'Теплоноситель'}
+          </div>
+          <div className="text-sm" style={{ color: '#0B344E' }}>
+            <span className="text-xs text-gray-600">температура</span>
+            <div className="text-xl font-bold">{isWaterMode ? curAirTemp.toFixed(1) : curWaterTemp.toFixed(1)} °С</div>
+          </div>
+        </div>
+      </CardContent>
+      
+      {/* Footer */}
+      <div className="px-4 py-2 rounded-b flex items-center gap-3" style={{ backgroundColor: colors.devices.purple2 }}>
+        <span className="text-white text-sm">Online:</span>
+        <Badge variant={isOnline ? "success" : "destructive"} className="text-xs">
+          {isOnline ? '+' : '-'}
+        </Badge>
+        <span className="text-white text-sm ml-2">Нагрев:</span>
+        <span className="text-white text-sm font-bold">{boilerOn ? 'Вкл' : 'Выкл'}</span>
+      </div>
+    </Card>
+  );
+}
+
+// STEN3 Device Card (Контроллер котла)
+function Sten3Card({ device, onSelect, colors }) {
+  const [isOnline, setIsOnline] = React.useState(false);
+  
+  React.useEffect(() => {
+    const checkOnline = () => {
+      const nowSec = Math.floor(Date.now() / 1000);
+      setIsOnline(device.onlineAt && (nowSec - device.onlineAt) < 150);
+    };
+    checkOnline();
+    const interval = setInterval(checkOnline, 30000);
+    return () => clearInterval(interval);
+  }, [device.onlineAt]);
+
+  const deviceName = device.nameFromUser || device.nameFromDeviceType;
+  const params = device.params || {};
+  
+  // Get temperatures
+  const curWaterTemp = getSensorValue(device.sensors, 'water1') || 0;
+  const curAirTemp = getSensorValue(device.sensors, 'air1') || 0;
+  const isWaterMode = params.currentSensor?.value === 'water';
+  const controlTemp = isWaterMode 
+    ? (params.waterCtrlTemp?.value || '-') 
+    : (params.airCtrlTemp?.value || '-');
+  const isOn = params.isOn?.value === '1';
+  
+  // Active TENs
+  const activeTens = (params.activeTens?.value || '0,0,0').split(',');
+
+  return (
+    <Card 
+      className="cursor-pointer hover:shadow-lg transition-shadow mb-4 border-0"
+      style={{ backgroundColor: colors.devices.orange }}
+      onClick={() => onSelect(device.id)}
+      data-testid={`device-card-${device.id}`}
+    >
+      <CardHeader className="py-3 rounded-t" style={{ backgroundColor: colors.devices.orange2 }}>
+        <CardTitle className="flex items-center gap-3 text-white text-lg">
+          <Cpu className="h-5 w-5" />
+          <span>{deviceName}</span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 pb-2">
+        {/* Primary sensor section */}
+        <div className="mb-3">
+          <div className="text-sm font-medium border-b pb-1 mb-2" style={{ borderColor: colors.devices.orange2, color: colors.devices.orange2 }}>
+            {isWaterMode ? 'Теплоноситель' : 'Воздух'}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="text-sm" style={{ color: '#0B344E' }}>
+              <span className="text-xs text-gray-600">температура</span>
+              <div className="text-xl font-bold">{isWaterMode ? curWaterTemp : curAirTemp} °С</div>
+            </div>
+            <div className="text-sm" style={{ color: '#0B344E' }}>
+              <span className="text-xs text-gray-600">регулировка</span>
+              <div className="text-xl font-bold">{controlTemp} °С</div>
+            </div>
+          </div>
+        </div>
+        
+        {/* Secondary info */}
+        <div className="grid grid-cols-2 gap-4 mb-2">
+          <div className="text-sm" style={{ color: '#0B344E' }}>
+            <span className="text-xs text-gray-600">Температура {isWaterMode ? 'воздуха' : 'теплоносителя'}:</span>
+            <div className="text-lg font-bold">{isWaterMode ? curAirTemp : curWaterTemp} °С</div>
+          </div>
+          <div className="text-sm" style={{ color: '#0B344E' }}>
+            <div className="text-lg font-bold mb-1">ТЭНы:</div>
+            <div className="flex gap-1">
+              {activeTens.map((state, i) => (
+                <Badge 
+                  key={i} 
+                  className="w-6 h-6 flex items-center justify-center text-xs"
+                  style={{ 
+                    backgroundColor: state === '1' ? colors.services.success : colors.services.danger,
+                    color: '#fff'
+                  }}
+                >
+                  {i + 1}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        </div>
+      </CardContent>
+      
+      {/* Footer */}
+      <div className="px-4 py-2 rounded-b flex items-center gap-3" style={{ backgroundColor: colors.devices.orange2 }}>
+        <span className="text-white text-sm">Online:</span>
+        <Badge variant={isOnline ? "success" : "destructive"} className="text-xs">
+          {isOnline ? '+' : '-'}
+        </Badge>
+        <span className="text-white text-sm ml-2">Котел:</span>
+        <span className="text-white text-sm font-bold">{isOn ? 'Вкл' : 'Выкл'}</span>
+      </div>
+    </Card>
+  );
+}
+
+// STEN3 Heater Device Card (Обогреватель)
+function Sten3HeaterCard({ device, onSelect, colors }) {
+  const [isOnline, setIsOnline] = React.useState(false);
+  
+  React.useEffect(() => {
+    const checkOnline = () => {
+      const nowSec = Math.floor(Date.now() / 1000);
+      setIsOnline(device.onlineAt && (nowSec - device.onlineAt) < 150);
+    };
+    checkOnline();
+    const interval = setInterval(checkOnline, 30000);
+    return () => clearInterval(interval);
+  }, [device.onlineAt]);
+
+  const deviceName = device.nameFromUser || device.nameFromDeviceType;
+  const params = device.params || {};
+  
+  // Get temperatures
+  const curAirTemp = getSensorValue(device.sensors, 'air1') || 0;
+  const workTemp = params.workTemp?.value || '-';
+  
+  // Active TENs
+  const activeTens = (params.activeTens?.value || '0,0,0').split(',');
+  
+  // Status and times
+  const status = parseInt(params.status?.value || '0');
+  let currentWaitTime = parseInt(params.currentWaitTime?.value || '0') / 60;
+  let currentWorkTime = parseInt(params.currentWorkTime?.value || '0') / 60;
+  
+  const formatTime = (minutes) => {
+    const h = Math.floor(minutes / 60);
+    const m = Math.floor(minutes % 60);
+    return `${h}:${m < 10 ? '0' + m : m}`;
+  };
+
+  let statusLabel = '';
+  let statusValue = '';
+  if (status === 2) {
+    statusLabel = 'время ожидания';
+    statusValue = formatTime(currentWaitTime);
+  } else if (status === 3) {
+    statusLabel = 'время работы';
+    statusValue = formatTime(currentWorkTime);
   }
 
   return (
     <Card 
-      className="cursor-pointer hover:shadow-lg transition-shadow mb-4"
-      style={{ backgroundColor: cardBg, borderColor: 'transparent' }}
+      className="cursor-pointer hover:shadow-lg transition-shadow mb-4 border-0"
+      style={{ backgroundColor: colors.devices.violet }}
       onClick={() => onSelect(device.id)}
       data-testid={`device-card-${device.id}`}
     >
-      <CardHeader 
-        className="py-3"
-        style={{ backgroundColor: cardAccent }}
-      >
+      <CardHeader className="py-3 rounded-t" style={{ backgroundColor: colors.devices.violet2 }}>
         <CardTitle className="flex items-center gap-3 text-white text-lg">
-          {getDeviceIcon(device.deviceCode)}
+          <Flame className="h-5 w-5" />
           <span>{deviceName}</span>
         </CardTitle>
       </CardHeader>
-      <CardContent className="pt-4">
-        <div className="flex flex-wrap gap-2 mb-3">
-          {/* Online status */}
-          <div 
-            className="inline-flex items-center gap-1 px-2 py-1 rounded text-sm"
-            style={{ 
-              backgroundColor: isOnline ? colors.services.success : colors.services.danger,
-              color: '#fff'
-            }}
-          >
-            {isOnline ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
-            {isOnline ? 'Онлайн' : 'Оффлайн'}
+      <CardContent className="pt-4 pb-2">
+        {/* Air section */}
+        <div className="mb-3">
+          <div className="text-sm font-medium border-b pb-1 mb-2" style={{ borderColor: colors.devices.violet2, color: colors.devices.violet2 }}>
+            Воздух
           </div>
-
-          {/* Schedule status */}
-          {device.existSchedule && (
-            <div 
-              className="inline-flex items-center gap-1 px-2 py-1 rounded text-sm"
-              style={{ backgroundColor: colors.services.info, color: '#fff' }}
-            >
-              Расписание
+          <div className="grid grid-cols-2 gap-2">
+            <div className="text-sm" style={{ color: '#0B344E' }}>
+              <span className="text-xs text-gray-600">температура</span>
+              <div className="text-xl font-bold">{curAirTemp} °С</div>
             </div>
-          )}
+            <div className="text-sm" style={{ color: '#0B344E' }}>
+              <span className="text-xs text-gray-600">регулировка</span>
+              <div className="text-xl font-bold">{workTemp} °С</div>
+            </div>
+          </div>
         </div>
-
-        {/* Device info */}
-        <div className="text-sm" style={{ color: '#0B344E' }}>
-          <div className="flex justify-between py-1">
-            <span>Тип:</span>
-            <span className="font-medium">{getDeviceTypeName(device.deviceCode)}</span>
-          </div>
-          {device.curSoft && (
-            <div className="flex justify-between py-1">
-              <span>Прошивка:</span>
-              <span className="font-medium">v{device.curSoft}</span>
+        
+        {/* TENs and status */}
+        <div className="grid grid-cols-2 gap-4 mb-2">
+          <div className="text-sm" style={{ color: '#0B344E' }}>
+            <div className="text-lg font-bold mb-1">ТЭНы:</div>
+            <div className="flex gap-1">
+              {activeTens.map((state, i) => (
+                <Badge 
+                  key={i} 
+                  className="w-6 h-6 flex items-center justify-center text-xs"
+                  style={{ 
+                    backgroundColor: state === '1' ? colors.services.success : colors.services.danger,
+                    color: '#fff'
+                  }}
+                >
+                  {i + 1}
+                </Badge>
+              ))}
             </div>
-          )}
-          {!savedDevice && (
-            <div className="mt-2 text-xs" style={{ color: colors.services.warning2 }}>
-              Устройство не привязано. Нажмите для привязки.
+          </div>
+          {statusLabel && (
+            <div className="text-sm" style={{ color: '#0B344E' }}>
+              <span className="text-xs text-gray-600">{statusLabel}</span>
+              <div className="text-lg font-bold">{statusValue}</div>
             </div>
           )}
         </div>
       </CardContent>
+      
+      {/* Footer */}
+      <div className="px-4 py-2 rounded-b flex items-center gap-3" style={{ backgroundColor: colors.devices.violet2 }}>
+        <span className="text-white text-sm">Online:</span>
+        <Badge variant={isOnline ? "success" : "destructive"} className="text-xs">
+          {isOnline ? '+' : '-'}
+        </Badge>
+      </div>
     </Card>
   );
 }
@@ -145,7 +323,7 @@ function DeviceCard({ device, savedDevice, onSelect, colors }) {
 export default function DevicesPage() {
   const navigate = useNavigate();
   const { user, logout, isLoggedIn } = useAuth();
-  const { savedDevices, isDeviceSaved } = useDevices();
+  const { savedDevices, saveDevice } = useDevices();
   const { colors, isDark, toggleTheme } = useTheme();
 
   const [loading, setLoading] = useState(true);
@@ -165,6 +343,18 @@ export default function DevicesPage() {
         return;
       }
       setDevices(result.devices || []);
+      
+      // Auto-save devices to local storage for future access
+      // ЗАКОММЕНТИРОВАНО: проверка привязки - сохраняем все устройства автоматически
+      (result.devices || []).forEach(device => {
+        // Генерируем GUID из device.id если нет сохраненного
+        if (!savedDevices[device.id]) {
+          // Для веб-версии используем id в качестве временного GUID
+          // В реальном приложении GUID получается через Bluetooth
+          const tempGuid = `web-${device.id}-${Date.now()}`;
+          saveDevice(device.id, tempGuid, device.deviceCode);
+        }
+      });
     } catch (error) {
       toaster.danger('Ошибка', 'Не удалось загрузить устройства');
     } finally {
@@ -178,6 +368,11 @@ export default function DevicesPage() {
   }, []);
 
   const handleSelectDevice = (deviceId) => {
+    // ЗАКОММЕНТИРОВАНО: проверка привязки - переход на страницу устройства без проверки
+    // if (!savedDevices[deviceId]) {
+    //   toaster.warning('Требуется привязка', 'Устройство не привязано. Используйте мобильное приложение для первичной настройки.');
+    //   return;
+    // }
     navigate(`/device/${deviceId}`);
   };
 
@@ -185,6 +380,41 @@ export default function DevicesPage() {
     logout();
     navigate('/login');
     toaster.info('Выход', 'Вы вышли из системы');
+  };
+
+  // Render device card based on type
+  const renderDeviceCard = (device) => {
+    switch (device.deviceCode) {
+      case 'yml-tr':
+        return (
+          <YmlTrCard
+            key={device.id}
+            device={device}
+            onSelect={handleSelectDevice}
+            colors={colors}
+          />
+        );
+      case 'STEN3':
+        return (
+          <Sten3Card
+            key={device.id}
+            device={device}
+            onSelect={handleSelectDevice}
+            colors={colors}
+          />
+        );
+      case 'STEN3Heater':
+        return (
+          <Sten3HeaterCard
+            key={device.id}
+            device={device}
+            onSelect={handleSelectDevice}
+            colors={colors}
+          />
+        );
+      default:
+        return null;
+    }
   };
 
   return (
@@ -271,28 +501,17 @@ export default function DevicesPage() {
           </Card>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {devices.map((device) => (
-              <DeviceCard
-                key={device.id}
-                device={device}
-                savedDevice={savedDevices[device.id]}
-                onSelect={handleSelectDevice}
-                colors={colors}
-              />
-            ))}
+            {devices.map(renderDeviceCard)}
           </div>
         )}
 
         {/* Info card about web limitations */}
         {devices.length > 0 && (
           <Card 
-            className="mt-6"
-            style={{ 
-              backgroundColor: colors.services.info,
-              borderColor: 'transparent'
-            }}
+            className="mt-6 border-0"
+            style={{ backgroundColor: colors.services.info }}
           >
-            <CardHeader className="py-3" style={{ backgroundColor: colors.services.info2 }}>
+            <CardHeader className="py-3 rounded-t" style={{ backgroundColor: colors.services.info2 }}>
               <CardTitle className="text-white text-sm">Информация о веб-версии</CardTitle>
             </CardHeader>
             <CardContent className="pt-4 text-sm" style={{ color: '#0B344E' }}>
