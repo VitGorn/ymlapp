@@ -215,13 +215,13 @@ function DropdownEditModal({ open, onClose, title, value, options, onSave }) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange} key={`${open}-${value}`}>
-      <DialogContent>
+      <DialogContent className="rounded-none">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
         <div className="py-4">
           <Select value={selected} onValueChange={setSelected}>
-            <SelectTrigger>
+            <SelectTrigger className="rounded-none">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -232,8 +232,8 @@ function DropdownEditModal({ open, onClose, title, value, options, onSave }) {
           </Select>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onClose(false)}>Отмена</Button>
-          <Button onClick={() => { onSave(selected); onClose(false); }}>
+          <Button variant="outline" onClick={() => onClose(false)} className="rounded-none">Отмена</Button>
+          <Button onClick={() => { onSave(selected); onClose(false); }} className="rounded-none">
             <Save className="h-4 w-4 mr-2" />
             Сохранить
           </Button>
