@@ -146,9 +146,30 @@ export default function DevicesList()  {
     return (
         <ScrollView style={{backgroundColor:colors.mainBackground}}>
             {loadedDevices.map(showOneDeviceBlock)}
-            <CreateNewDevice
-                onSelectType={createNewDeviceByType}
-            />
+            {/* Создание нового устройства доступно только на мобильных (требует Bluetooth) */}
+            {!isWeb && (
+                <CreateNewDevice
+                    onSelectType={createNewDeviceByType}
+                />
+            )}
+            {/* Web-версия: информация об ограничениях */}
+            {isWeb && (
+                <Card style={{...YmlStyles.card.info.body, marginTop: 16}} mode="contained">
+                    <Card.Title
+                        title="Веб-версия"
+                        style={YmlStyles.card.info.title}
+                        titleStyle={YmlStyles.card.info.titleText}
+                    />
+                    <Card.Content>
+                        <Card.Content style={{paddingHorizontal: 0}}>
+                            {/* @ts-ignore */}
+                            <Card.Content style={{fontSize: 14, color: colors.onBackground}}>
+                                Для добавления новых устройств используйте мобильное приложение (требуется Bluetooth).
+                            </Card.Content>
+                        </Card.Content>
+                    </Card.Content>
+                </Card>
+            )}
             <AccountSettings />
         </ScrollView>
     )
