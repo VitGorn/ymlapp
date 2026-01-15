@@ -58,13 +58,16 @@ export default function DevicesList()  {
 
     const selectOneDevice = (deviceId: number, deviceType: string) => {
         console.log('selectOneDevice', deviceId, deviceType)
-        if (ctx.devices[deviceId]) {
+        
+        // На web переходим напрямую на устройство (без Bluetooth привязки)
+        if (isWeb || ctx.devices[deviceId]) {
             return router.navigate({
                 pathname: '/device/[id]',
                 params: { id: deviceId }
             })
         }
 
+        // На мобильных - через настройку если устройство не привязано
         return router.navigate({
             pathname: '/settings/[action]/[id]/edit',
             params: {
