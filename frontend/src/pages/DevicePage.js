@@ -3,14 +3,15 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useDevices } from '@/context/DevicesContext';
 import { useTheme } from '@/context/ThemeContext';
-import { devicesApi, chartApi, scheduleApi, softwareApi } from '@/lib/api';
+import { devicesApi } from '@/lib/api';
 import toaster from '@/components/ui/toaster-service';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { Slider } from '@/components/ui/slider';
 import {
   Dialog,
   DialogContent,
@@ -18,13 +19,6 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import {
   Loader2,
   ArrowLeft,
@@ -34,22 +28,14 @@ import {
   WifiOff,
   Thermometer,
   Droplets,
-  Calendar,
-  BarChart3,
   Settings,
   Power,
   Save,
+  Flame,
+  Cpu,
+  Clock,
+  Battery,
 } from 'lucide-react';
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from 'recharts';
 
 // Helper to format time from unix timestamp
 function formatTime(timestamp) {
@@ -64,60 +50,141 @@ function formatDate(timestamp) {
   return date.toLocaleDateString('ru-RU');
 }
 
+// Get sensor value by role
+function getSensorValue(sensors, role) {
+  if (!sensors) return null;
+  const sensor = sensors.find(s => s.role === role && s.deleted !== 1);
+  return sensor ? parseFloat(sensor.value1) : null;
+}
+
 // Parameter display component
 function ParamDisplay({ label, value, unit = '', icon: Icon }) {
   return (
-    <div className="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-700">
+    <div className="flex items-center justify-between py-3 border-b border-gray-200 dark:border-gray-700">
       <div className="flex items-center gap-2">
-        {Icon && <Icon className="h-4 w-4 text-muted-foreground" />}
+        {Icon && <Icon className="h-5 w-5 text-muted-foreground" />}
         <span className="text-sm text-muted-foreground">{label}</span>
       </div>
-      <span className="font-medium">{value}{unit}</span>
+      <span className="font-bold text-lg">{value}{unit}</span>
     </div>
   );
 }
 
-// Editable param component
-function EditableParam({ label, value, unit, onSave, type = 'number', min, max }) {
+// Temperature control component with slider
+function TemperatureControl({ label, value, min, max, onSave, accentColor }) {
+  const [tempValue, setTempValue] = useState(parseFloat(value) || min);
   const [isEditing, setIsEditing] = useState(false);
-  const [editValue, setEditValue] = useState(value);
 
   const handleSave = () => {
-    onSave(editValue);
+    onSave(tempValue);
     setIsEditing(false);
   };
 
-  if (isEditing) {
-    return (
-      <div className="flex items-center justify-between py-2 border-b border-gray-200">
-        <span className="text-sm text-muted-foreground">{label}</span>
-        <div className="flex items-center gap-2">
-          <Input
-            type={type}
-            value={editValue}
-            onChange={(e) => setEditValue(e.target.value)}
-            className="w-20 h-8"
-            min={min}
-            max={max}
-          />
-          <span className="text-sm">{unit}</span>
-          <Button size="sm" onClick={handleSave}>
-            <Save className="h-3 w-3" />
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div 
-      className="flex items-center justify-between py-2 border-b border-gray-200 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800"
-      onClick={() => setIsEditing(true)}
-    >
-      <span className="text-sm text-muted-foreground">{label}</span>
-      <div className="flex items-center gap-2">
-        <span className="font-medium">{value}{unit}</span>
-        <Edit className="h-3 w-3 text-muted-foreground" />
+    <Card className="mb-4">
+      <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
+        <CardTitle className="text-white text-sm flex items-center gap-2">
+          <Thermometer className="h-4 w-4" />
+          {label}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4">
+        <div className="text-center mb-4">
+          <span className="text-4xl font-bold">{tempValue}</span>
+          <span className="text-2xl ml-1">°С</span>
+        </div>
+        
+        {isEditing ? (
+          <div className="space-y-4">
+            <Slider
+              value={[tempValue]}
+              onValueChange={([val]) => setTempValue(val)}
+              min={min}
+              max={max}
+              step={1}
+              className="my-4"
+            />
+            <div className="flex justify-between text-sm text-muted-foreground">
+              <span>{min}°С</span>
+              <span>{max}°С</span>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" className="flex-1" onClick={() => setIsEditing(false)}>
+                Отмена
+              </Button>
+              <Button className="flex-1" onClick={handleSave} style={{ backgroundColor: accentColor }}>
+                <Save className="h-4 w-4 mr-2" />
+                Сохранить
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <Button 
+            variant="outline" 
+            className="w-full" 
+            onClick={() => setIsEditing(true)}
+          >
+            <Edit className="h-4 w-4 mr-2" />
+            Изменить уставку
+          </Button>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// Sensor card component
+function SensorCard({ sensor, accentColor }) {
+  return (
+    <Card className="mb-2">
+      <CardContent className="py-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Thermometer className="h-4 w-4" style={{ color: accentColor }} />
+            <div>
+              <div className="font-medium">{sensor.name || `Датчик #${sensor.num}`}</div>
+              <div className="text-xs text-muted-foreground">
+                {sensor.role === 'water1' && 'Теплоноситель'}
+                {sensor.role === 'air1' && 'Воздух'}
+                {sensor.role === 'floor1' && 'Теплый пол'}
+                {!['water1', 'air1', 'floor1'].includes(sensor.role) && sensor.role}
+              </div>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-2xl font-bold">{sensor.value1}</div>
+            {sensor.buttery && (
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                <Battery className="h-3 w-3" />
+                {sensor.buttery}
+              </div>
+            )}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// TEN (heating element) status component
+function TensStatus({ activeTens, colors }) {
+  const tens = (activeTens || '0,0,0').split(',');
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-sm font-medium">ТЭНы:</span>
+      <div className="flex gap-1">
+        {tens.map((state, i) => (
+          <Badge 
+            key={i} 
+            className="w-8 h-8 flex items-center justify-center text-sm font-bold"
+            style={{ 
+              backgroundColor: state === '1' ? '#22c55e' : '#ef4444',
+              color: '#fff'
+            }}
+          >
+            {i + 1}
+          </Badge>
+        ))}
       </div>
     </div>
   );
@@ -127,179 +194,61 @@ export default function DevicePage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { isLoggedIn } = useAuth();
-  const { savedDevices, saveDevice } = useDevices();
+  const { getCachedDevice, cacheDeviceData } = useDevices();
   const { colors } = useTheme();
 
   const [loading, setLoading] = useState(true);
   const [device, setDevice] = useState(null);
-  const [chartData, setChartData] = useState(null);
-  const [chartPeriod, setChartPeriod] = useState('day');
-  const [chartLoading, setChartLoading] = useState(false);
-  const [schedule, setSchedule] = useState(null);
-  const [scheduleLoading, setScheduleLoading] = useState(false);
-  const [nextSoftVersion, setNextSoftVersion] = useState(null);
   const [editNameDialog, setEditNameDialog] = useState(false);
   const [newName, setNewName] = useState('');
   const [saving, setSaving] = useState(false);
+  const [isOnline, setIsOnline] = useState(false);
 
-  // Get saved device info (GUID)
-  // ЗАКОММЕНТИРОВАНО: проверка привязки - используем временный GUID
-  const savedDevice = savedDevices[id];
-  // Используем сохраненный GUID или генерируем временный для веб-версии
-  const sig = savedDevice?.GUID || `web-${id}-temp`;
-
-  const loadDevice = useCallback(async () => {
+  // Load device from cache or redirect
+  useEffect(() => {
     if (!isLoggedIn()) {
       navigate('/login');
       return;
     }
 
-    // ЗАКОММЕНТИРОВАНО: проверка наличия sig
-    // if (!sig) {
-    //   setLoading(false);
-    //   return;
-    // }
-
-    try {
-      const result = await devicesApi.getOne(parseInt(id), sig);
-      if (result.ok === 0) {
-        toaster.danger('Ошибка', result.error || 'Не удалось загрузить устройство');
-        return;
-      }
-      setDevice(result.device);
-      
-      // Check for software update
-      const versionResult = await softwareApi.checkVersion(parseInt(id), sig);
-      if (versionResult.ok === 1 && versionResult.version) {
-        setNextSoftVersion(versionResult.version);
-      }
-    } catch (error) {
-      toaster.danger('Ошибка', 'Не удалось загрузить устройство');
-    } finally {
+    const cachedDevice = getCachedDevice(parseInt(id));
+    if (cachedDevice) {
+      setDevice(cachedDevice);
+      const nowSec = Math.floor(Date.now() / 1000);
+      setIsOnline(cachedDevice.onlineAt && (nowSec - cachedDevice.onlineAt) < 150);
       setLoading(false);
+    } else {
+      // No cached data - redirect to devices list to load data
+      toaster.warning('Данные не загружены', 'Загрузите список устройств');
+      navigate('/devices');
     }
-  }, [id, sig, isLoggedIn, navigate]);
+  }, [id, isLoggedIn, navigate, getCachedDevice]);
 
-  const loadChart = useCallback(async () => {
-    if (!device || !sig) return;
-
-    setChartLoading(true);
-    try {
-      let result;
-      switch (device.deviceCode) {
-        case 'yml-tr':
-          result = await chartApi.getYmlTr(parseInt(id), sig, chartPeriod);
-          break;
-        case 'STEN3':
-          result = await chartApi.getSten3(parseInt(id), sig, chartPeriod);
-          break;
-        case 'STEN3Heater':
-          result = await chartApi.getSten3Heater(parseInt(id), sig, chartPeriod);
-          break;
-        default:
-          return;
-      }
-
-      if (result.ok === 1) {
-        setChartData(result);
-      }
-    } catch (error) {
-      console.error('Error loading chart:', error);
-    } finally {
-      setChartLoading(false);
-    }
-  }, [id, sig, device, chartPeriod]);
-
-  const loadSchedule = useCallback(async () => {
-    if (!sig) return;
-
-    setScheduleLoading(true);
-    try {
-      const result = await scheduleApi.get(parseInt(id), sig);
-      if (result.ok === 1) {
-        setSchedule(result.schedule);
-      }
-    } catch (error) {
-      console.error('Error loading schedule:', error);
-    } finally {
-      setScheduleLoading(false);
-    }
-  }, [id, sig]);
-
+  // Update online status periodically
   useEffect(() => {
-    loadDevice();
-    const interval = setInterval(loadDevice, 15000);
+    if (!device) return;
+    const interval = setInterval(() => {
+      const nowSec = Math.floor(Date.now() / 1000);
+      setIsOnline(device.onlineAt && (nowSec - device.onlineAt) < 150);
+    }, 30000);
     return () => clearInterval(interval);
-  }, [loadDevice]);
+  }, [device]);
 
-  useEffect(() => {
-    if (device) {
-      loadChart();
-    }
-  }, [device, chartPeriod, loadChart]);
+  const handleRefresh = () => {
+    // Redirect to devices to reload data
+    navigate('/devices');
+    toaster.info('Обновление', 'Загрузка актуальных данных...');
+  };
 
   const handleSaveParam = async (param, value) => {
-    setSaving(true);
-    try {
-      const result = await devicesApi.saveControlParam(parseInt(id), sig, param, String(value));
-      if (result.ok === 1) {
-        toaster.success('Сохранено', 'Параметр успешно сохранен');
-        loadDevice();
-      } else {
-        toaster.danger('Ошибка', result.error || 'Не удалось сохранить');
-      }
-    } catch (error) {
-      toaster.danger('Ошибка', 'Не удалось сохранить параметр');
-    } finally {
-      setSaving(false);
-    }
+    // Note: Without real GUID, we can only show UI but API calls won't work
+    toaster.warning('Веб-версия', 'Для изменения параметров используйте мобильное приложение');
   };
 
   const handleSaveName = async () => {
-    if (!newName.trim()) {
-      toaster.danger('Ошибка', 'Введите название');
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const result = await devicesApi.saveName(parseInt(id), sig, newName);
-      if (result.ok === 1) {
-        toaster.success('Сохранено', 'Название изменено');
-        setEditNameDialog(false);
-        loadDevice();
-      } else {
-        toaster.danger('Ошибка', result.error || 'Не удалось сохранить');
-      }
-    } catch (error) {
-      toaster.danger('Ошибка', 'Не удалось сохранить название');
-    } finally {
-      setSaving(false);
-    }
+    toaster.warning('Веб-версия', 'Для изменения названия используйте мобильное приложение');
+    setEditNameDialog(false);
   };
-
-  const handleToggleSchedule = async (enabled) => {
-    try {
-      const result = await scheduleApi.saveUseSchedule(parseInt(id), sig, enabled ? '1' : '0');
-      if (result.ok === 1) {
-        toaster.success('Сохранено', `Расписание ${enabled ? 'включено' : 'выключено'}`);
-        loadDevice();
-      } else {
-        toaster.danger('Ошибка', result.error || 'Не удалось сохранить');
-      }
-    } catch (error) {
-      toaster.danger('Ошибка', 'Не удалось изменить расписание');
-    }
-  };
-
-  // ЗАКОММЕНТИРОВАНО: проверка привязки устройства - всегда пропускаем
-  // if (!savedDevice) {
-  //   return (
-  //     <div className="min-h-screen" style={{ backgroundColor: colors.mainBackground }}>
-  //       ...
-  //     </div>
-  //   );
-  // }
 
   if (loading) {
     return (
@@ -326,7 +275,7 @@ export default function DevicePage() {
         <main className="container mx-auto px-4 py-6">
           <Card>
             <CardContent className="py-12 text-center">
-              <p className="text-lg mb-4">Не удалось загрузить устройство</p>
+              <p className="text-lg mb-4">Устройство не найдено</p>
               <Button onClick={() => navigate('/devices')}>Назад к списку</Button>
             </CardContent>
           </Card>
@@ -335,55 +284,61 @@ export default function DevicePage() {
     );
   }
 
-  const isOnline = device.onlineAt && (Date.now() / 1000 - device.onlineAt) < 120;
   const deviceName = device.nameFromUser || device.nameFromDeviceType;
   const params = device.params || {};
+  const sensors = (device.sensors || []).filter(s => s.deleted !== 1);
 
   // Get accent color based on device type
-  let accentColor;
+  let accentColor, DeviceIcon;
   switch (device.deviceCode) {
     case 'yml-tr':
       accentColor = colors.devices.purple2;
+      DeviceIcon = Thermometer;
       break;
     case 'STEN3':
       accentColor = colors.devices.orange2;
+      DeviceIcon = Cpu;
       break;
     case 'STEN3Heater':
       accentColor = colors.devices.violet2;
+      DeviceIcon = Flame;
       break;
     default:
       accentColor = colors.devices.green2;
+      DeviceIcon = Settings;
   }
 
-  // Prepare chart data
-  const preparedChartData = chartData?.points?.map((point, index) => {
-    const dataPoint = { name: point.label };
-    point.values?.forEach((v, i) => {
-      dataPoint[`value${i}`] = v.y;
-    });
-    return dataPoint;
-  }) || [];
+  // Get current temperatures
+  const curWaterTemp = getSensorValue(sensors, 'water1');
+  const curAirTemp = getSensorValue(sensors, 'air1');
 
   return (
     <div className="min-h-screen pb-6" style={{ backgroundColor: colors.mainBackground }}>
       {/* Header */}
-      <header className="sticky top-0 z-10 border-b" style={{ backgroundColor: accentColor, borderColor: 'transparent' }}>
-        <div className="container mx-auto px-4 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-10" style={{ backgroundColor: accentColor }}>
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" onClick={() => navigate('/devices')} className="text-white hover:bg-white/20">
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div>
-              <h1 className="text-xl font-semibold text-white">{deviceName}</h1>
-              <div className="flex items-center gap-2 text-white/80 text-sm">
-                {isOnline ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
-                {isOnline ? 'Онлайн' : 'Оффлайн'}
-                {device.curSoft && <span className="ml-2">v{device.curSoft}</span>}
+              <div className="flex items-center gap-2">
+                <DeviceIcon className="h-5 w-5 text-white" />
+                <h1 className="text-xl font-semibold text-white">{deviceName}</h1>
+              </div>
+              <div className="flex items-center gap-3 text-white/80 text-sm mt-1">
+                <div className="flex items-center gap-1">
+                  {isOnline ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
+                  <Badge variant={isOnline ? "success" : "destructive"} className="text-xs px-2">
+                    {isOnline ? '+' : '-'}
+                  </Badge>
+                </div>
+                {device.curSoft && <span>v{device.curSoft}</span>}
               </div>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={loadDevice} className="text-white hover:bg-white/20">
+            <Button variant="ghost" size="icon" onClick={handleRefresh} className="text-white hover:bg-white/20">
               <RefreshCw className="h-5 w-5" />
             </Button>
             <Button 
@@ -401,263 +356,213 @@ export default function DevicePage() {
         </div>
       </header>
 
-      {/* Software update notification */}
-      {nextSoftVersion && (
-        <div className="container mx-auto px-4 pt-4">
-          <Card style={{ backgroundColor: colors.services.success, borderColor: 'transparent' }}>
-            <CardContent className="py-3 flex items-center justify-between">
-              <div>
-                <p className="font-medium" style={{ color: '#0B344E' }}>Доступно обновление прошивки</p>
-                <p className="text-sm" style={{ color: '#0B344E' }}>Версия {nextSoftVersion}</p>
-              </div>
-              <p className="text-sm" style={{ color: '#0B344E' }}>Используйте мобильное приложение</p>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
       {/* Main content */}
       <main className="container mx-auto px-4 pt-4">
-        <Tabs defaultValue="control" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-4">
-            <TabsTrigger value="control" className="flex items-center gap-2">
-              <Settings className="h-4 w-4" />
-              Управление
-            </TabsTrigger>
-            <TabsTrigger value="chart" className="flex items-center gap-2" onClick={() => loadChart()}>
-              <BarChart3 className="h-4 w-4" />
-              Графики
-            </TabsTrigger>
-            <TabsTrigger value="schedule" className="flex items-center gap-2" onClick={() => loadSchedule()}>
-              <Calendar className="h-4 w-4" />
-              Расписание
-            </TabsTrigger>
-          </TabsList>
-
-          {/* Control Tab */}
-          <TabsContent value="control" className="space-y-4">
-            {/* Status Card */}
-            <Card>
-              <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
-                <CardTitle className="text-white text-sm flex items-center gap-2">
-                  <Power className="h-4 w-4" />
-                  Статус
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-4">
-                <ParamDisplay 
-                  label="Состояние" 
-                  value={isOnline ? 'Онлайн' : 'Оффлайн'} 
-                  icon={isOnline ? Wifi : WifiOff}
-                />
-                <ParamDisplay label="Последняя активность" value={`${formatDate(device.onlineAt)} ${formatTime(device.onlineAt)}`} />
-                {device.curSoft && <ParamDisplay label="Прошивка" value={`v${device.curSoft}`} />}
-              </CardContent>
-            </Card>
-
-            {/* Temperature Control - for yml-tr and STEN3 */}
-            {(device.deviceCode === 'yml-tr' || device.deviceCode === 'STEN3') && (
-              <Card>
-                <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
-                  <CardTitle className="text-white text-sm flex items-center gap-2">
-                    <Thermometer className="h-4 w-4" />
-                    Температура
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="pt-4">
-                  {params.curTemp && (
-                    <ParamDisplay 
-                      label="Текущая температура" 
-                      value={params.curTemp.value} 
-                      unit="°C"
-                      icon={Thermometer}
-                    />
-                  )}
-                  {params.curControlTemp && (
-                    <EditableParam
-                      label="Уставка температуры"
-                      value={params.curControlTemp.value}
-                      unit="°C"
-                      onSave={(value) => handleSaveParam('curControlTemp', value)}
-                      min={5}
-                      max={40}
-                    />
-                  )}
-                  {params.curHumidity && (
-                    <ParamDisplay 
-                      label="Влажность" 
-                      value={params.curHumidity.value} 
-                      unit="%"
-                      icon={Droplets}
-                    />
-                  )}
-                </CardContent>
-              </Card>
+        {/* Status Card */}
+        <Card className="mb-4">
+          <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
+            <CardTitle className="text-white text-sm flex items-center gap-2">
+              <Power className="h-4 w-4" />
+              Статус устройства
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-4">
+            <ParamDisplay 
+              label="Состояние" 
+              value={isOnline ? 'Онлайн' : 'Оффлайн'} 
+              icon={isOnline ? Wifi : WifiOff}
+            />
+            <ParamDisplay 
+              label="Последняя активность" 
+              value={`${formatDate(device.onlineAt)} ${formatTime(device.onlineAt)}`}
+              icon={Clock}
+            />
+            {device.curSoft && (
+              <ParamDisplay label="Прошивка" value={`v${device.curSoft}`} icon={Settings} />
             )}
+            
+            {/* Device-specific status */}
+            {device.deviceCode === 'yml-tr' && params.boilerContactOn && (
+              <ParamDisplay 
+                label="Нагрев" 
+                value={params.boilerContactOn.value ? 'Включен' : 'Выключен'} 
+                icon={Flame}
+              />
+            )}
+            {device.deviceCode === 'STEN3' && params.isOn && (
+              <ParamDisplay 
+                label="Котел" 
+                value={params.isOn.value === '1' ? 'Включен' : 'Выключен'} 
+                icon={Flame}
+              />
+            )}
+          </CardContent>
+        </Card>
 
-            {/* Heater Control - for STEN3Heater */}
-            {device.deviceCode === 'STEN3Heater' && (
-              <Card>
-                <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
-                  <CardTitle className="text-white text-sm flex items-center gap-2">
-                    <Thermometer className="h-4 w-4" />
-                    Управление нагревом
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="pt-4">
-                  {params.curTemp && (
-                    <ParamDisplay 
-                      label="Текущая температура" 
-                      value={params.curTemp.value} 
-                      unit="°C"
-                      icon={Thermometer}
-                    />
+        {/* Temperature Display */}
+        <Card className="mb-4">
+          <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
+            <CardTitle className="text-white text-sm flex items-center gap-2">
+              <Thermometer className="h-4 w-4" />
+              Температура
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-4">
+            <div className="grid grid-cols-2 gap-4">
+              {curAirTemp !== null && (
+                <div className="text-center p-4 rounded-lg" style={{ backgroundColor: colors.devices.purple + '40' }}>
+                  <div className="text-xs text-muted-foreground mb-1">Воздух</div>
+                  <div className="text-3xl font-bold">{curAirTemp.toFixed(1)}</div>
+                  <div className="text-lg">°С</div>
+                </div>
+              )}
+              {curWaterTemp !== null && (
+                <div className="text-center p-4 rounded-lg" style={{ backgroundColor: colors.devices.orange + '40' }}>
+                  <div className="text-xs text-muted-foreground mb-1">Теплоноситель</div>
+                  <div className="text-3xl font-bold">{curWaterTemp.toFixed(1)}</div>
+                  <div className="text-lg">°С</div>
+                </div>
+              )}
+            </div>
+
+            {/* Control temperature */}
+            <div className="mt-4 pt-4 border-t">
+              <div className="text-sm font-medium mb-2">Уставка регулировки</div>
+              {device.deviceCode === 'yml-tr' && (
+                <div className="grid grid-cols-2 gap-4">
+                  {params.curControlTemp && (
+                    <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800">
+                      <div className="text-xs text-muted-foreground">Воздух</div>
+                      <div className="text-2xl font-bold">{params.curControlTemp.value} °С</div>
+                    </div>
                   )}
                   {params.curControlTemp2 && (
-                    <EditableParam
-                      label="Уставка температуры"
-                      value={params.curControlTemp2.value}
-                      unit="°C"
-                      onSave={(value) => handleSaveParam('curControlTemp2', value)}
-                      min={5}
-                      max={85}
-                    />
-                  )}
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Sensors */}
-            {device.sensors && device.sensors.length > 0 && (
-              <Card>
-                <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
-                  <CardTitle className="text-white text-sm">Датчики</CardTitle>
-                </CardHeader>
-                <CardContent className="pt-4">
-                  {device.sensors.filter(s => s.deleted !== 1).map((sensor) => (
-                    <div key={sensor.num} className="py-2 border-b border-gray-200">
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm">{sensor.name || `Датчик #${sensor.num}`}</span>
-                        <span className="font-medium">{sensor.value1}</span>
-                      </div>
-                      {sensor.buttery && (
-                        <div className="text-xs text-muted-foreground mt-1">
-                          Батарея: {sensor.buttery}
-                        </div>
-                      )}
+                    <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800">
+                      <div className="text-xs text-muted-foreground">Теплоноситель</div>
+                      <div className="text-2xl font-bold">{params.curControlTemp2.value} °С</div>
                     </div>
-                  ))}
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
+                  )}
+                </div>
+              )}
+              {device.deviceCode === 'STEN3' && (
+                <div className="grid grid-cols-2 gap-4">
+                  {params.airCtrlTemp && (
+                    <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800">
+                      <div className="text-xs text-muted-foreground">Воздух</div>
+                      <div className="text-2xl font-bold">{params.airCtrlTemp.value} °С</div>
+                    </div>
+                  )}
+                  {params.waterCtrlTemp && (
+                    <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800">
+                      <div className="text-xs text-muted-foreground">Теплоноситель</div>
+                      <div className="text-2xl font-bold">{params.waterCtrlTemp.value} °С</div>
+                    </div>
+                  )}
+                </div>
+              )}
+              {device.deviceCode === 'STEN3Heater' && params.workTemp && (
+                <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800">
+                  <div className="text-xs text-muted-foreground">Рабочая температура</div>
+                  <div className="text-2xl font-bold">{params.workTemp.value} °С</div>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
 
-          {/* Chart Tab */}
-          <TabsContent value="chart" className="space-y-4">
-            <Card>
-              <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
-                <CardTitle className="text-white text-sm flex items-center justify-between">
-                  <span>График температуры</span>
-                  <Select value={chartPeriod} onValueChange={setChartPeriod}>
-                    <SelectTrigger className="w-32 h-8 bg-white/20 border-0 text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="day">День</SelectItem>
-                      <SelectItem value="month">Месяц</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-4">
-                {chartLoading ? (
-                  <div className="flex items-center justify-center py-12">
-                    <Loader2 className="h-8 w-8 animate-spin" />
-                  </div>
-                ) : !chartData?.needChart ? (
-                  <p className="text-center py-12 text-muted-foreground">Недостаточно данных для построения графика</p>
-                ) : (
-                  <div className="h-64">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={preparedChartData}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="name" fontSize={12} />
-                        <YAxis fontSize={12} />
-                        <Tooltip />
-                        <Legend />
-                        <Line type="monotone" dataKey="value0" name="Температура" stroke={accentColor} strokeWidth={2} dot={false} />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
+        {/* TENs status for STEN3 devices */}
+        {(device.deviceCode === 'STEN3' || device.deviceCode === 'STEN3Heater') && params.activeTens && (
+          <Card className="mb-4">
+            <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
+              <CardTitle className="text-white text-sm flex items-center gap-2">
+                <Flame className="h-4 w-4" />
+                Нагревательные элементы
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-4">
+              <TensStatus activeTens={params.activeTens.value} colors={colors} />
+              
+              {/* Work/Wait time for STEN3Heater */}
+              {device.deviceCode === 'STEN3Heater' && (
+                <div className="mt-4 pt-4 border-t grid grid-cols-2 gap-4">
+                  {params.currentWorkTime && (
+                    <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800">
+                      <div className="text-xs text-muted-foreground">Время работы</div>
+                      <div className="text-xl font-bold">
+                        {Math.floor(parseInt(params.currentWorkTime.value) / 3600)}:
+                        {String(Math.floor((parseInt(params.currentWorkTime.value) % 3600) / 60)).padStart(2, '0')}
+                      </div>
+                    </div>
+                  )}
+                  {params.currentWaitTime && (
+                    <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800">
+                      <div className="text-xs text-muted-foreground">Время ожидания</div>
+                      <div className="text-xl font-bold">
+                        {Math.floor(parseInt(params.currentWaitTime.value) / 3600)}:
+                        {String(Math.floor((parseInt(params.currentWaitTime.value) % 3600) / 60)).padStart(2, '0')}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
-          {/* Schedule Tab */}
-          <TabsContent value="schedule" className="space-y-4">
-            <Card>
-              <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
-                <CardTitle className="text-white text-sm flex items-center justify-between">
-                  <span>Расписание</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs">{device.existSchedule ? 'Вкл.' : 'Выкл.'}</span>
-                    <Switch
-                      checked={device.existSchedule}
-                      onCheckedChange={handleToggleSchedule}
-                    />
-                  </div>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-4">
-                {scheduleLoading ? (
-                  <div className="flex items-center justify-center py-12">
-                    <Loader2 className="h-8 w-8 animate-spin" />
-                  </div>
-                ) : !schedule ? (
-                  <p className="text-center py-12 text-muted-foreground">Расписание не настроено</p>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs">
-                      <thead>
-                        <tr>
-                          <th className="p-1 border">День/Час</th>
-                          {Array.from({ length: 24 }, (_, i) => (
-                            <th key={i} className="p-1 border">{i}</th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {Object.entries(schedule).map(([day, hours]) => (
-                          <tr key={day}>
-                            <td className="p-1 border font-medium">
-                              {['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][parseInt(day)] || day}
-                            </td>
-                            {Array.from({ length: 24 }, (_, hour) => (
-                              <td 
-                                key={hour} 
-                                className="p-1 border text-center"
-                                style={{
-                                  backgroundColor: hours?.[hour] ? accentColor : 'transparent',
-                                  color: hours?.[hour] ? '#fff' : 'inherit'
-                                }}
-                              >
-                                {hours?.[hour] || ''}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    <p className="text-xs text-muted-foreground mt-4">
-                      Для редактирования расписания используйте мобильное приложение.
-                    </p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+        {/* Sensors */}
+        {sensors.length > 0 && (
+          <Card className="mb-4">
+            <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
+              <CardTitle className="text-white text-sm flex items-center gap-2">
+                <Thermometer className="h-4 w-4" />
+                Датчики ({sensors.length})
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-4">
+              {sensors.map((sensor) => (
+                <SensorCard key={sensor.num} sensor={sensor} accentColor={accentColor} />
+              ))}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Schedule status */}
+        {device.existSchedule !== undefined && (
+          <Card className="mb-4">
+            <CardHeader className="py-3" style={{ backgroundColor: accentColor }}>
+              <CardTitle className="text-white text-sm flex items-center gap-2">
+                <Clock className="h-4 w-4" />
+                Расписание
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-4">
+              <div className="flex items-center justify-between">
+                <span>Использование расписания</span>
+                <Badge variant={device.existSchedule ? "success" : "secondary"}>
+                  {device.existSchedule ? 'Включено' : 'Выключено'}
+                </Badge>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                Для редактирования расписания используйте мобильное приложение.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Web version notice */}
+        <Card className="border-0" style={{ backgroundColor: colors.services.info }}>
+          <CardHeader className="py-3 rounded-t" style={{ backgroundColor: colors.services.info2 }}>
+            <CardTitle className="text-white text-sm">Ограничения веб-версии</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-4 text-sm" style={{ color: '#0B344E' }}>
+            <p>
+              Веб-версия позволяет <strong>просматривать</strong> данные устройств.
+            </p>
+            <p className="mt-2">
+              Для <strong>управления</strong> (изменение уставок, расписания) используйте мобильное приложение.
+            </p>
+          </CardContent>
+        </Card>
       </main>
 
       {/* Edit Name Dialog */}
