@@ -111,7 +111,7 @@ function TenBadges({ activeTens }) {
       {tens.map((state, i) => (
         <Badge 
           key={i} 
-          className="w-7 h-7 flex items-center justify-center text-sm font-bold rounded-full"
+          className="w-7 h-7 flex items-center justify-center text-sm font-bold rounded-none"
           style={{ 
             backgroundColor: state === '1' ? '#22c55e' : '#ef4444',
             color: '#fff'
