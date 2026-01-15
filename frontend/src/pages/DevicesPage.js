@@ -344,6 +344,9 @@ export default function DevicesPage() {
       }
       setDevices(result.devices || []);
       
+      // Cache all devices data for device page
+      cacheAllDevices(result.devices || []);
+      
       // Auto-save devices to local storage for future access
       // ЗАКОММЕНТИРОВАНО: проверка привязки - сохраняем все устройства автоматически
       (result.devices || []).forEach(device => {
