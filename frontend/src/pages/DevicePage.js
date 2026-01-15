@@ -292,32 +292,14 @@ export default function DevicePage() {
     }
   };
 
-  // If device is not saved locally
-  if (!savedDevice) {
-    return (
-      <div className="min-h-screen" style={{ backgroundColor: colors.mainBackground }}>
-        <header className="sticky top-0 z-10 border-b" style={{ backgroundColor: colors.mainBackground, borderColor: colors.onBackground }}>
-          <div className="container mx-auto px-4 py-3 flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => navigate('/devices')}>
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-            <h1 className="text-xl font-semibold" style={{ color: colors.onBackground }}>Устройство</h1>
-          </div>
-        </header>
-        <main className="container mx-auto px-4 py-6">
-          <Card>
-            <CardContent className="py-12 text-center">
-              <p className="text-lg mb-4">Устройство не привязано</p>
-              <p className="text-sm text-muted-foreground mb-4">
-                Для управления устройством через веб-интерфейс необходимо сначала привязать его через мобильное приложение.
-              </p>
-              <Button onClick={() => navigate('/devices')}>Назад к списку</Button>
-            </CardContent>
-          </Card>
-        </main>
-      </div>
-    );
-  }
+  // ЗАКОММЕНТИРОВАНО: проверка привязки устройства - всегда пропускаем
+  // if (!savedDevice) {
+  //   return (
+  //     <div className="min-h-screen" style={{ backgroundColor: colors.mainBackground }}>
+  //       ...
+  //     </div>
+  //   );
+  // }
 
   if (loading) {
     return (
