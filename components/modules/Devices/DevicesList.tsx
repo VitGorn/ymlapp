@@ -1,9 +1,9 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState, useCallback, useRef } from 'react'
 import {
     Card,
     useTheme
 } from 'react-native-paper';
-import {ScrollView, Platform} from 'react-native';
+import {ScrollView, Platform, RefreshControl} from 'react-native';
 
 //yml-c components
 import { IAppTheme } from '@/components/theme'
@@ -24,6 +24,7 @@ import { SETTINGS_MODE_ACTION_ADD_DEVICE } from '@/components/consts'
 import { useRouter } from 'expo-router'
 
 const isWeb = Platform.OS === 'web'
+const AUTO_REFRESH_INTERVAL = 15000 // 15 секунд
 
 export default function DevicesList()  {
     const ctx = useContext(YmlAppContext)!
@@ -32,29 +33,68 @@ export default function DevicesList()  {
 
     let [inLoadDevices, setInLoadDevices] = useState<boolean>(true)
     let [loadedDevices, setLoadedDevices] = useState<IClientDevice[]>([])
+    let [refreshing, setRefreshing] = useState<boolean>(false)
+    const intervalRef = useRef<NodeJS.Timeout | null>(null)
 
-    useEffect(() => {
+    // Функция загрузки устройств
+    const loadDevices = useCallback(async (showLoading: boolean = true) => {
         if (!ctx.webApi.isLogIn()) {
             setInLoadDevices(false)
             return
         }
 
-        setInLoadDevices(true)
-        ctx.webApi.loadClientDevices().then((data: IApiClientDevicesResponse|IApiBadResponse) => {
+        if (showLoading) {
+            setInLoadDevices(true)
+        }
+        
+        try {
+            const data: IApiClientDevicesResponse | IApiBadResponse = await ctx.webApi.loadClientDevices()
+            
             if (data.ok === 0) {
-                ctx.toaster.send(
-                    'danger',
-                    'Ошибка при получении списка устройств',
-                    data.error ? data.error : 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку'
-                )
+                if (showLoading) {
+                    ctx.toaster.send(
+                        'danger',
+                        'Ошибка при получении списка устройств',
+                        data.error ? data.error : 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку'
+                    )
+                }
                 return
             }
 
             setLoadedDevices(data.devices)
+        } catch (error) {
+            if (showLoading) {
+                ctx.toaster.send('danger', 'Ошибка', 'Не удалось загрузить устройства')
+            }
+        } finally {
             setInLoadDevices(false)
-        } )
+            setRefreshing(false)
+        }
+    }, [ctx])
 
-    }, []);
+    // Первоначальная загрузка и автообновление каждые 15 секунд
+    useEffect(() => {
+        // Первоначальная загрузка
+        loadDevices(true)
+        
+        // Автообновление каждые 15 секунд
+        intervalRef.current = setInterval(() => {
+            loadDevices(false) // Без показа индикатора загрузки
+        }, AUTO_REFRESH_INTERVAL)
+
+        // Очистка интервала при размонтировании
+        return () => {
+            if (intervalRef.current) {
+                clearInterval(intervalRef.current)
+            }
+        }
+    }, [loadDevices])
+
+    // Pull-to-refresh (для мобильных)
+    const onRefresh = useCallback(() => {
+        setRefreshing(true)
+        loadDevices(false)
+    }, [loadDevices])
 
     const selectOneDevice = (deviceId: number, deviceType: string) => {
         console.log('selectOneDevice', deviceId, deviceType)
@@ -144,7 +184,17 @@ export default function DevicesList()  {
     }
 
     return (
-        <ScrollView style={{backgroundColor:colors.mainBackground}}>
+        <ScrollView 
+            style={{backgroundColor:colors.mainBackground}}
+            refreshControl={
+                <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
+                    colors={[colors.primary]}
+                    tintColor={colors.primary}
+                />
+            }
+        >
             {loadedDevices.map(showOneDeviceBlock)}
             {/* Создание нового устройства доступно только на мобильных (требует Bluetooth) */}
             {!isWeb && (
