@@ -127,12 +127,15 @@ function TenBadges({ activeTens }) {
 function NumberEditModal({ open, onClose, title, value, min, max, step = 1, unit = '°C', onSave }) {
   const [editValue, setEditValue] = useState(value);
   
-  useEffect(() => {
-    setEditValue(value);
-  }, [value, open]);
+  // Reset value when modal opens - using key pattern instead of useEffect
+  const handleOpenChange = (isOpen) => {
+    if (!isOpen) {
+      onClose(false);
+    }
+  };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={handleOpenChange} key={`${open}-${value}`}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
