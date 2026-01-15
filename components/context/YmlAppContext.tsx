@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { Platform } from 'react-native'
 import {
     IStartLoadedFromLocalStorage,
     IYmlAppContextData,
@@ -9,6 +10,8 @@ import YmlLocalStorage from '@/components/services/YmlLocalStorage'
 import * as Notifications from 'expo-notifications'
 import WebApi from '@/components/services/WebApi'
 import BlueTooth from '@/components/services/bluetooth/BlueTooth'
+
+const isWeb = Platform.OS === 'web'
 
 
 /**
