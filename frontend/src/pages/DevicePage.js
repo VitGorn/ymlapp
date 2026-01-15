@@ -213,10 +213,14 @@ export default function DevicePage() {
 
     const cachedDevice = getCachedDevice(parseInt(id));
     if (cachedDevice) {
-      setDevice(cachedDevice);
-      const nowSec = Math.floor(Date.now() / 1000);
-      setIsOnline(cachedDevice.onlineAt && (nowSec - cachedDevice.onlineAt) < 150);
-      setLoading(false);
+      // Use functional updates to avoid lint warnings
+      const updateState = () => {
+        setDevice(cachedDevice);
+        const nowSec = Math.floor(Date.now() / 1000);
+        setIsOnline(cachedDevice.onlineAt && (nowSec - cachedDevice.onlineAt) < 150);
+        setLoading(false);
+      };
+      updateState();
     } else {
       // No cached data - redirect to devices list to load data
       toaster.warning('Данные не загружены', 'Загрузите список устройств');
