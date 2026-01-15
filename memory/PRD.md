@@ -1,102 +1,103 @@
-# YML Control Web Application
+# YML Control - Unified Project
 
-## Обзор проекта
+## Обзор
 
-Веб-приложение для управления IoT устройствами YML Control (терморегуляторы, контроллеры, обогреватели). Конвертировано из React Native/Expo приложения в веб-версию с сохранением функциональности для Android/iOS.
+Единый проект React Native/Expo для управления IoT устройствами YML Control.
+Поддерживает платформы: **Android**, **iOS**, **Web**.
 
-## Ключевые особенности
+## Структура проекта
 
-### Реализованный функционал (Web API)
+```
+/app/
+├── api/                    # Backend API (FastAPI прокси для web)
+│   ├── server.py
+│   ├── requirements.txt
+│   └── .env
+├── app/                    # Expo Router страницы
+│   ├── _layout.tsx         # Главный layout
+│   ├── index.tsx           # Стартовая страница
+│   ├── login.tsx           # Авторизация
+│   ├── home.tsx            # Домашняя страница
+│   ├── deviceList.tsx      # Список устройств
+│   └── device/[id].tsx     # Страница устройства
+├── components/
+│   ├── context/            # React контексты
+│   ├── modules/            # UI компоненты
+│   │   ├── Auth/           # Авторизация
+│   │   ├── Devices/        # Карточки устройств
+│   │   ├── Device/         # Страница устройства
+│   │   └── SettingsMode/   # Настройка (Bluetooth)
+│   └── services/           # Сервисы
+│       ├── WebApi.ts       # API клиент
+│       ├── bluetooth/      # Bluetooth (только мобильные)
+│       ├── WifiService.ts  # WiFi (только мобильные)
+│       └── PlatformService.ts  # Определение платформы
+├── assets/                 # Изображения, иконки
+├── backend/                # Оригинальный backend (для supervisor)
+├── package.json            # Expo зависимости
+├── app.json                # Expo конфигурация
+└── .env                    # Переменные окружения
+```
 
-1. **Авторизация**
-   - Проверка email (новый/существующий пользователь)
-   - Регистрация с кодом активации
-   - Вход в систему
-   - Восстановление пароля
-   - Выход из системы
+## Запуск
 
-2. **Список устройств**
-   - Загрузка всех устройств пользователя
-   - Отображение статуса (онлайн/оффлайн)
-   - Карточки устройств с цветовой кодировкой по типу
-   - Переключение темы (светлая/темная)
+### Web (разработка)
+```bash
+# Backend API
+cd /app/backend && uvicorn server:app --host 0.0.0.0 --port 8001 --reload
 
-3. **Управление устройством**
-   - Просмотр параметров
-   - Редактирование уставки температуры
-   - Изменение названия устройства
-   - Просмотр графиков (день/месяц)
-   - Расписание (просмотр, вкл/выкл)
-   - Датчики (просмотр)
+# Expo Web
+yarn web
+```
 
-### НЕ реализовано для веб (только мобильные)
+### Android
+```bash
+yarn android
+```
 
-- ❌ Bluetooth подключение
-- ❌ WiFi сканирование и настройка
-- ❌ Обновление прошивки
-- ❌ Push-уведомления (Firebase)
+### iOS
+```bash
+yarn ios
+```
+
+## Платформо-зависимые функции
+
+| Функция | Web | Android | iOS |
+|---------|-----|---------|-----|
+| Авторизация | ✅ | ✅ | ✅ |
+| Список устройств | ✅ | ✅ | ✅ |
+| Просмотр параметров | ✅ | ✅ | ✅ |
+| Управление уставками | ⚠️ | ✅ | ✅ |
+| Графики | ✅ | ✅ | ✅ |
+| Расписание | ✅ | ✅ | ✅ |
+| Bluetooth настройка | ❌ | ✅ | ✅ |
+| WiFi настройка | ❌ | ✅ | ✅ |
+| Обновление прошивки | ❌ | ✅ | ✅ |
+| Push-уведомления | ❌ | ✅ | ✅ |
+
+⚠️ - Требуется реальный GUID устройства (получается через Bluetooth)
+
+## API
+
+### Для мобильных приложений
+Напрямую к `https://yml-control.com/api/`
+
+### Для Web
+Через backend прокси на `/api/` для избежания CORS:
+- `/api/app-v2/*` - универсальный прокси
+- Или специфичные эндпоинты: `/api/auth/*`, `/api/devices`, etc.
 
 ## Типы устройств
 
 1. **yml-tr** - Терморегулятор (фиолетовый)
-2. **STEN3** - Контроллер (оранжевый)
+2. **STEN3** - Контроллер котла (оранжевый)
 3. **STEN3Heater** - Обогреватель (фиолетовый)
 
-## Технический стек
+## Изменения для Web
 
-### Backend (FastAPI)
-- Прокси для API yml-control.com
-- Endpoints для авторизации, устройств, графиков, расписания
-- MongoDB для локального хранения (опционально)
-
-### Frontend (React)
-- React 19 + React Router
-- Tailwind CSS + shadcn/ui компоненты
-- Recharts для графиков
-- Sonner для уведомлений
-- Context API для состояния
-
-## API Endpoints
-
-### Авторизация
-- `POST /api/auth/check-email` - проверка email
-- `POST /api/auth/login` - вход/регистрация
-- `POST /api/auth/request-activation` - запрос активации
-- `POST /api/auth/request-password-reset` - запрос сброса пароля
-- `POST /api/auth/password-reset` - сброс пароля
-
-### Устройства
-- `GET /api/devices` - список устройств
-- `GET /api/device/{id}` - информация об устройстве
-- `POST /api/device/control` - сохранение параметра
-- `POST /api/device/name` - изменение названия
-
-### Графики
-- `GET /api/device/{id}/chart/yml-tr`
-- `GET /api/device/{id}/chart/sten3`
-- `GET /api/device/{id}/chart/sten3-heater`
-
-### Расписание
-- `GET /api/device/{id}/schedule`
-- `POST /api/device/schedule`
-- `POST /api/device/use-schedule`
-
-## Структура файлов
-
-```
-/app/
-├── backend/
-│   └── server.py          # FastAPI сервер с прокси
-├── frontend/
-│   └── src/
-│       ├── App.js         # Главный компонент
-│       ├── context/       # Auth, Devices, Theme контексты
-│       ├── lib/api.js     # API клиент
-│       └── pages/         # Login, Devices, Device страницы
-```
-
-## Внешний API
-
-Все запросы проксируются к: `https://yml-control.com/api/`
-
-Авторизация через `authKey` параметр в query string.
+1. `WebApi.ts` - использует прокси URL для web
+2. `DevicesList.tsx` - скрыта кнопка добавления устройства
+3. `*Block.tsx` - убрано сообщение о привязке для web
+4. `YmlAppContext.tsx` - отключены push-уведомления для web
+5. `bluetooth/*.web.ts` - заглушки для Bluetooth
+6. `WifiService.web.ts` - заглушка для WiFi
