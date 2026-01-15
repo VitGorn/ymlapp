@@ -137,7 +137,7 @@ function NumberEditModal({ open, onClose, title, value, min, max, step = 1, unit
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange} key={`${open}-${value}`}>
-      <DialogContent>
+      <DialogContent className="rounded-none">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
@@ -158,8 +158,8 @@ function NumberEditModal({ open, onClose, title, value, min, max, step = 1, unit
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onClose(false)}>Отмена</Button>
-          <Button onClick={() => { onSave(editValue); onClose(false); }}>
+          <Button variant="outline" onClick={() => onClose(false)} className="rounded-none">Отмена</Button>
+          <Button onClick={() => { onSave(editValue); onClose(false); }} className="rounded-none">
             <Save className="h-4 w-4 mr-2" />
             Сохранить
           </Button>
