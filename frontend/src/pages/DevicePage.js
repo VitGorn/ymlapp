@@ -963,18 +963,18 @@ export default function DevicePage() {
         {/* Action buttons */}
         <div className="fixed bottom-4 right-4 flex flex-col gap-2">
           <Button 
-            className="rounded-full shadow-lg"
+            className="rounded-none shadow-lg"
             style={{ backgroundColor: colors.services.success2 }}
-            onClick={() => toaster.info('Графики', 'Функция в разработке')}
+            onClick={() => navigate(`/device/${id}/charts`)}
           >
             <BarChart3 className="h-5 w-5 mr-2" />
             История температур
           </Button>
           {device.deviceCode === 'yml-tr' && (
             <Button 
-              className="rounded-full shadow-lg"
+              className="rounded-none shadow-lg"
               style={{ backgroundColor: colors.services.success2 }}
-              onClick={() => toaster.info('Расписание', 'Функция в разработке')}
+              onClick={() => navigate(`/device/${id}/schedule`)}
             >
               <Calendar className="h-5 w-5 mr-2" />
               Суточное расписание
