@@ -1,3 +1,5 @@
+import { Platform } from 'react-native'
+import Constants from 'expo-constants'
 import {
     IApiComplexLoginResponse,
     IApiBadResponse,
@@ -14,6 +16,11 @@ import {
     IApiUserSettings,
     IWebUser,
 } from '@/components/types'
+
+// API base URL - use proxy for web, direct for mobile
+const isWeb = Platform.OS === 'web'
+const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL || 'https://yml-control.com'
+const API_BASE = isWeb ? `${BACKEND_URL}/api` : 'https://yml-control.com/api'
 
 export default class WebApi {
 
