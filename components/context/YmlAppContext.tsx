@@ -57,21 +57,24 @@ export async function loadAppContextData (): Promise<void> {
 
     if (data?.webMyAuthKey) {
         appContext.webApi.saveLogIn(data.webMyEmail, data.webMyName, data.webMyAuthKey)
-        const onNotyReceive = (event: Notifications.Notification) => {
-            appContext.toaster.send('danger', 'Сообщение от устройства', event.toString())
-            console.log('notification', event)
-            //setNotification(notification);
-        };
-        const onResponseReceive = (response: Notifications.NotificationResponse) => {
-            console.log('response', response)
-        }
+        
+        // Push notifications only for mobile platforms
+        if (!isWeb) {
+            const onNotyReceive = (event: Notifications.Notification) => {
+                appContext.toaster.send('danger', 'Сообщение от устройства', event.toString())
+                console.log('notification', event)
+            };
+            const onResponseReceive = (response: Notifications.NotificationResponse) => {
+                console.log('response', response)
+            }
 
-        const needSaveToken = await appContext.notificationService.registerForPushNotificationsAsync(
-            onNotyReceive,
-            onResponseReceive
-        )
-        if(needSaveToken !== null) {
-            await appContext.webApi.saveNotyToken(needSaveToken)
+            const needSaveToken = await appContext.notificationService.registerForPushNotificationsAsync(
+                onNotyReceive,
+                onResponseReceive
+            )
+            if(needSaveToken !== null) {
+                await appContext.webApi.saveNotyToken(needSaveToken)
+            }
         }
     }
 
