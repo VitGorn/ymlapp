@@ -80,7 +80,7 @@ export default function LoginPage() {
       const result = await authApi.login(email, password, code, name);
       
       if (result.ok === 0) {
-        if (result.error && result.error.includes('активирован')) {
+        if (result.error && result.error.includes('активиров')) {
           setStage(STAGE.ACTIVATION);
           toaster.warning('Активация', 'Нужно активировать аккаунт');
         } else {
@@ -169,29 +169,33 @@ export default function LoginPage() {
     setCode('');
   };
 
+  // Logo component
+  const Logo = () => (
+    <div className="flex justify-center py-8">
+      <img 
+        src={isDark ? '/images/icon_dark.png' : '/images/icon.png'} 
+        alt="YML Control" 
+        className="h-32 w-32 object-contain"
+      />
+    </div>
+  );
+
   return (
     <div 
-      className="min-h-screen flex items-center justify-center p-4"
+      className="min-h-screen flex flex-col items-center justify-start pt-8 px-4"
       style={{ backgroundColor: colors.mainBackground }}
     >
-      <Card className="w-full max-w-md shadow-lg" data-testid="login-card">
-        {/* Logo */}
-        <div className="flex justify-center pt-8 pb-4">
-          <div className="text-3xl font-bold" style={{ color: colors.services.info2 }}>
-            YML Control
-          </div>
-        </div>
+      {/* Logo */}
+      <Logo />
 
+      <Card className="w-full max-w-md shadow-lg rounded-none" data-testid="login-card">
         {/* Email Stage */}
         {stage === STAGE.EMAIL && (
           <>
-            <CardHeader>
-              <CardTitle className="text-center">Авторизация</CardTitle>
-              <CardDescription className="text-center">
-                Введите ваш email для входа или регистрации
-              </CardDescription>
+            <CardHeader className="rounded-none" style={{ backgroundColor: colors.services.info2 }}>
+              <CardTitle className="text-center text-white">Авторизация</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-6">
               <form onSubmit={handleCheckEmail} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
@@ -203,7 +207,7 @@ export default function LoginPage() {
                       placeholder="your@email.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="pl-9"
+                      className="pl-9 rounded-none"
                       data-testid="email-input"
                       disabled={loading}
                     />
@@ -211,7 +215,7 @@ export default function LoginPage() {
                 </div>
                 <Button 
                   type="submit" 
-                  className="w-full"
+                  className="w-full rounded-none"
                   disabled={loading}
                   data-testid="check-email-btn"
                   style={{ backgroundColor: colors.services.info2 }}
@@ -230,18 +234,18 @@ export default function LoginPage() {
         {/* Password Stage */}
         {stage === STAGE.PASSWORD && (
           <>
-            <CardHeader>
+            <CardHeader className="rounded-none" style={{ backgroundColor: colors.services.info2 }}>
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" onClick={goBack}>
+                <Button variant="ghost" size="icon" onClick={goBack} className="text-white hover:bg-white/20 rounded-none">
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div>
-                  <CardTitle>{isNewUser ? 'Регистрация' : 'Вход'}</CardTitle>
-                  <CardDescription>{email}</CardDescription>
+                  <CardTitle className="text-white">{isNewUser ? 'Регистрация' : 'Вход'}</CardTitle>
+                  <CardDescription className="text-white/80">{email}</CardDescription>
                 </div>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-6">
               <form onSubmit={handleLogin} className="space-y-4">
                 {isNewUser && (
                   <div className="space-y-2">
@@ -254,7 +258,7 @@ export default function LoginPage() {
                         placeholder="Имя"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="pl-9"
+                        className="pl-9 rounded-none"
                         data-testid="name-input"
                         disabled={loading}
                       />
@@ -272,7 +276,7 @@ export default function LoginPage() {
                       placeholder="Пароль"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="pl-9"
+                      className="pl-9 rounded-none"
                       data-testid="password-input"
                       disabled={loading}
                     />
@@ -290,7 +294,7 @@ export default function LoginPage() {
                         placeholder="Подтвердите пароль"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="pl-9"
+                        className="pl-9 rounded-none"
                         data-testid="confirm-password-input"
                         disabled={loading}
                       />
@@ -309,7 +313,7 @@ export default function LoginPage() {
                         placeholder="Код из письма"
                         value={code}
                         onChange={(e) => setCode(e.target.value)}
-                        className="pl-9"
+                        className="pl-9 rounded-none"
                         data-testid="code-input"
                         disabled={loading}
                       />
@@ -319,7 +323,7 @@ export default function LoginPage() {
 
                 <Button 
                   type="submit" 
-                  className="w-full"
+                  className="w-full rounded-none"
                   disabled={loading}
                   data-testid="login-btn"
                   style={{ backgroundColor: colors.services.success2 }}
@@ -335,7 +339,7 @@ export default function LoginPage() {
                   <Button
                     type="button"
                     variant="link"
-                    className="w-full text-sm"
+                    className="w-full text-sm rounded-none"
                     onClick={handleRequestPasswordReset}
                     disabled={loading}
                     data-testid="forgot-password-btn"
@@ -351,18 +355,18 @@ export default function LoginPage() {
         {/* Activation Stage */}
         {stage === STAGE.ACTIVATION && (
           <>
-            <CardHeader>
+            <CardHeader className="rounded-none" style={{ backgroundColor: colors.services.warning2 }}>
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" onClick={goBack}>
+                <Button variant="ghost" size="icon" onClick={goBack} className="text-white hover:bg-white/20 rounded-none">
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div>
-                  <CardTitle>Активация</CardTitle>
-                  <CardDescription>{email}</CardDescription>
+                  <CardTitle className="text-white">Активация</CardTitle>
+                  <CardDescription className="text-white/80">{email}</CardDescription>
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 pt-6">
               <p className="text-sm text-muted-foreground">
                 Ваш аккаунт не активирован. Введите код из письма или запросите новый.
               </p>
@@ -374,12 +378,13 @@ export default function LoginPage() {
                   placeholder="Код из письма"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
+                  className="rounded-none"
                   data-testid="activation-code-input"
                   disabled={loading}
                 />
               </div>
               <Button 
-                className="w-full"
+                className="w-full rounded-none"
                 onClick={() => setStage(STAGE.PASSWORD)}
                 disabled={loading}
                 style={{ backgroundColor: colors.services.success2 }}
@@ -388,7 +393,7 @@ export default function LoginPage() {
               </Button>
               <Button
                 variant="outline"
-                className="w-full"
+                className="w-full rounded-none"
                 onClick={handleRequestActivation}
                 disabled={loading}
               >
@@ -405,18 +410,18 @@ export default function LoginPage() {
         {/* Reset Password Stage */}
         {stage === STAGE.RESET_PASSWORD && (
           <>
-            <CardHeader>
+            <CardHeader className="rounded-none" style={{ backgroundColor: colors.services.info2 }}>
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" onClick={goBack}>
+                <Button variant="ghost" size="icon" onClick={goBack} className="text-white hover:bg-white/20 rounded-none">
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div>
-                  <CardTitle>Сброс пароля</CardTitle>
-                  <CardDescription>{email}</CardDescription>
+                  <CardTitle className="text-white">Сброс пароля</CardTitle>
+                  <CardDescription className="text-white/80">{email}</CardDescription>
                 </div>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-6">
               <form onSubmit={handlePasswordReset} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="resetCode">Код из письма</Label>
@@ -426,6 +431,7 @@ export default function LoginPage() {
                     placeholder="Код"
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
+                    className="rounded-none"
                     data-testid="reset-code-input"
                     disabled={loading}
                   />
@@ -438,6 +444,7 @@ export default function LoginPage() {
                     placeholder="Новый пароль"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    className="rounded-none"
                     data-testid="new-password-input"
                     disabled={loading}
                   />
@@ -450,13 +457,14 @@ export default function LoginPage() {
                     placeholder="Подтвердите пароль"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="rounded-none"
                     data-testid="confirm-new-password-input"
                     disabled={loading}
                   />
                 </div>
                 <Button 
                   type="submit" 
-                  className="w-full"
+                  className="w-full rounded-none"
                   disabled={loading}
                   style={{ backgroundColor: colors.services.success2 }}
                 >
