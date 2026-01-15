@@ -1,34 +1,27 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useSyncExternalStore } from 'react';
 
 const AuthContext = createContext(null);
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    // Check for saved auth on mount
-    const loadSavedAuth = () => {
-      const savedAuth = localStorage.getItem('authKey');
-      const savedEmail = localStorage.getItem('userEmail');
-      const savedName = localStorage.getItem('userName');
-      
-      if (savedAuth && savedEmail) {
-        return {
-          email: savedEmail,
-          name: savedName || '',
-          authKey: savedAuth,
-        };
-      }
-      return null;
+// Storage helper
+const getStoredUser = () => {
+  const savedAuth = localStorage.getItem('authKey');
+  const savedEmail = localStorage.getItem('userEmail');
+  const savedName = localStorage.getItem('userName');
+  
+  if (savedAuth && savedEmail) {
+    return {
+      email: savedEmail,
+      name: savedName || '',
+      authKey: savedAuth,
     };
-    
-    const savedUser = loadSavedAuth();
-    if (savedUser) {
-      setUser(savedUser);
-    }
-    setIsLoading(false);
-  }, []);
+  }
+  return null;
+};
+
+export const AuthProvider = ({ children }) => {
+  // Initialize state from localStorage synchronously
+  const [user, setUser] = useState(() => getStoredUser());
+  const [isLoading] = useState(false);
 
   const login = (email, name, authKey) => {
     localStorage.setItem('authKey', authKey);
