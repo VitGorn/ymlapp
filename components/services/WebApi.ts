@@ -574,7 +574,12 @@ export default class WebApi {
         if (this.isLogIn()) {
             params.authKey = this.getUser()!.authKey
         }
-        return fetch('https://yml-control.com/api/'+uri+'?' + WebApi.objectToRequest(params), {
+        
+        // Use backend proxy for web to avoid CORS
+        const baseUrl = isWeb ? API_BASE : 'https://yml-control.com/api'
+        const url = baseUrl + '/' + uri + '?' + WebApi.objectToRequest(params)
+        
+        return fetch(url, {
             method: 'GET',
             headers: {
                 'Accept': 'application/json',
@@ -592,7 +597,12 @@ export default class WebApi {
         if (this.isLogIn()) {
             params.authKey = this.getUser()!.authKey
         }
-        return fetch('https://yml-control.com/api/'+uri, {
+        
+        // Use backend proxy for web to avoid CORS
+        const baseUrl = isWeb ? API_BASE : 'https://yml-control.com/api'
+        const url = baseUrl + '/' + uri
+        
+        return fetch(url, {
             method: 'POST',
             headers: {
                 'Accept': 'application/json',
