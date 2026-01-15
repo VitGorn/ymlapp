@@ -323,7 +323,7 @@ function Sten3HeaterCard({ device, onSelect, colors }) {
 export default function DevicesPage() {
   const navigate = useNavigate();
   const { user, logout, isLoggedIn } = useAuth();
-  const { savedDevices, saveDevice } = useDevices();
+  const { savedDevices, saveDevice, cacheAllDevices } = useDevices();
   const { colors, isDark, toggleTheme } = useTheme();
 
   const [loading, setLoading] = useState(true);
