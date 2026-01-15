@@ -329,17 +329,21 @@ export default function DevicesPage() {
   const [loading, setLoading] = useState(true);
   const [devices, setDevices] = useState([]);
 
-  const loadDevices = async () => {
+  const loadDevices = async (showLoading = true) => {
     if (!isLoggedIn()) {
       navigate('/login');
       return;
     }
 
-    setLoading(true);
+    if (showLoading) {
+      setLoading(true);
+    }
     try {
       const result = await devicesApi.getAll();
       if (result.ok === 0) {
-        toaster.danger('Ошибка', result.error || 'Не удалось загрузить устройства');
+        if (showLoading) {
+          toaster.danger('Ошибка', result.error || 'Не удалось загрузить устройства');
+        }
         return;
       }
       setDevices(result.devices || []);
@@ -359,14 +363,24 @@ export default function DevicesPage() {
         }
       });
     } catch (error) {
-      toaster.danger('Ошибка', 'Не удалось загрузить устройства');
+      if (showLoading) {
+        toaster.danger('Ошибка', 'Не удалось загрузить устройства');
+      }
     } finally {
       setLoading(false);
     }
   };
 
+  // Первоначальная загрузка и автообновление каждые 15 секунд
   useEffect(() => {
-    loadDevices();
+    loadDevices(true);
+    
+    // Автообновление каждые 15 секунд
+    const interval = setInterval(() => {
+      loadDevices(false); // Без показа индикатора загрузки
+    }, 15000);
+    
+    return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
