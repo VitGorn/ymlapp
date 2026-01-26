@@ -37,6 +37,9 @@ export default function DevicesList()  {
             return
         }
 
+        let intervalId: number;
+
+        const fetchData = () => {
         setInLoadDevices(true)
         ctx.webApi.loadClientDevices().then((data: IApiClientDevicesResponse|IApiBadResponse) => {
             if (data.ok === 0) {
@@ -51,7 +54,18 @@ export default function DevicesList()  {
             setLoadedDevices(data.devices)
             setInLoadDevices(false)
         } )
+        };
 
+        // Выполняем первый запрос сразу
+        fetchData();
+
+        // Устанавливаем интервал для повторных запросов каждые 30 секунд
+        intervalId = setInterval(fetchData, 30000);
+
+        // Очищаем интервал при размонтировании компонента
+        return () => {
+            clearInterval(intervalId);
+        };
     }, []);
 
     const selectOneDevice = (deviceId: number, deviceType: string) => {

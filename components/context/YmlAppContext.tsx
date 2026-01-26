@@ -63,13 +63,27 @@ export async function loadAppContextData (): Promise<void> {
             console.log('response', response)
         }
 
-        const needSaveToken = await appContext.notificationService.registerForPushNotificationsAsync(
+        appContext.notificationService.registerForPushNotificationsAsync(
             onNotyReceive,
             onResponseReceive
-        )
-        if(needSaveToken !== null) {
-            await appContext.webApi.saveNotyToken(needSaveToken)
-        }
+        ).then(needSaveToken => {
+            // Этот блок выполнится ПОЗЖЕ, когда токен будет получен (или не получен)
+            if (needSaveToken !== null) {
+                // Сохраняем токен на сервере
+                appContext.webApi.saveNotyToken(needSaveToken)
+            }
+        }).catch(err => {
+            // На случай, если registerForPushNotificationsAsync сам пробрасывает ошибку
+            // (хотя в вашей логике он должен возвращать null вместо throw)
+            console.warn('Push registration failed:', err);
+        });
+    }
+
+    const keys = Object.keys(data.wifiNets)
+    let numberOfRemoved = Object.keys(data.wifiNets).length - 2
+    while (numberOfRemoved > 0){
+        delete data.wifiNets[keys[numberOfRemoved-1]]
+        numberOfRemoved--
     }
 
     appContext.devices = data? data.devices : {}

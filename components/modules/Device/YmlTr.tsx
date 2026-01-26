@@ -191,23 +191,23 @@ export default function YmlTr(props: IProps)  {
                                 </Button>
                             ) }}
                         />
-                        <List.Item
-                            title="Уведомлять о низкой"
-                            description="комнатной температуре:"
-                            titleStyle={cardStyles.bodyText}
-                            descriptionStyle={cardStyles.bodyText}
-                            right={() => { return (
-                                <Button
-                                    mode="outlined"
-                                    onPress={() => openModal('tempNoty')}
-                                    textColor={cardStyles.button.color}
-                                    style={cardStyles.button}
+                        {/*<List.Item*/}
+                        {/*   title="Уведомлять о низкой"*/}
+                        {/*  description="комнатной температуре:"*/}
+                        {/*    titleStyle={cardStyles.bodyText}*/}
+                        {/*   descriptionStyle={cardStyles.bodyText}*/}
+                        {/*    right={() => { return (*/}
+                        {/*        <Button*/}
+                        {/*            mode="outlined"*/}
+                        {/*            onPress={() => openModal('tempNoty')}*/}
+                        {/*            textColor={cardStyles.button.color}*/}
+                        {/*            style={cardStyles.button}*/}
 
-                                >
-                                    {tempNoty ? 'Да' : 'Нет'}
-                                </Button>
-                            ) }}
-                        />
+                        {/*        >*/}
+                        {/*            {tempNoty ? 'Да' : 'Нет'}*/}
+                        {/*        </Button>*/}
+                        {/*    ) }}*/}
+                        {/*/>*/}
                         {currentSensor === "water" && <List.Item
                             title="Контролируемая"
                             description="t°C(вода):"
@@ -370,13 +370,13 @@ export default function YmlTr(props: IProps)  {
                     onDismiss={hideModal}
                     onSave={(value: boolean) => {saveBoolControlParam('manualOff', value)}}
                 />
-                <BoolControlParamModal
-                    title={"Уведомлять о низкой комнатной температуре"}
-                    value={tempNoty}
-                    visible={openedModal === 'tempNoty'}
-                    onDismiss={hideModal}
-                    onSave={(value: boolean) => {saveBoolControlParam('tempNoty', value)}}
-                />
+                {/*<BoolControlParamModal*/}
+                 {/*   title={"Уведомлять о низкой комнатной температуре"}*/}
+                 {/*   value={tempNoty}*/}
+                 {/*   visible={openedModal === 'tempNoty'}*/}
+                  {/*  onDismiss={hideModal}*/}
+                  {/*  onSave={(value: boolean) => {saveBoolControlParam('tempNoty', value)}}*/}
+                {/*/>*/}
                 <BoolControlParamModal
                     title={"Использовать суточное расписание"}
                     value={useSchedule}

@@ -145,7 +145,6 @@ export default function BleWifiForm(props: IProps)  {
         if (!Object.keys(props.wifiNets).length) {
             return
         }
-
         return (
             <Card style={YmlStyles.card.info.body} mode="contained">
                 <Card.Title

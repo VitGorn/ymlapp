@@ -193,7 +193,6 @@ export default function DeviceCharts(props: IProps)  {
         const localStorage = new YmlLocalStorage()
         localStorage.getTimeZoneOffset().then((offset: number) => {
             timeZoneOffset = offset
-            console.log('timeZoneOffset', timeZoneOffset)
         })
         LEGENDS = []
     }, [])
@@ -262,7 +261,7 @@ export default function DeviceCharts(props: IProps)  {
             if (deniedGraph[data.label!]) {
                 return
             }
-            clearChartData.dataSets!.push(data)
+            clearChartData.dataSets!.push(data) //timeZoneOffset
         })
 
         return (
@@ -275,7 +274,7 @@ export default function DeviceCharts(props: IProps)  {
                         drawGridLines: false,
                         valueFormatter: 'date',
                         valueFormatterPattern: valueFormatterPattern,
-                        since: timeZoneOffset,
+                        since: 0,
                         timeUnit: 'MILLISECONDS',
                         position: 'BOTTOM',
                         labelRotationAngle: 90,
