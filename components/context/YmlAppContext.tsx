@@ -79,16 +79,15 @@ export async function loadAppContextData (): Promise<void> {
         });
     }
 
-    const check = data? 1: 0
-    if (check == 1) {
-        const keys = Object.keys(data.wifiNets)
-        let numberOfRemoved = Object.keys(data.wifiNets).length - 2
-        while (numberOfRemoved > 0){
-            delete data.wifiNets[keys[numberOfRemoved-1]]
-            numberOfRemoved--
-        }
+    const wifiNets  = data.wifiNets ?? {}
+    const keys = Object.keys(wifiNets)
+    let numberOfRemoved = Object.keys(wifiNets).length - 2
+    while (numberOfRemoved > 0){
+        delete wifiNets[keys[numberOfRemoved-1]]
+        numberOfRemoved--
     }
+
     appContext.devices = data? data.devices : {}
-    appContext.wifiNets = data? data.wifiNets : {}
+    appContext.wifiNets = wifiNets
     appContext.isLoaded = true
 }
