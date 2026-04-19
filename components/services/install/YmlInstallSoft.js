@@ -82,7 +82,7 @@ export default class YmlInstallSoft {
                 this.device!.myId,
                 this.device!.GUID,
                 version
-            )
+        )
             if (nextVersionLength === 0) {
                 this.stopError('Произошла ошибка #1 при получении прошивки с сервера, ' +
                     'попробуйте позже')
@@ -95,7 +95,7 @@ export default class YmlInstallSoft {
                 this.device!.myId,
                 this.device!.GUID,
                 version
-            )
+        )
             if (!this.versionFileContent.length) {
                 this.stopError(
                     'Произошла ошибка #2 при получении прошивки с сервера, попробуйте позже')
