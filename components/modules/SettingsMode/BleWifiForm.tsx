@@ -1,6 +1,7 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react'
 import { Button, Card, HelperText, Text, TextInput, useTheme } from 'react-native-paper'
 import { useForm, Controller } from 'react-hook-form'
+import {ScrollView} from 'react-native';
 
 //yml-c
 import { IAppTheme } from '@/components/theme'
@@ -76,12 +77,13 @@ export default function BleWifiForm(props: IProps)  {
     const onChangeWifiSettings = async (ssid: string, pass: string) => {
         await ctx.bleClient.sender.writeNewWifiSettings(ssid, pass)
         ctx.toaster.send('success', 'Сохранение wifi', 'Настройки переданы в устройство')
-
-        const newWifiNets = { ...ctx.wifiNets }
-        newWifiNets[ssid] = pass
-        await ctx.localStorage.saveWifiNets(newWifiNets)
-        ctx.wifiNets = newWifiNets
-        setIsSaved(true)
+        if(ssid !== "#"){
+            const newWifiNets = { ...ctx.wifiNets }
+            newWifiNets[ssid] = pass
+            await ctx.localStorage.saveWifiNets(newWifiNets)
+            ctx.wifiNets = newWifiNets
+            setIsSaved(true)
+        }
     }
 
     const onSubmit = useCallback((formData: IBleWifiFormData) => {
@@ -119,10 +121,10 @@ export default function BleWifiForm(props: IProps)  {
             <Card style={YmlStyles.card.success.body} mode="contained">
                 <Card.Content>
                     <Text variant="titleMedium" style={textStyle}>
-                        В устройстве сохранены настройки для сети {props.oldSsid}.
+                        В устройстве сохранены настройки {props.oldSsid}.
                     </Text>
                     <Text variant="titleMedium" style={textStyle}>
-                        Вы можете оставить старые настройки или указать новые
+                        Вы можете оставить старые или указать новые
                     </Text>
                 </Card.Content>
                 <Card.Actions>
@@ -142,9 +144,9 @@ export default function BleWifiForm(props: IProps)  {
     }
 
     const renderSavedWifi = () => {
-        if (!Object.keys(props.wifiNets).length) {
-            return
-        }
+//        if (!Object.keys(props.wifiNets).length) {
+//            return
+//        }
         return (
             <Card style={YmlStyles.card.info.body} mode="contained">
                 <Card.Title
@@ -156,7 +158,17 @@ export default function BleWifiForm(props: IProps)  {
                 />
                 <Card.Content>
                     <Text variant="titleMedium" style={YmlStyles.card.info.text}>Вы можете выбрать одну из ранее настраиваемых сетей:</Text>
-                    {Object.keys(props.wifiNets).map(renderOldWifiBtn)}
+                        {Object.keys(props.wifiNets).map(renderOldWifiBtn)}
+                    <Button
+                        key={"old-ssid-btn-"+4}
+                        mode="contained"
+                        icon="wifi-off"
+                        onPress={() => selectOldWifi("#", "#")}
+                        style={{...YmlStyles.successBtn, marginTop: 5, marginBottom: 5}}
+                        textColor={YmlStyles.successBtn.color}
+                    >
+                        Без Wi-Fi
+                    </Button>
                 </Card.Content>
             </Card>
         )
@@ -275,11 +287,11 @@ export default function BleWifiForm(props: IProps)  {
     }
 
     return (
-        <>
+        <ScrollView>
             {renderMsgIssetWifi()}
             {renderSavedWifi()}
             {renderFormWifi()}
-        </>
+        </ScrollView>
     );
 
 }

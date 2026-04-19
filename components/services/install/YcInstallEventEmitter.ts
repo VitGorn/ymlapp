@@ -15,6 +15,9 @@ export type YcInstallGetSoftLength = {
 export type YcInstallGetSoftContent = {
     content: string
 }
+export type YcInstallGetSoftContentC = {
+    content: Uint8Array
+}
 export type YcInstallSendSoftPart = {
     sending: number
 }
