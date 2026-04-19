@@ -509,6 +509,23 @@ export default class WebApi {
             return ''
         }
     }
+    public async getNextSoftDataC(id: number, sig: string, version: string): Promise<Uint8Array> {
+        try {
+            const response = await this.sendGetRequest(
+                'di/update-soft',
+                { id, sig, v: version}
+            )
+            //return await response.text()
+            //console.log(await response.text().slice(0, 200))
+            const arrayBuffer = await response.arrayBuffer()
+            return new Uint8Array(arrayBuffer)
+
+        } catch (e) {
+            console.log('error getNextSoftData', e)
+            //return ''
+            return new Uint8Array()
+        }
+    }
 
     /**
      * set param
