@@ -17,6 +17,7 @@ import AccountSettings from '@/components/modules/Devices/AccountSettings'
 
 //devices
 import YmlTrBlock from '@/components/modules/Devices/YmlTrBlock'
+import YmlTrCBlock from '@/components/modules/Devices/YmlTrCBlock'
 import Sten3Block from '@/components/modules/Devices/Sten3Block'
 import Sten3HeaterBlock from '@/components/modules/Devices/Sten3HeaterBlock'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
@@ -59,8 +60,8 @@ export default function DevicesList()  {
         // Выполняем первый запрос сразу
         fetchData();
 
-        // Устанавливаем интервал для повторных запросов каждые 30 секунд
-        intervalId = setInterval(fetchData, 30000);
+        // Устанавливаем интервал для повторных запросов каждые 45 секунд
+        intervalId = setInterval(fetchData, 45000);
 
         // Очищаем интервал при размонтировании компонента
         return () => {
@@ -107,6 +108,15 @@ export default function DevicesList()  {
             case 'yml-tr':
                 return (
                     <YmlTrBlock
+                        savedDevice={savedDevice}
+                        device={item}
+                        onSelectDevice={selectOneDevice}
+                        key={'device-list-' + key}
+                    />
+                )
+            case 'yml-tr-c':
+                return (
+                    <YmlTrCBlock
                         savedDevice={savedDevice}
                         device={item}
                         onSelectDevice={selectOneDevice}

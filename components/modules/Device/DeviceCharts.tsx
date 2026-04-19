@@ -91,7 +91,7 @@ export default function DeviceCharts(props: IProps)  {
 
     const updateChartData = async () => {
         let response: IApiDeviceChartResponse | IApiBadResponse
-        if(props.device?.deviceCode === 'yml-tr') {
+        if(props.device?.deviceCode === 'yml-tr' || props.device?.deviceCode === 'yml-tr-c') {
             response = await ctx.webApi.getChartForYmlTr(props.id, props.guid, period)
         } else if (props.device?.deviceCode === 'STEN3') {
             response = await ctx.webApi.getChartForSten3(props.id, props.guid, period)
