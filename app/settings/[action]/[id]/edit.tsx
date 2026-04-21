@@ -20,6 +20,7 @@ export default function SettingsEditLayout()  {
     const localParams = useLocalSearchParams<TSearchParamType>()
 
     const deviceId = localParams.id ? parseInt(localParams.id) : 0
+    //const deviceType = localParams.id ? parseInt(localParams.type) : 'yml-tr'
     const nextVersion = localParams.version ? localParams.version : null
 
     let [isConnected] = useState<boolean>(ctx.bleClient.getIsConnected())
@@ -30,7 +31,7 @@ export default function SettingsEditLayout()  {
         await ctx.bleClient.disconnect()
     }
 
-    console.log('SettingsEditLayout', isConnected, isClosed, localParams.id)
+    console.log('SettingsEditLayout', isConnected, isClosed, localParams.id, localParams.type)
     if (!isConnected) {
         if (isClosed) {
             if (parseInt(localParams.id) !== 0) {

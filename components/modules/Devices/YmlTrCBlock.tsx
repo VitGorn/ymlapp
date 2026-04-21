@@ -1,4 +1,4 @@
-import React  from 'react'
+import React, { useContext }  from 'react'
 import {
     Badge,
     Card,
@@ -12,7 +12,6 @@ import { IClientDevice, IAttachedDevice, TCbSelectDevice } from '@/components/ty
 import { IAppTheme } from '@/components/theme'
 import DeviceValue50 from '@/components/modules/Devices/Elements/DeviceValue50'
 import SensorHelper from '@/components/services/sensors/SensorHelper'
-
 
 interface IProps {
     device: IClientDevice,
@@ -29,7 +28,18 @@ export default function YmlTrCBlock(props: IProps)  {
     const onSelectDevice = () => {
         props.onSelectDevice(props.device.id, 'yml-tr-c')
     }
-
+    /*const ctx = useContext(YmlAppContext)!
+    if () {
+    const newDevices = {...ctx.devices}
+    newDevices[props.device.id] = {
+        myId: props.device.id,
+        GUID: props.device.guid,
+        type: props.device.deviceCode
+    }
+    ctx.devices = newDevices
+    await ctx.localStorage.saveDevices(newDevices)
+    }
+    console.log('props.device',props.device.deviceCode)*/
     const onlineAtAge = new Date().getTime() / 1000 - props.device.onlineAt
     const onlineStyle = onlineAtAge > 150 ? YmlStyles.onlineBadgeRed : YmlStyles.onlineBadgeGreen
     const onlineText = onlineAtAge > 150 ? '-' : '+'

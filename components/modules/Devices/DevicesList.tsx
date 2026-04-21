@@ -71,10 +71,11 @@ export default function DevicesList()  {
 
     const selectOneDevice = (deviceId: number, deviceType: string) => {
         console.log('selectOneDevice', deviceId, deviceType)
+
         if (ctx.devices[deviceId]) {
             return router.navigate({
                 pathname: '/device/[id]',
-                params: { id: deviceId }
+                params: { id: deviceId, type: deviceType}
             })
         }
 

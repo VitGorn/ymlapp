@@ -61,6 +61,7 @@ export default function SettingsMode(props: IProps)  {
     const addOrAttachDevice = async function() {
         const connectedDevice = ctx.bleClient.getConnectedDevice()
 
+        console.log('props', props)
         if (props.deviceId !== 0) {
             await ctx.bleClient.disconnect()
             await addNewDevice(connectedDevice.id, connectedDevice.guid, props.deviceType)
@@ -110,6 +111,7 @@ export default function SettingsMode(props: IProps)  {
         return (
             <UpdateSoftPage
                 deviceId={props.deviceId}
+                deviceType={props.deviceType}
                 nextVersion={props.nextVersion}
                 onCloseSettings={props.onCloseSettings}
             />

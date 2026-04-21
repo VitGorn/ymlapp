@@ -30,6 +30,7 @@ import {
 import {
     YC_INSTALL_FATAL_ERROR,
     YC_INSTALL_GET_SOFT_CONTENT,
+    YC_INSTALL_GET_SOFT_CONTENT_С,
     YC_INSTALL_GET_SOFT_LENGTH,
     YC_INSTALL_RESULT,
     YC_INSTALL_SEND_SOFT_PART,
@@ -40,17 +41,19 @@ import {
     YcInstallSendSoftPart,
 } from '@/components/services/install/YcInstallEventEmitter'
 import YmlInstallSoft from '@/components/services/install/YmlInstallSoft';
+import YmlInstallSoftC from '@/components/services/install/YmlInstallSoftC';
 import { YmlAppContext } from '@/components/context/YmlAppContext'
 import { useRouter } from 'expo-router'
 
-
 interface IProps {
     deviceId: number
+    deviceType: string
     nextVersion: string
     onCloseSettings: TCbVoid
 }
 
 let softInstaller = new YmlInstallSoft()
+let softInstallerC = new YmlInstallSoftC()
 
 export default function UpdateSoftPage(props: IProps)  {
     const ctx = useContext(YmlAppContext)!
@@ -58,6 +61,7 @@ export default function UpdateSoftPage(props: IProps)  {
     const {YmlStyles} = useTheme<IAppTheme>()
 
     const [curDevice] = useState<IAttachedDevice>(ctx.devices[props.deviceId]!)
+    const type = props.deviceType
 
     let [stage, setStage] = useState<number>(INSTALL_SOFT_STAGE_NONE)
     let [softLength, setSoftLength] = useState<number>(0)
@@ -128,28 +132,51 @@ export default function UpdateSoftPage(props: IProps)  {
     const startSoftUpdate = () => {
         KeepAwake.activate()
         onSoftStartInstall()
-        softInstaller.startUpdateSoft(props.nextVersion)
+        console.log('curDevice!.type', type)
+        if (type == 'yml-tr-c') {
+            softInstallerC.startUpdateSoft(props.nextVersion)
+        } else {
+            softInstaller.startUpdateSoft(props.nextVersion)
+        }
     }
 
     useEffect(
         () => {
             ctx.bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_CONNECTED, onBleChangeConnected)
+            if (type == 'yml-tr-c') {
+                softInstallerC.setBleSender(ctx.bleClient.sender)
+                softInstallerC.setBleEmitter(ctx.bleClient.emitter)
+                softInstallerC.setDevice(curDevice)
 
-            softInstaller.setBleSender(ctx.bleClient.sender)
-            softInstaller.setBleEmitter(ctx.bleClient.emitter)
-            softInstaller.setDevice(curDevice)
+                softInstallerC.emitter.addListener(YC_INSTALL_GET_SOFT_LENGTH, onSoftGetLength)
+                softInstallerC.emitter.addListener(YC_INSTALL_GET_SOFT_CONTENT_С, onSoftGetContent)
+                softInstallerC.emitter.addListener(YC_INSTALL_START_SEND_CONTENT, onSoftStartSend)
+                softInstallerC.emitter.addListener(YC_INSTALL_SEND_SOFT_PART, onSoftPartSending)
+                softInstallerC.emitter.addListener(YC_INSTALL_FATAL_ERROR, onError)
+                softInstallerC.emitter.addListener(YC_INSTALL_RESULT, onGetInstallResult)
 
-            softInstaller.emitter.addListener(YC_INSTALL_GET_SOFT_LENGTH, onSoftGetLength)
-            softInstaller.emitter.addListener(YC_INSTALL_GET_SOFT_CONTENT, onSoftGetContent)
-            softInstaller.emitter.addListener(YC_INSTALL_START_SEND_CONTENT, onSoftStartSend)
-            softInstaller.emitter.addListener(YC_INSTALL_SEND_SOFT_PART, onSoftPartSending)
-            softInstaller.emitter.addListener(YC_INSTALL_FATAL_ERROR, onError)
-            softInstaller.emitter.addListener(YC_INSTALL_RESULT, onGetInstallResult)
+                return () => {
+                    ctx.bleClient.emitter.removeAllListeners(YC_BLE_EVENT_CHANGE_CONNECTED)
 
-            return () => {
-                ctx.bleClient.emitter.removeAllListeners(YC_BLE_EVENT_CHANGE_CONNECTED)
+                    softInstallerC.emitter.clearAllListeners()
+                }
+            } else {
+                softInstaller.setBleSender(ctx.bleClient.sender)
+                softInstaller.setBleEmitter(ctx.bleClient.emitter)
+                softInstaller.setDevice(curDevice)
 
-                softInstaller.emitter.clearAllListeners()
+                softInstaller.emitter.addListener(YC_INSTALL_GET_SOFT_LENGTH, onSoftGetLength)
+                softInstaller.emitter.addListener(YC_INSTALL_GET_SOFT_CONTENT, onSoftGetContent)
+                softInstaller.emitter.addListener(YC_INSTALL_START_SEND_CONTENT, onSoftStartSend)
+                softInstaller.emitter.addListener(YC_INSTALL_SEND_SOFT_PART, onSoftPartSending)
+                softInstaller.emitter.addListener(YC_INSTALL_FATAL_ERROR, onError)
+                softInstaller.emitter.addListener(YC_INSTALL_RESULT, onGetInstallResult)
+
+                return () => {
+                    ctx.bleClient.emitter.removeAllListeners(YC_BLE_EVENT_CHANGE_CONNECTED)
+
+                    softInstaller.emitter.clearAllListeners()
+                }
             }
         },
         []

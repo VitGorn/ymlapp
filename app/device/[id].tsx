@@ -11,6 +11,7 @@ import {
 
 type TSearchParamType = {
     id: string
+    type: string
 }
 
 export default function DeviceLayout()  {
@@ -48,7 +49,7 @@ export default function DeviceLayout()  {
             params: {
                 id: deviceId,
                 action: SETTINGS_MODE_ACTION_INSTALL_SOFT,
-                type: currentDevice ? currentDevice.type : '',
+                type: localParams ? localParams.type : currentDevice ? currentDevice.type : '',
                 version: version
             }
         })

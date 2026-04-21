@@ -1,6 +1,7 @@
 import { NativeEventEmitter, EmitterSubscription } from 'react-native'
 
 export const YC_INSTALL_GET_SOFT_LENGTH = 'installGetSoftLength'
+export const YC_INSTALL_GET_SOFT_CONTENT_C = 'installGetSoftContentC'
 export const YC_INSTALL_GET_SOFT_CONTENT = 'installGetSoftContent'
 export const YC_INSTALL_SEND_SOFT_PART = 'installSendSoftPart'
 export const YC_INSTALL_START_SEND_CONTENT = 'installStart'
@@ -33,6 +34,7 @@ export type YcInstallResult = {
 //all events
 export interface YcInstallEventData {
     [YC_INSTALL_GET_SOFT_LENGTH]: YcInstallGetSoftLength,
+    [YC_INSTALL_GET_SOFT_CONTENT_C]: YcInstallGetSoftContentC,
     [YC_INSTALL_GET_SOFT_CONTENT]: YcInstallGetSoftContent,
     [YC_INSTALL_SEND_SOFT_PART]: YcInstallSendSoftPart,
     [YC_INSTALL_START_SEND_CONTENT]: YcInstallStart,
@@ -57,6 +59,7 @@ export default class YcInstallEventEmitter extends NativeEventEmitter{
     public clearAllListeners(): void {
         super.removeAllListeners(YC_INSTALL_GET_SOFT_LENGTH)
         super.removeAllListeners(YC_INSTALL_GET_SOFT_CONTENT)
+        super.removeAllListeners(YC_INSTALL_GET_SOFT_CONTENT_C)
         super.removeAllListeners(YC_INSTALL_START_SEND_CONTENT)
         super.removeAllListeners(YC_INSTALL_SEND_SOFT_PART)
         super.removeAllListeners(YC_INSTALL_FATAL_ERROR)
