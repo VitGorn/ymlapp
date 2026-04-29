@@ -7,7 +7,7 @@ import BlueTooth from '@/components/services/bluetooth/BlueTooth'
 export type TDeviceParamType = "deviceInstancesDisplayTumbler" |
     "deviceInstancesControlVal" | "deviceInstancesDisplayVal"
 
-export type TDeviceType = "yml-tr" | "yml-tr-c" | "yml-ot" | "pwt-sf" | "pwt-swf" | "STEN3" | "STEN3Heater"
+export type TDeviceType = "yml-tr" | "yml-tr-c" | "yml-uh" | "yml-ot" | "pwt-sf" | "pwt-swf" | "STEN3" | "STEN3Heater"
 
 export interface IYmlAppContextData {
     isLoaded: boolean

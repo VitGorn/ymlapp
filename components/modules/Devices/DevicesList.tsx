@@ -18,6 +18,7 @@ import AccountSettings from '@/components/modules/Devices/AccountSettings'
 //devices
 import YmlTrBlock from '@/components/modules/Devices/YmlTrBlock'
 import YmlTrCBlock from '@/components/modules/Devices/YmlTrCBlock'
+import YmlOtBlock from '@/components/modules/Devices/YmlOtBlock'
 import Sten3Block from '@/components/modules/Devices/Sten3Block'
 import Sten3HeaterBlock from '@/components/modules/Devices/Sten3HeaterBlock'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
@@ -118,6 +119,24 @@ export default function DevicesList()  {
             case 'yml-tr-c':
                 return (
                     <YmlTrCBlock
+                        savedDevice={savedDevice}
+                        device={item}
+                        onSelectDevice={selectOneDevice}
+                        key={'device-list-' + key}
+                    />
+                )
+            case 'yml-ot':
+                return (
+                    <YmlOtBlock
+                        savedDevice={savedDevice}
+                        device={item}
+                        onSelectDevice={selectOneDevice}
+                        key={'device-list-' + key}
+                    />
+                )
+            case 'yml-uh':
+                return (
+                    <YmlUhBlock
                         savedDevice={savedDevice}
                         device={item}
                         onSelectDevice={selectOneDevice}

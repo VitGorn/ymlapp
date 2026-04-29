@@ -23,6 +23,7 @@ import DeviceSchedule from '@/components/modules/Device/DeviceSchedule'
 //devices
 import YmlTr from '@/components/modules/Device/YmlTr'
 import YmlTrC from '@/components/modules/Device/YmlTrC'
+import YmlOt from '@/components/modules/Device/YmlOt'
 import DeviceCharts from '@/components/modules/Device/DeviceCharts'
 import Sten3 from '@/components/modules/Device/Sten3'
 import Sten3Heater from '@/components/modules/Device/Sten3Heater'
@@ -174,6 +175,8 @@ export default function DeviceWrapper(props: IProps)  {
         switch (props.savedDevice.type) {
             case 'yml-tr':
             case 'yml-tr-c':
+            case 'yml-ot':
+            case 'yml-uh':
             case 'STEN3Heater':
             case 'STEN3':
                 return (
@@ -209,6 +212,32 @@ export default function DeviceWrapper(props: IProps)  {
             case 'yml-tr-c':
                 return (
                     <YmlTrC
+                        id={props.savedDevice.myId}
+                        guid={props.savedDevice.GUID}
+                        device={loadedDevice}
+                        inLoadDevice={inLoadDevice}
+                        onNeedUpdateDevice={onNeedUpdateDevice}
+                        onSelectSchedule={onSelectSchedule}
+                        onSelectCharts={onSelectCharts}
+                        isFocused={props.isFocused}
+                    />
+                )
+            case 'yml-ot':
+                return (
+                    <YmlOt
+                        id={props.savedDevice.myId}
+                        guid={props.savedDevice.GUID}
+                        device={loadedDevice}
+                        inLoadDevice={inLoadDevice}
+                        onNeedUpdateDevice={onNeedUpdateDevice}
+                        onSelectSchedule={onSelectSchedule}
+                        onSelectCharts={onSelectCharts}
+                        isFocused={props.isFocused}
+                    />
+                )
+            case 'yml-uh':
+                return (
+                    <YmlUh
                         id={props.savedDevice.myId}
                         guid={props.savedDevice.GUID}
                         device={loadedDevice}

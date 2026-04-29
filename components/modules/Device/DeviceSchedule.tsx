@@ -55,8 +55,10 @@ export default function А(props: IProps)  {
     const [startSelectItem, setStartSelectItem] = useState<null | TSelectedScheduleItem>(null)
     const [selectedItems, setSelectedItems] = useState<TScheduleSelectedItems>({})
     const [openedModal, setOpenedModal] = useState<string>('')
-    const step = (ctx.devices[props.id].type === 'yml-tr' || ctx.devices[props.id].type === 'yml-tr-c')?0.5:1
-    const valueType = (ctx.devices[props.id].type === 'yml-tr' || ctx.devices[props.id].type === 'yml-tr-c')?'float':'int'
+    const step = (ctx.devices[props.id].type === 'yml-tr' || ctx.devices[props.id].type === 'yml-tr-c'
+        || ctx.devices[props.id].type === 'yml-uh' || ctx.devices[props.id].type === 'yml-ot')?0.5:1
+    const valueType = (ctx.devices[props.id].type === 'yml-tr' || ctx.devices[props.id].type === 'yml-tr-c'
+        || ctx.devices[props.id].type === 'yml-uh' || ctx.devices[props.id].type === 'yml-ot')?'float':'int'
 
     const hideModal = () => {
         setOpenedModal('')

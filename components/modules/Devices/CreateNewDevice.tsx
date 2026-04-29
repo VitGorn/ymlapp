@@ -66,6 +66,18 @@ export default function CreateNewDevice(props: IProps)  {
                         color={colors.successText}
                     />
                     <RadioButton.Item
+                        label="YML-C (ot)"
+                        value="yml-ot"
+                        disabled={false}
+                        color={colors.successText}
+                    />
+                    <RadioButton.Item
+                        label="YML-C (uh)"
+                        value="yml-uh"
+                        disabled={false}
+                        color={colors.successText}
+                    />
+                    <RadioButton.Item
                         label="Котел PLUS"
                         value="STEN3"
                         disabled={false}

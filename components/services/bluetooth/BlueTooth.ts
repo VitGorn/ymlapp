@@ -238,6 +238,8 @@ export default class BlueTooth {
 
         if (device.localName === null || (
                 device.localName.toString() !== 'YmlTr' &&
+                device.localName.toString() !== 'YmlOt' &&
+                device.localName.toString() !== 'YmlUh' &&
                 device.localName.toString() !== 'H-BT' &&
                 device.localName.toString() !== 'STEN-BT'
             //TODO добавить новые устройства

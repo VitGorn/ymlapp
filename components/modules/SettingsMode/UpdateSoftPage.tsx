@@ -132,8 +132,7 @@ export default function UpdateSoftPage(props: IProps)  {
     const startSoftUpdate = () => {
         KeepAwake.activate()
         onSoftStartInstall()
-        console.log('curDevice!.type', type)
-        if (type == 'yml-tr-c') {
+        if (type == 'yml-tr-c' || type == 'yml-uh' || type == 'yml-ot') {
             softInstallerC.startUpdateSoft(props.nextVersion)
         } else {
             softInstaller.startUpdateSoft(props.nextVersion)
@@ -143,7 +142,7 @@ export default function UpdateSoftPage(props: IProps)  {
     useEffect(
         () => {
             ctx.bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_CONNECTED, onBleChangeConnected)
-            if (type == 'yml-tr-c') {
+            if (type == 'yml-tr-c' || type == 'yml-uh' || type == 'yml-ot') {
                 softInstallerC.setBleSender(ctx.bleClient.sender)
                 softInstallerC.setBleEmitter(ctx.bleClient.emitter)
                 softInstallerC.setDevice(curDevice)

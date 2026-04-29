@@ -120,10 +120,12 @@ const themeV2Colors = {
             violet: '#C09EE9',
             orange: '#F6C6A3',
             green: '#92CEC5',
+            darkblue: '#160726',
             purple2: '#C058B7',
             violet2: '#9358DA',
             orange2: '#EE8C45',
             green2: '#24A19C',
+            darkblue2: '#ACB1E2',
         },
         mainBackground: '#ffffff',
         onBackground: '#201A19',
@@ -144,10 +146,12 @@ const themeV2Colors = {
             violet: '#AE82E3',
             orange: '#F0AA77',
             green: '#6EC0B5',
+            darkblue: '#160726',
             purple2: '#85137B',
             violet2: '#501A8F',
             orange2: '#B95105',
             green2: '#03605C',
+            darkblue2: '#ACB1E2',
         },
         mainBackground: '#0B344E',
         onBackground: '#E3E2E6',
@@ -226,6 +230,7 @@ const myLightColors = {
     "ymlTrCard": '#EABAE5',
     "sten3Card": '#F6C6A3',
     "sten3HeaterCard": '#C09EE9',
+    "ymlUhCard": '#211256',
 }
 const myDarkColors = {
     'primary': '#FFFFFF',
@@ -293,7 +298,8 @@ const myDarkColors = {
 
     "ymlTrCard": '#E49BDD',
     "sten3Card": '#F0AA77',
-    "sten3HeaterCard": '#AE82E3'
+    "sten3HeaterCard": '#AE82E3',
+    "ymlUhCard": '#211256'
 }
 
 export type TAppThemeColors = typeof myDarkColors
@@ -329,8 +335,10 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
         },
         //devices
         ymlTrCard2: getDeviceStyle(themeV2CurrentColor.devices.purple, themeV2CurrentColor.devices.purple2),
+        ymlOtCard: getDeviceStyle(themeV2CurrentColor.devices.green, themeV2CurrentColor.devices.green2),
         sten3Card: getDeviceStyle(themeV2CurrentColor.devices.orange, themeV2CurrentColor.devices.orange2),
         sten3HeaterCard: getDeviceStyle(themeV2CurrentColor.devices.violet, themeV2CurrentColor.devices.violet2),
+        ymlUhCard: getDeviceStyle(themeV2CurrentColor.devices.darkblue, themeV2CurrentColor.devices.darkblue2),
 
         deviceValueContainer50: {
             padding: 8,
