@@ -33,11 +33,7 @@ export default function YmlOtBlock(props: IProps)  {
     const onlineStyle = onlineAtAge > 150 ? YmlStyles.onlineBadgeRed : YmlStyles.onlineBadgeGreen
     const onlineText = onlineAtAge > 150 ? '-' : '+'
 
-    let curWaterTemp = 0
-    const waterSensor = SensorHelper.getSensorForRole(props.device.sensors, 'water1')
-    if (waterSensor !== null) {
-        curWaterTemp = Math.floor(Number(waterSensor.value1) * 10) / 10
-    }
+    let curWaterTemp = Math.floor(Number(props.device!.params.curWaterTemp!.value)* 10) / 10
 
     let curAirTemp = 0
     const airSensor = SensorHelper.getSensorForRole(props.device.sensors, 'air1')
@@ -94,7 +90,7 @@ export default function YmlOtBlock(props: IProps)  {
                 />
             </View>
             <View>
-                <Text variant="bodyLarge" style={cardStyles.subTitle}>Теплоноситель</Text>
+                <Text variant="bodyLarge" style={cardStyles.subTitle}>Теплоноситель и ПИД-Регулятор</Text>
             </View>
             <View style={YmlStyles.rowContainer}>
                 <DeviceValue50
@@ -102,8 +98,36 @@ export default function YmlOtBlock(props: IProps)  {
                     value={curWaterTemp + ' °С'}
                     textStyle={cardStyles.bodyText}
                 />
+                <DeviceValue50
+                    name='ПИД-регулятор'
+                    value={props.device.params.otWaterTempByAir.value + ' °С'}
+                    textStyle={cardStyles.bodyText}
+                />
             </View>
         </>
+    }
+
+
+    const getDHWItems = () => {
+        if (props.device.params.enableHotWater.value) {
+            return <>
+                <View>
+                    <Text variant="bodyLarge" style={cardStyles.subTitle}>ГВС</Text>
+                </View>
+                <View style={YmlStyles.rowContainer}>
+                    <DeviceValue50
+                        name='температура ГВС'
+                        value={props.device.params.curDHWTemperature.value + ' °С'}
+                        textStyle={cardStyles.bodyText}
+                    />
+                    <DeviceValue50
+                        name='регулировка'
+                        value={props.device.params.curControlDHW.value + ' °С'}
+                        textStyle={cardStyles.bodyText}
+                    />
+                </View>
+            </>
+        }
     }
 
 
@@ -124,14 +148,18 @@ export default function YmlOtBlock(props: IProps)  {
             />
             <Card.Content>
                 {getTempsItems()}
+                {getDHWItems()}
             </Card.Content>
             <View style={cardStyles.actions}>
                 <View style={YmlStyles.rowContainer}>
                     <Text variant="bodySmall" style={cardStyles.text}>Online: </Text>
                     <Badge style={onlineStyle}>{onlineText}</Badge>
-                    <Text variant="bodySmall" style={cardStyles.text}>Нагрев: </Text>
+                    <Text variant="bodySmall" style={cardStyles.text}>  Отопл.: </Text>
                     <Text variant="bodySmall" style={{...cardStyles.text, fontWeight: 'bold'}}>
-                        {props.device.params.boilerContactOn.value ? 'Вкл' : 'Выкл'} </Text>
+                        {props.device.params.enableCentralHeating.value ? 'Вкл' : 'Выкл'} </Text>
+                    <Text variant="bodySmall" style={cardStyles.text}>  ГВС: </Text>
+                    <Text variant="bodySmall" style={{...cardStyles.text, fontWeight: 'bold'}}>
+                        {props.device.params.enableHotWater.value ? 'Вкл' : 'Выкл'} </Text>
                 </View>
             </View>
         </Card>

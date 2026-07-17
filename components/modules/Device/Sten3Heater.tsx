@@ -63,10 +63,11 @@ export default function Sten3Heater(props: IProps)  {
         let statusCash = parseInt(props.device.params.status?.value as string)
 
         if (statusCash == 0) {
-            statusCash = 2
-        } else if (statusCash == 2) {
+            statusCash = 1
+        }/* else if (statusCash == 2) {
             statusCash = 3
-        } else {
+        }*/
+        else {
             statusCash = 0
         }
         saveNumberControlParam (name, statusCash)

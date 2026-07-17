@@ -131,22 +131,22 @@ export default function YmlOt(props: IProps)  {
 
     const currentSensor = props.device!.params.currentSensor?.value as "air" | "water"
     const curControlTemp = Math.floor(Number(props.device!.params.curControlTemp!.value)* 10) / 10
-    const curControlTemp2 = Math.floor(Number(props.device!.params.curControlTemp2?.value) * 10) / 10
+    const curControlTemp2 = Math.floor(Number(props.device!.params.curControlTemp2!.value) * 10) / 10
+    const curControlDHW = Math.floor(Number(props.device!.params.curControlDHW!.value) * 10) / 10
+    const minWater = Math.floor(Number(props.device!.params.minWater?.value) * 10) / 10
+    const maxWater = Math.floor(Number(props.device!.params.maxWater?.value) * 10) / 10
     const hysteresis = Math.floor(Number(props.device!.params.hysteresis?.value) * 10) / 10
+    const enableCentralHeating = props.device!.params.enableCentralHeating.value === '1'
+    const enableHotWater = props.device!.params.enableHotWater.value === '1'
     const manualOff = props.device!.params.manualOff.value === '1'
     const tempNoty = props.device.tempNoty
-    const boilerContactOn = props.device.params.boilerContactOn.value
-    //const boilerContactOn = props.device.params.boilerContactOn?.value === '1'
+
     const useSchedule = props.device.existSchedule
 
     const lastOnline = props.device.onlineAt ? onlineDate.toLocaleDateString() + '\n' +  onlineDate.toLocaleTimeString(): '---'
     const currentVersion = props.device.curSoft ? props.device.curSoft : 'не известно'
 
-    let waterTemp = 0
-    const waterSensor = SensorHelper.getSensorForRole(props.device.sensors, 'water1')
-    if (waterSensor !== null) {
-        waterTemp = Math.floor(Number(waterSensor.value1) * 10) / 10
-    }
+    let waterTemp = Math.floor(Number(props.device!.params.curWaterTemp!.value)* 10) / 10
 
     let airTemp = 0
     const airSensor = SensorHelper.getSensorForRole(props.device.sensors, 'air1')
@@ -255,7 +255,82 @@ export default function YmlOt(props: IProps)  {
                                 </Button>
                             ) }}
                         />
-
+                        <List.Item
+                            title="Минимальная"
+                            description="t°C:"
+                            titleStyle={cardStyles.bodyText}
+                            descriptionStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Button
+                                    mode="outlined"
+                                    onPress={() => openModal('minWater')}
+                                    textColor={cardStyles.button.color}
+                                    style={cardStyles.button}
+                                >
+                                    {minWater} °C
+                                </Button>
+                            )}}
+                        />
+                        <List.Item
+                            title="Максимальная"
+                            description="t°C:"
+                            titleStyle={cardStyles.bodyText}
+                            descriptionStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Button
+                                    mode="outlined"
+                                    onPress={() => openModal('maxWater')}
+                                    textColor={cardStyles.button.color}
+                                    style={cardStyles.button}
+                                >
+                                    {maxWater} °C
+                                </Button>
+                            )}}
+                        />
+                        <List.Item
+                            title="Контролируемая"
+                            description="t°C(ГВС):"
+                            titleStyle={cardStyles.bodyText}
+                            descriptionStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Button
+                                    mode="outlined"
+                                    onPress={() => openModal('curControlDHW')}
+                                    textColor={cardStyles.button.color}
+                                    style={cardStyles.button}
+                                >
+                                    {curControlDHW} °C
+                                </Button>
+                            )}}
+                        />
+                        <List.Item
+                            title="Включить отопление:"
+                            titleStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Button
+                                    mode="outlined"
+                                    onPress={() => openModal('enableCentralHeating')}
+                                    textColor={cardStyles.button.color}
+                                    style={cardStyles.button}
+                                >
+                                    {enableCentralHeating ? 'Да' : 'Нет'}
+                                </Button>
+                            ) }}
+                        />
+                        <List.Item
+                            title="Включить ГВС:"
+                            titleStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Button
+                                    mode="outlined"
+                                    onPress={() => openModal('enableHotWater')}
+                                    textColor={cardStyles.button.color}
+                                    style={cardStyles.button}
+                                >
+                                    {enableHotWater ? 'Да' : 'Нет'}
+                                </Button>
+                            ) }}
+                        />
                         <List.Item
                             title="Использовать"
                             description="суточное расписание:"
@@ -288,13 +363,6 @@ export default function YmlOt(props: IProps)  {
                             descriptionStyle={cardStyles.bodyText}
                             right={() => { return (
                                 <Text variant="bodyLarge" style={cardStyles.bodyText}>{waterTemp} °C</Text>
-                            ) }}
-                        />
-                        <List.Item
-                            title="Нагрев включено:"
-                            titleStyle={cardStyles.bodyText}
-                            right={() => { return (
-                                <Text variant="bodyLarge" style={cardStyles.bodyText}>{boilerContactOn ? 'Да' : 'Нет'}</Text>
                             ) }}
                         />
                         <List.Item
@@ -370,6 +438,20 @@ export default function YmlOt(props: IProps)  {
                     onDismiss={hideModal}
                     onSave={(value: boolean) => {saveBoolControlParam('manualOff', value)}}
                 />
+                <BoolControlParamModal
+                    title={"Включить отопление"}
+                    value={enableCentralHeating}
+                    visible={openedModal === 'enableCentralHeating'}
+                    onDismiss={hideModal}
+                    onSave={(value: boolean) => {saveBoolControlParam('enableCentralHeating', value)}}
+                />
+                <BoolControlParamModal
+                    title={"Включить ГВС"}
+                    value={enableHotWater}
+                    visible={openedModal === 'enableHotWater'}
+                    onDismiss={hideModal}
+                    onSave={(value: boolean) => {saveBoolControlParam('enableHotWater', value)}}
+                />
                 {/*<BoolControlParamModal*/}
                  {/*   title={"Уведомлять о низкой комнатной температуре"}*/}
                  {/*   value={tempNoty}*/}
@@ -416,6 +498,39 @@ export default function YmlOt(props: IProps)  {
                     visible={openedModal === 'hysteresis'}
                     onDismiss={hideModal}
                     onSave={(value: number) => {saveNumberControlParam('hysteresis', value)}}
+                />
+                <NumberControlParamModal
+                    title={"Минимальная температура"}
+                    value={minWater}
+                    max={45}
+                    min={20}
+                    step={1.0}
+                    valueType={"float"}
+                    visible={openedModal === 'minWater'}
+                    onDismiss={hideModal}
+                    onSave={(value: number) => {saveNumberControlParam('minWater', value)}}
+                />
+                <NumberControlParamModal
+                    title={"Максимальная температура"}
+                    value={maxWater}
+                    max={85}
+                    min={50}
+                    step={1.0}
+                    valueType={"float"}
+                    visible={openedModal === 'maxWater'}
+                    onDismiss={hideModal}
+                    onSave={(value: number) => {saveNumberControlParam('maxWater', value)}}
+                />
+                <NumberControlParamModal
+                    title={"Контролируемая температура(ГВС)"}
+                    value={curControlDHW}
+                    max={60}
+                    min={35}
+                    step={1.0}
+                    valueType={"float"}
+                    visible={openedModal === 'curControlDHW'}
+                    onDismiss={hideModal}
+                    onSave={(value: number) => {saveNumberControlParam('curControlDHW', value)}}
                 />
                 {/*<HourMinuteControlParamModal*/}
                 {/*   title={"Гистерезис"}*/}

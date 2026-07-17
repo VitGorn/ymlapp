@@ -93,8 +93,8 @@ android {
         applicationId 'com.ymlcontrol.all'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 12
-        versionName "3.0.3"
+        versionCode 13
+        versionName "3.1.0"
     }
     signingConfigs {
         debug {

@@ -44,7 +44,7 @@ export default function YmlUhBlock(props: IProps)  {
     const getTempsItems = () => {
         return <>
             <View>
-                <Text variant="bodyLarge" style={cardStyles.subTitle}>Воздух</Text>
+                <Text variant="bodyLarge" style={cardStyles.subTitle}>Значения</Text>
             </View>
             <View style={YmlStyles.rowContainer}>
                 <DeviceValue50

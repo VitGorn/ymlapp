@@ -24,9 +24,10 @@ import DeviceSchedule from '@/components/modules/Device/DeviceSchedule'
 import YmlTr from '@/components/modules/Device/YmlTr'
 import YmlTrC from '@/components/modules/Device/YmlTrC'
 import YmlOt from '@/components/modules/Device/YmlOt'
-import DeviceCharts from '@/components/modules/Device/DeviceCharts'
+import YmlUh from '@/components/modules/Device/YmlUh'
 import Sten3 from '@/components/modules/Device/Sten3'
 import Sten3Heater from '@/components/modules/Device/Sten3Heater'
+import DeviceCharts from '@/components/modules/Device/DeviceCharts'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
 
 interface IProps {
