@@ -109,7 +109,7 @@ export default function YmlOtBlock(props: IProps)  {
 
 
     const getDHWItems = () => {
-        if (props.device.params.enableHotWater.value) {
+        if (props.device.params.enableHotWater?.value === '1') {
             return <>
                 <View>
                     <Text variant="bodyLarge" style={cardStyles.subTitle}>ГВС</Text>
