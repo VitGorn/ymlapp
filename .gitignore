@@ -37,3 +37,10 @@ yarn-error.*
 *.tsbuildinfo
 
 app-example
+android/.gitignore
+android/build.gradle
+android/build.gradle
+android/gradle.properties
+android/gradlew
+android/app/src/main/AndroidManifest.xml
+android/app/src/main/res/drawable-hdpi/splashscreen_logo.png

@@ -1,4 +1,13 @@
-import { EmitterSubscription, NativeEventEmitter } from 'react-native'
+import { EmitterSubscription, NativeEventEmitter, NativeModules } from 'react-native'
+
+
+const YcBleNative = NativeModules.YcBle || NativeModules.YcBleModule || NativeModules.YCBle || {};
+
+const safeNativeModule = {
+    ...YcBleNative,
+    addListener: YcBleNative.addListener || (() => {}),
+    removeListeners: YcBleNative.removeListeners || (() => {})
+};
 
 export const YC_BLE_EVENT_CHANGE_STATE = 'bleChangeState'
 export const YC_BLE_EVENT_CHANGE_CONNECTED = 'bleChangeConnected'
@@ -51,7 +60,7 @@ export interface YcBleEventData {
 export default class YcBleEventEmitter extends NativeEventEmitter{
 
     public constructor () {
-        super()
+        super(safeNativeModule as any)
     }
 
     public addListener<E extends keyof YcBleEventData>(

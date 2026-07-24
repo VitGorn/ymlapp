@@ -1,4 +1,12 @@
-import { NativeEventEmitter, EmitterSubscription } from 'react-native'
+import { NativeEventEmitter, EmitterSubscription, NativeModules } from 'react-native'
+
+const YcInstallNative = NativeModules.YcInstall || NativeModules.YcInstallModule || {};
+
+const safeNativeModule = {
+    ...YcInstallNative,
+    addListener: YcInstallNative.addListener || (() => {}),
+    removeListeners: YcInstallNative.removeListeners || (() => {})
+};
 
 export const YC_INSTALL_GET_SOFT_LENGTH = 'installGetSoftLength'
 export const YC_INSTALL_GET_SOFT_CONTENT_C = 'installGetSoftContentC'
@@ -44,6 +52,10 @@ export interface YcInstallEventData {
 
 export default class YcInstallEventEmitter extends NativeEventEmitter{
 
+     public constructor() {
+        super(safeNativeModule as any);
+    }
+    
     public addListener<E extends keyof YcInstallEventData>(
         eventType: E,
         listener: (data: YcInstallEventData[E]) => void,

@@ -7,12 +7,11 @@
     "icon": "./assets/images/icon.png",
     "scheme": "ymlapp",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "plugins": [
       "expo-router",
       [
         "expo-notifications",
-
         {
           "defaultChannel": "default",
           "enableBackgroundRemoteNotifications": true
@@ -37,15 +36,29 @@
           ],
           "bluetoothAlwaysPermission": "Allow $(PRODUCT_NAME) to connect to bluetooth devices"
         }
-      ]
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static"
+          }
+        }
+      ],
+      "expo-font",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "ios": {
       "supportsTablet": true,
       "googleServicesFile": "./GoogleService-Info.plist",
       "bundleIdentifier": "com.ymlcontrol.all",
       "infoPlist": {
-        "NSBluetoothAlwaysUsageDescription": "[REASON]",
-        "NSLocationWhenInUseUsageDescription": "[REASON]"
+        "NSBluetoothAlwaysUsageDescription": 
+        "This app uses Bluetooth to connect to YML devices and setup WiFi.",
+        "NSLocationWhenInUseUsageDescription": 
+        "This app uses location data to connect to YML devices and setup WiFi."
       }
     },
     "android": {
@@ -53,7 +66,6 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
       "googleServicesFile": "./google-services.json",
       "package": "com.ymlcontrol.all",
       "permissions": [
