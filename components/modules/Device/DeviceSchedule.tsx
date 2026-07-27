@@ -34,16 +34,16 @@ interface IProps {
 }
 
 const hourRowStyle = {display: 'flex', flexDirection: 'row', flexWrap: 'nowrap', justifyContent: 'space-evenly',
-    alignContent: 'stretch', alignItems: 'stretch', marginLeft: 10, marginRight: 10}
+    alignContent: 'stretch', alignItems: 'stretch', marginLeft: 10, marginRight: 10} as const
 
 const dayColStyle = {display: 'flex', flexDirection: 'column', flexWrap: 'nowrap', justifyContent: 'center',
-    alignContent: 'stretch', alignItems: 'stretch', flexGrow: 1}
+    alignContent: 'stretch', alignItems: 'stretch', flexGrow: 1} as const
 const scheduleHourStyle = {backgroundColor: '#ffe69c', padding: 6, margin: 1}
 const scheduleHourTextStyle = {color: '#000000'}
 const scheduleItemStyle = {backgroundColor: '#146c43', padding: 6, margin: 1}
-const scheduleItemTextStyle = {color: '#ffffff', textAlign: 'center'}
+const scheduleItemTextStyle = {color: '#ffffff', textAlign: 'center'} as const
 const scheduleThStyle ={backgroundColor: '#44474EFF', padding: 6, margin: 1}
-const scheduleThTextStyle = {color: '#ffffff', textAlign: 'center'}
+const scheduleThTextStyle = {color: '#ffffff', textAlign: 'center'} as const
 
 const helper = new ScheduleHelper()
 

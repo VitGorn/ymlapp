@@ -7,9 +7,10 @@
     "icon": "./assets/images/icon.png",
     "scheme": "ymlapp",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": false,
+    "newArchEnabled": true,
     "plugins": [
       "expo-router",
+      "@react-native-firebase/app",
       [
         "expo-notifications",
         {

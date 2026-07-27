@@ -57,6 +57,10 @@ export default class SensorHelper {
         if (type === SENSOR_TYPE_WIRELESS_OUT_TEMP) {
             return 'Температура на улице(радио)'
         }
+
+        // Устройство может прислать тип, о котором приложение ещё не знает —
+        // без этого возврата имя датчика отрисовалось бы как "undefined".
+        return 'Неизвестный датчик'
     }
 
     public static getYmlTrRoles(): {[role in string]: string} {

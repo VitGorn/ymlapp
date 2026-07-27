@@ -44,3 +44,7 @@ android/gradle.properties
 android/gradlew
 android/app/src/main/AndroidManifest.xml
 android/app/src/main/res/drawable-hdpi/splashscreen_logo.png
+
+# build output
+build/
+patches/*.orig

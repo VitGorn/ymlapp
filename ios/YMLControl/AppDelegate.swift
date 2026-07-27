@@ -1,4 +1,5 @@
 internal import Expo
+import FirebaseCore
 import React
 import ReactAppDependencyProvider
 
@@ -13,6 +14,13 @@ class AppDelegate: ExpoAppDelegate {
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
+    // @react-native-firebase/app требует, чтобы FirebaseApp был сконфигурирован до
+    // старта React Native. Папка ios/ лежит в репозитории и не пересобирается
+    // prebuild'ом, поэтому вызов добавлен вручную, а не config-плагином.
+    // Без guard'а на FirebaseApp.app(): само обращение к defaultApp до конфигурации
+    // пишет в лог ошибку I-COR000003.
+    FirebaseApp.configure()
+
     let delegate = ReactNativeDelegate()
     let factory = ExpoReactNativeFactory(delegate: delegate)
     delegate.dependencyProvider = RCTAppDependencyProvider()

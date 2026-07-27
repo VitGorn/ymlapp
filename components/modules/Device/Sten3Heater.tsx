@@ -60,7 +60,7 @@ export default function Sten3Heater(props: IProps)  {
     }
 
     const statusPress = (name: string) => {
-        let statusCash = parseInt(props.device.params.status?.value as string)
+        let statusCash = parseInt(props.device?.params.status?.value as string)
 
         if (statusCash == 0) {
             statusCash = 1

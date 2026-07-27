@@ -11,16 +11,21 @@ import FlashMessage from 'react-native-flash-message'
 
 
 
+// Appearance.getColorScheme() can also return 'unspecified'/null/undefined; the theme
+// only knows light and dark, so anything that isn't explicitly dark falls back to light.
+const currentColorScheme = (): 'light' | 'dark' =>
+    Appearance.getColorScheme() === 'dark' ? 'dark' : 'light'
+
 export default function Layout() {
 
-    let [colorScheme, setColorScheme] = useState(Appearance.getColorScheme())
+    let [colorScheme, setColorScheme] = useState<'light' | 'dark'>(currentColorScheme())
     let [stenTheme, setStenTheme] = useState<IAppTheme>(getTheme(colorScheme))
 
     const updCurrentTheme = () => {
         setStenTheme(getTheme(colorScheme))
     }
     const updCurrentColorScheme = () => {
-        setColorScheme(Appearance.getColorScheme())
+        setColorScheme(currentColorScheme())
     }
 
     useEffect(

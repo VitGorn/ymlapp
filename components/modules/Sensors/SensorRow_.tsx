@@ -40,10 +40,11 @@ export default function SensorRow(props: IProps)  {
     if (props.sensor.type === SENSOR_TYPE_WIRELESS_OUT_TEMP ||
         props.sensor.type === SENSOR_TYPE_WIRELESS_ROOM_TEMP ||
         props.sensor.type === SENSOR_TYPE_WIRELESS_WATER_TEMP) {
-        description = 'Уровень заряда: ' + Math.ceil(props.sensor.buttery / 3) + '%' // `/3` = `* 100 / 300`
-        if (props.sensor.buttery >= 280) {
+        const buttery = Number(props.sensor.buttery)
+        description = 'Уровень заряда: ' + Math.ceil(buttery / 3) + '%' // `/3` = `* 100 / 300`
+        if (buttery >= 280) {
             descriptionColor = colors.successText
-        } else if (props.sensor.buttery >= 270) {
+        } else if (buttery >= 270) {
             descriptionColor = colors.warningText
         }
     }

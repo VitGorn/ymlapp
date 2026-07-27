@@ -521,7 +521,7 @@ export function getTheme(colorScheme: 'light' | 'dark'): IAppTheme {
                 "fontFamily": "Montserrat-Regular",
             },
         },
-        isV3: true
+        isV3: true as const
     }
 
     return {
