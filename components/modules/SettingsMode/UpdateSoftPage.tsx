@@ -30,7 +30,7 @@ import {
 import {
     YC_INSTALL_FATAL_ERROR,
     YC_INSTALL_GET_SOFT_CONTENT,
-    YC_INSTALL_GET_SOFT_CONTENT_С,
+    YC_INSTALL_GET_SOFT_CONTENT_C,
     YC_INSTALL_GET_SOFT_LENGTH,
     YC_INSTALL_RESULT,
     YC_INSTALL_SEND_SOFT_PART,
@@ -148,7 +148,7 @@ export default function UpdateSoftPage(props: IProps)  {
                 softInstallerC.setDevice(curDevice)
 
                 softInstallerC.emitter.addListener(YC_INSTALL_GET_SOFT_LENGTH, onSoftGetLength)
-                softInstallerC.emitter.addListener(YC_INSTALL_GET_SOFT_CONTENT_С, onSoftGetContent)
+                softInstallerC.emitter.addListener(YC_INSTALL_GET_SOFT_CONTENT_C, onSoftGetContent)
                 softInstallerC.emitter.addListener(YC_INSTALL_START_SEND_CONTENT, onSoftStartSend)
                 softInstallerC.emitter.addListener(YC_INSTALL_SEND_SOFT_PART, onSoftPartSending)
                 softInstallerC.emitter.addListener(YC_INSTALL_FATAL_ERROR, onError)
