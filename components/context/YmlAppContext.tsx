@@ -79,7 +79,7 @@ export async function loadAppContextData (): Promise<void> {
         });
     }
 
-    const wifiNets  = data.wifiNets ?? {}
+    const wifiNets  = data?.wifiNets ?? {}
     const keys = Object.keys(wifiNets)
     let numberOfRemoved = Object.keys(wifiNets).length - 2
     while (numberOfRemoved > 0){

@@ -96,25 +96,23 @@ export default class YmlLocalStorage {
             webMyAuthKey: false,
         }
 
-        //IStartLoadedFromLocalStorage
+        // AsyncStorage отдаёт всё как строки, поэтому сначала собираем сырые значения,
+        // а потом раскладываем их по типизированным полям IStartLoadedFromLocalStorage.
+        const raw: { [key in TStartLoadedFromLocalStorageKeys]?: string | null } = {}
         result.forEach((item: [string, string | null]) => {
-            const curKey = item[0] as TStartLoadedFromLocalStorageKeys
-            if (curKey === KEY_DEVICES || curKey === KEY_WIFI_NETS) {
-                updState[curKey] = item[1] ? JSON.parse(item[1] + '') : {}
-            } else {
-                updState[curKey] = item[1]
-            }
+            raw[item[0] as TStartLoadedFromLocalStorageKeys] = item[1]
         })
 
-        if (updState[KEY_MY_EMAIL] === null) {
-            updState[KEY_MY_EMAIL] = false
-        }
+        const parseJson = (value: string | null | undefined) =>
+            value ? JSON.parse(value + '') : {}
 
-        if (updState[KEY_MY_NAME] === null) {
-            updState[KEY_MY_NAME] = false
-        }
+        updState[KEY_DEVICES] = parseJson(raw[KEY_DEVICES])
+        updState[KEY_WIFI_NETS] = parseJson(raw[KEY_WIFI_NETS])
+        updState[KEY_MY_EMAIL] = raw[KEY_MY_EMAIL] ?? false
+        updState[KEY_MY_NAME] = raw[KEY_MY_NAME] ?? false
+        updState[KEY_MY_AUTH_KEY] = raw[KEY_MY_AUTH_KEY] ?? false
+        updState[KEY_ISSET_AUTH] = raw[KEY_ISSET_AUTH] === '1'
 
-        updState[KEY_ISSET_AUTH] = updState[KEY_ISSET_AUTH] === '1'
         return updState
 
     }

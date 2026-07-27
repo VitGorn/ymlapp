@@ -37,7 +37,6 @@ export default function StringControlParamModal(props: IProps)  {
             <Text variant="titleMedium" style={{marginBottom: 15}}>{props.title}:</Text>
             <TextInput
                 mode="flat"
-                label={false}
                 onChangeText={(num: string) => {
                     setNewControlValue(num);
                 }}

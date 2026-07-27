@@ -2,7 +2,7 @@ import { TDeviceSchedule, TScheduleSelectedItems, TSelectedScheduleItem }
     from '@/components/types'
 
 const TEMP_COLORS_DEFAULT = '#86B300'//hsl(75deg 100% 35%)
-const TEMP_COLORS = [
+const TEMP_COLORS: [number, number, string][] = [
     [-1,7,'#00B3B3'],//'hsl(180deg 100% 35%)'
     [7,10,'#00B386'],//'hsl(165deg 100% 35%)'
     [10,15,'#00B359'],//hsl(150deg 100% 35%)
@@ -75,7 +75,9 @@ export default class ScheduleHelper {
         const listHours = this.getHours()
         const listDays = this.getDays()
 
-        let scheduleDefault = []
+        // Массив, а не объект: расписание уходит в API через JSON.stringify,
+        // и сервер ждёт именно массив массивов.
+        const scheduleDefault: number[][] = []
         listDays.forEach((cDays: number) => {
             scheduleDefault.push([])
             listHours.forEach(() => {
