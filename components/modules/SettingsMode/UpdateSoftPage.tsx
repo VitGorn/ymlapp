@@ -10,7 +10,7 @@ import {
     Text,
     useTheme,
 } from 'react-native-paper'
-import KeepAwake from 'react-native-keep-awake'
+import { activateKeepAwake, deactivateKeepAwake }  from 'expo-keep-awake'
 
 //yml-c
 import { IAttachedDevice, TCbVoid } from '@/components/types'
@@ -99,7 +99,7 @@ export default function UpdateSoftPage(props: IProps)  {
     }
 
     const onError = (data: YcInstallFatalError) => {
-        KeepAwake.deactivate()
+        deactivateKeepAwake()
 
         ctx.toaster.send(
             'danger',
@@ -115,7 +115,7 @@ export default function UpdateSoftPage(props: IProps)  {
         setStage(INSTALL_SOFT_STAGE_RESULT)
 
         if (data.result) {
-            KeepAwake.deactivate()
+            deactivateKeepAwake()
             ctx.toaster.send(
                 'success',
                 'Установка завершена',
@@ -130,7 +130,7 @@ export default function UpdateSoftPage(props: IProps)  {
     }
 
     const startSoftUpdate = () => {
-        KeepAwake.activate()
+        activateKeepAwake()
         onSoftStartInstall()
         if (type != 'yml-tr') {
             softInstallerC.startUpdateSoft(props.nextVersion)

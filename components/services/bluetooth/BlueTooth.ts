@@ -10,7 +10,7 @@ import {
     State,
 } from 'react-native-ble-plx'
 
-import Geolocation from 'react-native-geolocation-service'
+import * as Geolocation from 'expo-location'
 
 //yml
 import BlueToothSender from '@/components/services/bluetooth/BlueToothSender'
@@ -155,34 +155,63 @@ export default class BlueTooth {
      /**
      * find device! and subscribe
      */
-    public async startScan () {
-        if (!this.BleManager) {
-            return
-        }
+     public async startScan() {
+         if (!this.BleManager) {
+             return
+         }
 
-        this.emitter.emit(YC_BLE_EVENT_START_SCAN, {})
+         this.emitter.emit(YC_BLE_EVENT_START_SCAN, {})
 
-        const result = await this.checkBluetoothState()
-        if (!result) {
-            this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
-            return
-        }
+         const result = await this.checkBluetoothState()
+         if (!result) {
+             this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
+             return
+         }
 
-        Geolocation.getCurrentPosition(
-            (_position: Geolocation.GeoPosition) => {
-                this.realStartScan()
-            },
-            (_error: Geolocation.GeoError) => {
-                console.log(_error)
-                this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
-                this.emitter.emit(YC_BLE_EVENT_ERROR, {
-                    title: 'Ошибка при поиске устройства',
-                    error: 'Для работы с устройством нам понадобится доступ к геолокации.' +
-                        ' Пожалуйста, включите определение местоположения'
-                })
-            },
-        )
-    }
+         try {
+             // Проверяем включена ли геолокация
+             const enabled = await Geolocation.hasServicesEnabledAsync()
+
+             if (!enabled) {
+                 this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
+                 this.emitter.emit(YC_BLE_EVENT_ERROR, {
+                     title: 'Ошибка при поиске устройства',
+                     error:
+                         'Для работы с устройством необходимо включить определение местоположения.'
+                 })
+                 return
+             }
+
+             // Запрашиваем разрешение
+             const { status } = await Geolocation.requestForegroundPermissionsAsync()
+
+             if (status !== 'granted') {
+                 this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
+                 this.emitter.emit(YC_BLE_EVENT_ERROR, {
+                     title: 'Недостаточно прав',
+                     error: 'Необходимо предоставить доступ к геолокации.'
+                 })
+                 return
+             }
+
+             // Получаем координаты
+             await Geolocation.getCurrentPositionAsync({
+                 accuracy: Geolocation.Accuracy.Balanced,
+             })
+
+             this.realStartScan()
+
+         } catch (e) {
+             console.log(e)
+
+             this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
+             this.emitter.emit(YC_BLE_EVENT_ERROR, {
+                 title: 'Ошибка при поиске устройства',
+                 error:
+                     'Для работы с устройством необходимо включить определение местоположения.'
+             })
+         }
+     }
 
     private realStartScan () {
         this.firstDeviceId = null

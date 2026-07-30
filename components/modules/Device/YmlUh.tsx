@@ -322,7 +322,7 @@ export default function YmlUh(props: IProps)  {
                 <NumberControlParamModal
                     title={"Контролируемая температура"}
                     value={curControlTemp}
-                    max={30}
+                    max={35}
                     min={5}
                     step={0.5}
                     valueType={"float"}

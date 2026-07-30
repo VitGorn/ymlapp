@@ -52,11 +52,9 @@ export default class NotificationsService {
         if (Platform.OS === 'android') {
             await Notifications.setNotificationChannelAsync('default', {
                 name: 'YML Control',
-                importance: 5,
-                sound: 'default',
+                importance: Notifications.AndroidImportance.MAX,
                 enableVibrate: true,
                 enableLights: true,
-                //enableSounds: true,
                 vibrationPattern: [0, 250, 250, 250],
             });
         }
