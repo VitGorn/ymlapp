@@ -49,6 +49,7 @@ export default function DeviceWrapper(props: IProps)  {
     const [nextSoftVersion, setNextSoftVersion] = useState<string | null>(null)
     const [openChart, setOpenChart] = useState<boolean>(false)
     const [openSchedule, setOpenSchedule] = useState<boolean>(false)
+    const deviceFocused = props.isFocused && !openChart && !openSchedule
 
     const onBack = () => {
         if (openChart) {
@@ -207,7 +208,7 @@ export default function DeviceWrapper(props: IProps)  {
                         onNeedUpdateDevice={onNeedUpdateDevice}
                         onSelectSchedule={onSelectSchedule}
                         onSelectCharts={onSelectCharts}
-                        isFocused={props.isFocused}
+                        isFocused={deviceFocused}
                     />
                 )
             case 'yml-tr-c':
@@ -220,7 +221,7 @@ export default function DeviceWrapper(props: IProps)  {
                         onNeedUpdateDevice={onNeedUpdateDevice}
                         onSelectSchedule={onSelectSchedule}
                         onSelectCharts={onSelectCharts}
-                        isFocused={props.isFocused}
+                        isFocused={deviceFocused}
                     />
                 )
             case 'yml-ot':
@@ -233,7 +234,7 @@ export default function DeviceWrapper(props: IProps)  {
                         onNeedUpdateDevice={onNeedUpdateDevice}
                         onSelectSchedule={onSelectSchedule}
                         onSelectCharts={onSelectCharts}
-                        isFocused={props.isFocused}
+                        isFocused={deviceFocused}
                     />
                 )
             case 'yml-uh':
@@ -246,7 +247,7 @@ export default function DeviceWrapper(props: IProps)  {
                         onNeedUpdateDevice={onNeedUpdateDevice}
                         onSelectSchedule={onSelectSchedule}
                         onSelectCharts={onSelectCharts}
-                        isFocused={props.isFocused}
+                        isFocused={deviceFocused}
                     />
                 )
             case 'STEN3':
@@ -259,7 +260,7 @@ export default function DeviceWrapper(props: IProps)  {
                         onNeedUpdateDevice={onNeedUpdateDevice}
                         onSelectSchedule={onSelectSchedule}
                         onSelectCharts={onSelectCharts}
-                        isFocused={props.isFocused}
+                        isFocused={deviceFocused}
                     />
                 )
             case 'STEN3Heater':
@@ -271,7 +272,7 @@ export default function DeviceWrapper(props: IProps)  {
                         inLoadDevice={inLoadDevice}
                         onNeedUpdateDevice={onNeedUpdateDevice}
                         onSelectCharts={onSelectCharts}
-                        isFocused={props.isFocused}
+                        isFocused={deviceFocused}
                     />
                 )
             default:
@@ -333,38 +334,47 @@ export default function DeviceWrapper(props: IProps)  {
     }, []);
 
     return (
-        <>
+        <View style={ { flex: 1 } }>
             <DeviceTopBar
                 device={loadedDevice}
                 onBack={onBack}
                 onEditName={(openSchedule || openChart) ? undefined : onEditName}
                 onEditWiFi={(openSchedule || openChart) ? undefined : props.onOpenWiFiSettings}
             />
-            {renderChart()}
 
-            <ScrollView style={{width: "100%", backgroundColor:colors.mainBackground}}>
-                {renderDeviceSoftUpdate()}
-                {renderDevice()}
-                {
-                    loadedDevice && openSchedule &&
-                    <DeviceSchedule
-                        id={props.savedDevice.myId}
-                        guid={props.savedDevice.GUID}
-                        defaultTemp={parseInt(loadedDevice.params.currentSensor.value === "water" ?
-                            loadedDevice.params.curControlTemp2
-                            ? loadedDevice.params.curControlTemp2.value : '40'
-                            : loadedDevice.params.curControlTemp
-                            ? loadedDevice.params.curControlTemp.value : '24'
-                        )}
-                        isOn={loadedDevice.existSchedule}
-                        min = {5}
-                        max = {loadedDevice.params.currentSensor.value === "water" ? 85 : 40}
-                    />
-                }
-            </ScrollView>
-            <Portal>
-                {renderModalDeviceEdit()}
-            </Portal>
-        </>
+            {openChart ? (
+                // режим графиков — на всю оставшуюся высоту
+                <View style={ { flex: 1 } }>
+                    {renderChart()}
+                </View>
+            ) : (
+                // обычный режим устройства
+                <ScrollView
+                    style={ { flex: 1, width: '100%', backgroundColor: colors.mainBackground } }
+                >
+                    {renderDeviceSoftUpdate()}
+                    {renderDevice()}
+                    {loadedDevice && openSchedule && (
+                        <DeviceSchedule
+                            id={props.savedDevice.myId}
+                            guid={props.savedDevice.GUID}
+                            defaultTemp={parseInt(loadedDevice.params.currentSensor.value === 'water'
+                                ? loadedDevice.params.curControlTemp2
+                                    ? loadedDevice.params.curControlTemp2.value
+                                    : '40'
+                                : loadedDevice.params.curControlTemp
+                                    ? loadedDevice.params.curControlTemp.value
+                                    : '24',
+                            )}
+                            isOn={loadedDevice.existSchedule}
+                            min={5}
+                            max={loadedDevice.params.currentSensor.value === 'water' ? 85 : 40}
+                        />
+                    )}
+                </ScrollView>
+            )}
+
+            <Portal>{renderModalDeviceEdit()}</Portal>
+        </View>
     )
 }

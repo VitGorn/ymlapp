@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import React, { useCallback, useContext, useState, useEffect } from 'react'
 import {
     Button,
     Card,
@@ -8,6 +8,8 @@ import {
     Text,
     useTheme,
 } from 'react-native-paper'
+
+import { useFocusEffect } from 'expo-router'
 
 //yml-c components
 import { IAppTheme } from '@/components/theme'
@@ -49,6 +51,24 @@ export default function YmlTr(props: IProps)  {
 
     const [openedModal, setOpenedModal] = useState<string>('')
     const [openFab, setOpenFab] = useState<boolean>(false);
+    const [screenFocused, setScreenFocused] = useState<boolean>(false)
+
+    useFocusEffect(
+        useCallback(() => {
+            setScreenFocused(true)
+            return () => {
+                // экран уходит из фокуса — принудительно гасим FAB
+                setScreenFocused(false)
+                setOpenFab(false)
+            }
+        }, [])
+    )
+
+    useEffect(() => {
+        if (!props.isFocused && openFab) {
+            setOpenFab(false)
+        }
+    }, [props.isFocused])
 
     const onFabStateChange = (open: boolean) => {
         setOpenFab(open)
@@ -324,6 +344,7 @@ export default function YmlTr(props: IProps)  {
                 </Card.Content>
             </Card>
             <Portal>
+                {screenFocused && props.isFocused && (
                 <FAB.Group
                     open={openFab}
                     visible={props.isFocused}
@@ -354,7 +375,7 @@ export default function YmlTr(props: IProps)  {
                             // do something if the speed dial is open
                         }
                     }}
-                />
+                />)}
                 <DropdownModal
                     visible={openedModal === 'currentSensor'}
                     onDismiss={hideModal}

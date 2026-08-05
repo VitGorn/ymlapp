@@ -28,6 +28,7 @@
     "expo-haptics": "~57.0.1",
     "expo-image": "~57.0.1",
     "expo-keep-awake": "~57.0.1",
+    "expo-linear-gradient": "^57.0.1",
     "expo-linking": "~57.0.4",
     "expo-location": "~57.0.7",
     "expo-notifications": "~57.0.8",
@@ -46,12 +47,15 @@
     "react-native-charts-wrapper": "0.6.0",
     "react-native-flash-message": "0.4.2",
     "react-native-gesture-handler": "~2.32.0",
+    "react-native-gifted-charts": "^1.4.77",
     "react-native-input-spinner": "1.8.1",
     "react-native-paper": "5.15.3",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
+    "react-native-svg": "^15.15.5",
     "react-native-web": "^0.21.2",
     "react-native-wifi-reborn": "4.13.6",
+    "victory-native": "",
     "xcode": "^3.0.1"
   },
   "devDependencies": {
