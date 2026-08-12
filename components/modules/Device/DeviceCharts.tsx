@@ -81,10 +81,13 @@ export default function DeviceCharts(props: IProps) {
         let response: IApiDeviceChartResponse | IApiBadResponse
         if (
             props.device?.deviceCode === 'yml-tr' ||
-            props.device?.deviceCode === 'yml-tr-c' ||
-            props.device?.deviceCode === 'yml-uh'
+            props.device?.deviceCode === 'yml-tr-c'
         ) {
             response = await ctx.webApi.getChartForYmlTr(props.id, props.guid, period)
+        } else if (props.device?.deviceCode === 'yml-ot') {
+            response = await ctx.webApi.getChartForYmlOt(props.id, props.guid, period)
+        } else if (props.device?.deviceCode === 'yml-uh') {
+            response = await ctx.webApi.getChartForYmlUh(props.id, props.guid, period)
         } else if (props.device?.deviceCode === 'STEN3') {
             response = await ctx.webApi.getChartForSten3(props.id, props.guid, period)
         } else if (props.device?.deviceCode === 'STEN3Heater') {
@@ -169,7 +172,6 @@ export default function DeviceCharts(props: IProps) {
         const localStorage = new YmlLocalStorage()
         localStorage.getTimeZoneOffset().then((offset: number) => {
             timeZoneOffset = offset
-            console.log(timeZoneOffset)
         })
     }, [])
 

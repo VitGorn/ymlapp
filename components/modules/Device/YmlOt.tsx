@@ -197,20 +197,20 @@ export default function YmlOt(props: IProps)  {
                                 </Button>
                             ) }}
                         />
-                        <List.Item
-                            title="Отключить котел:"
-                            titleStyle={cardStyles.bodyText}
-                            right={() => { return (
-                                <Button
-                                    mode="outlined"
-                                    onPress={() => openModal('manualOff')}
-                                    textColor={cardStyles.button.color}
-                                    style={cardStyles.button}
-                                >
-                                    {manualOff ? 'Да' : 'Нет'}
-                                </Button>
-                            ) }}
-                        />
+                        {/*<List.Item*/}
+                        {/*    title="Отключить котел:"*/}
+                        {/*    titleStyle={cardStyles.bodyText}*/}
+                        {/*    right={() => { return (*/}
+                        {/*        <Button*/}
+                        {/*            mode="outlined"*/}
+                        {/*            onPress={() => openModal('manualOff')}*/}
+                        {/*            textColor={cardStyles.button.color}*/}
+                        {/*            style={cardStyles.button}*/}
+                        {/*        >*/}
+                        {/*            {manualOff ? 'Да' : 'Нет'}*/}
+                        {/*     </Button>*/}
+                        {/*) }}*/}
+                        {/*/>*/}
                         {/*<List.Item*/}
                         {/*   title="Уведомлять о низкой"*/}
                         {/*  description="комнатной температуре:"*/}
@@ -324,7 +324,7 @@ export default function YmlOt(props: IProps)  {
                             )}}
                         />
                         <List.Item
-                            title="Включить отопление:"
+                            title="Отопление включено:"
                             titleStyle={cardStyles.bodyText}
                             right={() => { return (
                                 <Button
@@ -338,7 +338,7 @@ export default function YmlOt(props: IProps)  {
                             ) }}
                         />
                         <List.Item
-                            title="Включить ГВС:"
+                            title="ГВС включено:"
                             titleStyle={cardStyles.bodyText}
                             right={() => { return (
                                 <Button
@@ -452,22 +452,22 @@ export default function YmlOt(props: IProps)  {
                     values={ytrSensorTypes}
                     onSave={(sensor: "air" | "water") => {saveStringControlParam('currentSensor', sensor)}}
                 />
+                {/*<BoolControlParamModal*/}
+                 {/*   title={"Отключить котел"}*/}
+                 {/*   value={manualOff}*/}
+                 {/*   visible={openedModal === 'manualOff'}*/}
+                 {/*   onDismiss={hideModal}*/}
+                  {/*  onSave={(value: boolean) => {saveBoolControlParam('manualOff', value)}}*/}
+                {/*/>*/}
                 <BoolControlParamModal
-                    title={"Отключить котел"}
-                    value={manualOff}
-                    visible={openedModal === 'manualOff'}
-                    onDismiss={hideModal}
-                    onSave={(value: boolean) => {saveBoolControlParam('manualOff', value)}}
-                />
-                <BoolControlParamModal
-                    title={"Включить отопление"}
+                    title={"Отопление включено"}
                     value={enableCentralHeating}
                     visible={openedModal === 'enableCentralHeating'}
                     onDismiss={hideModal}
                     onSave={(value: boolean) => {saveBoolControlParam('enableCentralHeating', value)}}
                 />
                 <BoolControlParamModal
-                    title={"Включить ГВС"}
+                    title={"ГВС включено"}
                     value={enableHotWater}
                     visible={openedModal === 'enableHotWater'}
                     onDismiss={hideModal}

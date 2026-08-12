@@ -148,6 +148,48 @@ export default class WebApi {
         }
     }
 
+    public async getChartForYmlOt (
+        id: number,
+        sig: string,
+        period: 'day' | 'month'
+    ): Promise<IApiDeviceChartResponse | IApiBadResponse> {
+        try {
+            const response = await this.sendGetRequest(
+                'app-v2/get-chart-yml-ot',
+                { id, sig, period }
+            )
+            return this.prepareResponseForBadStatus(await response.json()) as
+                IApiDeviceChartResponse | IApiBadResponse
+        } catch (e) {
+            console.log('error getChartForYmlOt', e)
+            return {
+                ok: 0,
+                error: 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку',
+            }
+        }
+    }
+
+    public async getChartForYmlUh (
+        id: number,
+        sig: string,
+        period: 'day' | 'month'
+    ): Promise<IApiDeviceChartResponse | IApiBadResponse> {
+        try {
+            const response = await this.sendGetRequest(
+                'app-v2/get-chart-yml-uh',
+                { id, sig, period }
+            )
+            return this.prepareResponseForBadStatus(await response.json()) as
+                IApiDeviceChartResponse | IApiBadResponse
+        } catch (e) {
+            console.log('error getChartForYmlUh', e)
+            return {
+                ok: 0,
+                error: 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку',
+            }
+        }
+    }
+
     public async getChartForSten3 (
         id: number,
         sig: string,
