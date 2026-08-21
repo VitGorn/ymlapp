@@ -126,18 +126,23 @@ export default class BlueTooth {
      * @private
      */
     private async checkPermissions (): Promise<boolean> {
+        // На iOS разрешения через PermissionsAndroid не требуются
+        if (Platform.OS === 'ios') {
+            return true
+        }
+
         let currentNeedPermissions = this.permissions_android_lt_12
-        if (Platform.OS === 'android' && Platform.Version >= 31) {
+        if (Platform.Version >= 31) {
             currentNeedPermissions = this.permissions_android_gte_12
         }
         const result = await PermissionsAndroid.requestMultiple(currentNeedPermissions)
 
         let error = ''
         let allResults = true
-        for (const key in currentNeedPermissions) {
-            if (result[currentNeedPermissions[key]] !== PermissionsAndroid.RESULTS.GRANTED) {
-                error = 'Платформа - ' + Platform.Version + '. Разрешение - ' +
-                    currentNeedPermissions[key].toString()
+        // Используем for...of для корректной итерации по массиву разрешений
+        for (const perm of currentNeedPermissions) {
+            if (result[perm] !== PermissionsAndroid.RESULTS.GRANTED) {
+                error = 'Платформа - ' + Platform.Version + '. Разрешение - ' + perm
                 allResults = false
                 break
             }
@@ -155,64 +160,68 @@ export default class BlueTooth {
      /**
      * find device! and subscribe
      */
-     public async startScan() {
-         if (!this.BleManager) {
-             return
-         }
+    public async startScan() {
+        if (!this.BleManager) {
+            return
+        }
 
-         this.emitter.emit(YC_BLE_EVENT_START_SCAN, {})
+        this.emitter.emit(YC_BLE_EVENT_START_SCAN, {})
 
-         const result = await this.checkBluetoothState()
-         if (!result) {
-             this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
-             return
-         }
+        const result = await this.checkBluetoothState()
+        if (!result) {
+            this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
+            return
+        }
 
-         try {
-             // Проверяем включена ли геолокация
-             const enabled = await Geolocation.hasServicesEnabledAsync()
+        // На iOS геолокация для BLE не требуется, запускаем сканирование сразу
+        if (Platform.OS === 'ios') {
+            this.realStartScan()
+            return
+        }
 
-             if (!enabled) {
-                 this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
-                 this.emitter.emit(YC_BLE_EVENT_ERROR, {
-                     title: 'Ошибка при поиске устройства',
-                     error:
-                         'Для работы с устройством необходимо включить определение местоположения.'
-                 })
-                 return
-             }
+        try {
+            // Проверяем включена ли геолокация (только для Android)
+            const enabled = await Geolocation.hasServicesEnabledAsync()
 
-             // Запрашиваем разрешение
-             const { status } = await Geolocation.requestForegroundPermissionsAsync()
+            if (!enabled) {
+                this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
+                this.emitter.emit(YC_BLE_EVENT_ERROR, {
+                    title: 'Ошибка при поиске устройства',
+                    error: 'Для работы с устройством необходимо включить определение местоположения.'
+                })
+                return
+            }
 
-             if (status !== 'granted') {
-                 this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
-                 this.emitter.emit(YC_BLE_EVENT_ERROR, {
-                     title: 'Недостаточно прав',
-                     error: 'Необходимо предоставить доступ к геолокации.'
-                 })
-                 return
-             }
+            // Запрашиваем разрешение (только для Android)
+            const { status } = await Geolocation.requestForegroundPermissionsAsync()
 
-             // Получаем координаты
-             await Geolocation.getCurrentPositionAsync({
-                 accuracy: Geolocation.Accuracy.Balanced,
-             })
+            if (status !== 'granted') {
+                this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
+                this.emitter.emit(YC_BLE_EVENT_ERROR, {
+                    title: 'Недостаточно прав',
+                    error: 'Необходимо предоставить доступ к геолокации.'
+                })
+                return
+            }
 
-             this.realStartScan()
+            // Получаем координаты (только для Android)
+            await Geolocation.getCurrentPositionAsync({
+                accuracy: Geolocation.Accuracy.Balanced,
+            })
 
-         } catch (e) {
-             console.log(e)
+            this.realStartScan()
 
-             this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
-             this.emitter.emit(YC_BLE_EVENT_ERROR, {
-                 title: 'Ошибка при поиске устройства',
-                 error:
-                     'Для работы с устройством необходимо включить определение местоположения.'
-             })
-         }
-     }
+        } catch (e) {
+            console.log(e)
 
+            this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
+            this.emitter.emit(YC_BLE_EVENT_ERROR, {
+                title: 'Ошибка при поиске устройства',
+                error: 'Для работы с устройством необходимо включить определение местоположения.'
+            })
+        }
+    }
+    
     private realStartScan () {
         this.firstDeviceId = null
         this.BleManager.startDeviceScan(
