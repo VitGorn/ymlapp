@@ -52,7 +52,9 @@
 		<true/>
 	</dict>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Allow $(PRODUCT_NAME) to connect to bluetooth devices</string>
+	<string>Приложению $(PRODUCT_NAME) необходим доступ к Bluetooth для подключения к устройству</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Приложению необходим доступ к Bluetooth для подключения к устройству</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_expo._tcp</string>
