@@ -126,18 +126,23 @@ export default class BlueTooth {
      * @private
      */
     private async checkPermissions (): Promise<boolean> {
+        // На iOS разрешения через PermissionsAndroid не требуются
+        if (Platform.OS === 'ios') {
+            return true
+        }
+
         let currentNeedPermissions = this.permissions_android_lt_12
-        if (Platform.OS === 'android' && Platform.Version >= 31) {
+        if (Platform.Version >= 31) {
             currentNeedPermissions = this.permissions_android_gte_12
         }
+        
         const result = await PermissionsAndroid.requestMultiple(currentNeedPermissions)
 
         let error = ''
         let allResults = true
-        for (const key in currentNeedPermissions) {
-            if (result[currentNeedPermissions[key]] !== PermissionsAndroid.RESULTS.GRANTED) {
-                error = 'Платформа - ' + Platform.Version + '. Разрешение - ' +
-                    currentNeedPermissions[key].toString()
+        for (const perm of currentNeedPermissions) {
+            if (result[perm] !== PermissionsAndroid.RESULTS.GRANTED) {
+                error = `Платформа - ${Platform.Version}. Разрешение - ${perm}`
                 allResults = false
                 break
             }
@@ -168,6 +173,12 @@ export default class BlueTooth {
             return
         }
 
+        // На iOS геолокация для BLE не требуется, запускаем сканирование сразу
+        if (Platform.OS === 'ios') {
+            this.realStartScan()
+            return
+        }
+
         Geolocation.getCurrentPosition(
             (_position: Geolocation.GeoPosition) => {
                 this.realStartScan()
@@ -183,7 +194,7 @@ export default class BlueTooth {
             },
         )
     }
-
+    
     private realStartScan () {
         this.firstDeviceId = null
         this.BleManager.startDeviceScan(
