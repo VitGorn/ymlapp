@@ -320,7 +320,7 @@ export default class BlueTooth {
             const discoveredDevice = await device.discoverAllServicesAndCharacteristics()
             const services = await discoveredDevice.services()
             for (const service of services) {
-                switch (service.uuid.toString().substring(0, 8)) {
+                switch (service.uuid.toString().substring(0, 8).toLowerCase()) {
                     case '0000bcde':
                         this.sender.setSettingServiceUUID(service.uuid.toString())
                         break
@@ -378,7 +378,7 @@ export default class BlueTooth {
         //@ts-ignore
         let val = Buffer.from(characteristic.value, 'base64').toString()
 
-        const curUid = characteristic.uuid.toString().substring(0, 8)
+        const curUid = characteristic.uuid.toString().substring(0, 8).toLowerCase()
         console.log('monitoring', curUid, val + '')
         switch (curUid) {
             case CHARACTERISTIC_GUID_AND_AUTH:
