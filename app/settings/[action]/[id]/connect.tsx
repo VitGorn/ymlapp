@@ -85,6 +85,7 @@ export default function SettingsConnectLayout()  {
             <DevicesTopBar
                 title={SettingsHelper.getActionName(localParams.action)}
                 onBack={closeSettings}
+                showBleLog
             />
             <NeedEnterToSettings
                 action={localParams.action}

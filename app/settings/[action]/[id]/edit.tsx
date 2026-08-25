@@ -63,6 +63,7 @@ export default function SettingsEditLayout()  {
             <DevicesTopBar
                 title={SettingsHelper.getActionName(localParams.action)}
                 onBack={closeSettings}
+                showBleLog
             />
             <SettingsMode
                 action={localParams.action}

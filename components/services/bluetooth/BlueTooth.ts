@@ -14,6 +14,7 @@ import {
 import * as Geolocation from 'expo-location'
 
 import BlueToothSender from '@/components/services/bluetooth/BlueToothSender'
+import BleLog from '@/components/services/bluetooth/BleLog'
 import {
     CHARACTERISTIC_ADDITION_AUTH_VAR,
     CHARACTERISTIC_GUID_AND_AUTH,
@@ -244,11 +245,13 @@ export default class BlueTooth {
 
     private realStartScan () {
         this.firstDeviceId = null
+        BleLog.add('scan', 'start (timeout 15s)')
 
         //на iOS при allowDuplicates=false устройства не повторяются и логика "первого круга"
         //не срабатывает — без таймаута скан шёл бы бесконечно
         this.clearScanTimeout()
         this.scanTimeoutHandle = setTimeout(() => {
+            BleLog.add('scan', 'timeout: device not found')
             this.stopScan('Устройство не найдено. Возможно не включен режим настроек на устройстве или вы далеко от него')
         }, 15000)
 
@@ -284,6 +287,7 @@ export default class BlueTooth {
     }
 
     public stopScan (error: string | null = null): void {
+        BleLog.add('scan', 'stop' + (error !== null ? ': ' + error : ''))
         this.clearScanTimeout()
         this.BleManager.stopDeviceScan()
 
@@ -298,12 +302,15 @@ export default class BlueTooth {
 
     private bleScanListener (error: BleError | null, device: Device | null) {
         if (error) {
+            BleLog.add('scan', 'error: ' + error)
             this.stopScan('Произошла ошибка при сканировании: ' + error)
             return
         }
         if (!device) {
             return
         }
+
+        BleLog.add('scan', 'device ' + device.id + ' name=' + device.localName)
 
         if (this.firstDeviceId === device.id) {
             this.stopScan('Устройство не найдено. Возможно не включен режим настроек на устройстве или вы далеко от него')
@@ -330,6 +337,7 @@ export default class BlueTooth {
         this.currentBleDeviceId = device.id
         this.sender.setCurrentDeviceId(device.id)
 
+        BleLog.add('connect', 'match ' + device.localName + ', connecting to ' + device.id)
         this.stopScan()
 
         this.emitter.emit(YC_BLE_EVENT_FIND_DEVICE, {})
@@ -339,6 +347,7 @@ export default class BlueTooth {
             { autoConnect: false }
         ).then(this.afterConnectToDevice).catch((e) => {
             console.log('connectToDevice error:', e)
+            BleLog.add('connect', 'ERROR: ' + e)
             this.currentBleDeviceId = false
             this.sender.setCurrentDeviceId(false)
             this.emitter.emit(YC_BLE_EVENT_ERROR, {
@@ -349,11 +358,13 @@ export default class BlueTooth {
     }
 
     private onChangeBleState (bleState: string) {
+        BleLog.add('state', bleState)
         this.currentBleState = bleState
         this.emitter.emit(YC_BLE_EVENT_CHANGE_STATE, {state: bleState})
     }
 
     private async afterConnectToDevice (device: Device) {
+        BleLog.add('connect', 'connected, mtu=' + device.mtu)
         this.sendAuthMessage = false
 
         device.onDisconnected(this.onDisconnect)
@@ -372,29 +383,40 @@ export default class BlueTooth {
                 this.myRequestMtu = payloadSize
                 this.sender.setMtu(payloadSize)
             }
+            BleLog.add('connect', 'write payload size=' + this.myRequestMtu)
 
             const discoveredDevice = await device.discoverAllServicesAndCharacteristics()
             const services = await discoveredDevice.services()
             for (const service of services) {
                 switch (service.uuid.toString().substring(0, 8).toLowerCase()) {
                     case '0000bcde':
+                        BleLog.add('discovery', 'service ' + service.uuid + ' -> SETTINGS')
                         this.sender.setSettingServiceUUID(service.uuid.toString())
                         break
                     case '0000bcdf':
+                        BleLog.add('discovery', 'service ' + service.uuid + ' -> OTA')
                         this.sender.setUpdateServiceUUID(service.uuid.toString())
                         break
+                    default:
+                        BleLog.add('discovery', 'service ' + service.uuid + ' (ignored)')
                 }
 
                 const characteristics = await service.characteristics()
                 for (const characteristic of characteristics) {
+                    BleLog.add('discovery', 'char ' + characteristic.uuid +
+                        ' notify=' + characteristic.isNotifiable +
+                        ' writeNR=' + characteristic.isWritableWithoutResponse +
+                        ' write=' + characteristic.isWritableWithResponse)
                     if (!characteristic.isNotifiable) {
                         continue
                     }
                     this.monitorSubscriptions.push(characteristic.monitor(this.monitoring))
                 }
             }
+            BleLog.add('discovery', 'done, subscribed to ' + this.monitorSubscriptions.length + ' notify chars')
         } catch (e) {
             console.log('afterConnectToDevice error:', e)
+            BleLog.add('discovery', 'ERROR: ' + e)
             this.emitter.emit(YC_BLE_EVENT_ERROR, {
                 title: 'Ошибка подключения',
                 error: 'Не удалось настроить сервисы устройства: ' + e,
@@ -407,6 +429,7 @@ export default class BlueTooth {
 
     public onDisconnect () {
         console.log('onDisconnect device BT')
+        BleLog.add('connect', 'disconnected, session reset')
 
         this.clearAuthTimeout()
         for (const subscription of this.monitorSubscriptions) {
@@ -437,11 +460,13 @@ export default class BlueTooth {
         // RECEIVED THE ERROR HERE (character.notifiable === true)
         if (error) {
             console.log('error in monitoring', error)
+            BleLog.add('notify', 'monitor ERROR: ' + error)
             return
         }
 
         if (characteristic === null) {
             console.log('monitoring characteristic null')
+            BleLog.add('notify', 'characteristic is null')
             return
         }
 
@@ -450,6 +475,10 @@ export default class BlueTooth {
 
         const curUid = characteristic.uuid.toString().substring(0, 8).toLowerCase()
         console.log('monitoring', curUid, val + '')
+        //GUID — долгоживущий ключ устройства, в расшариваемый журнал его содержимое не пишем
+        BleLog.add('notify', curUid + ' value=' + (
+            curUid === CHARACTERISTIC_GUID_AND_AUTH ? this.maskValue(val) : '"' + val + '"'
+        ))
         switch (curUid) {
             case CHARACTERISTIC_GUID_AND_AUTH:
                 if (val !== '') {
@@ -458,6 +487,7 @@ export default class BlueTooth {
 
                 if (this.receivedGUID.length === 36) {
                     console.log('receivedGUID = ', this.receivedGUID)
+                    BleLog.add('auth', 'GUID complete: ' + this.maskValue(this.receivedGUID))
 
                     if (this.receivedId) {
                         this.deviceIsAuth = true
@@ -481,22 +511,27 @@ export default class BlueTooth {
                 this.emitter.emit(YC_BLE_EVENT_GET_INSTALL_CONTENT_OK, {offset: +val})
                 break
             default:
+                BleLog.add('notify', 'UNKNOWN characteristic ' + characteristic.uuid + ' — no handler matched')
         }
 
         if (this.receivedId !== 0 && this.receivedAddAuthParam && !this.sendAuthMessage) {
             this.sendAuthMessage = true
+            BleLog.add('auth', 'id=' + this.receivedId + ' + authParam received, sending auth in 3s')
             this.authTimeoutHandle = setTimeout(() => {
                 this.authTimeoutHandle = null
 
                 //за время задержки устройство могло отключиться
                 if (this.currentBleDeviceId === false) {
+                    BleLog.add('auth', 'skipped: device disconnected during 3s delay')
                     return
                 }
 
                 console.log('send auth', this.receivedId + '' + this.receivedAddAuthParam)
+                BleLog.add('auth', 'sending auth message: ' + this.receivedId + this.receivedAddAuthParam)
                 this.sender.writeAuth(this.receivedId + '' + this.receivedAddAuthParam)
                     .catch((e) => {
                         console.log('writeAuth error:', e)
+                        BleLog.add('auth', 'write ERROR: ' + e)
                         this.emitter.emit(YC_BLE_EVENT_ERROR, {
                             title: 'Ошибка подключения',
                             error: 'Не удалось отправить данные авторизации: ' + e,
@@ -504,6 +539,13 @@ export default class BlueTooth {
                     })
             }, 3000)
         }
+    }
+
+    private maskValue (val: string): string {
+        if (val.length <= 8) {
+            return val.length + ' chars'
+        }
+        return val.substring(0, 4) + '…' + val.substring(val.length - 4) + ' (' + val.length + ' chars)'
     }
 
     public getIsConnected(): boolean {

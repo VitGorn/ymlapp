@@ -15,6 +15,7 @@ import {
     CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART_OK,
     CHARACTERISTIC_WIFI_SETTINGS,
 } from '@/components/consts'
+import BleLog from '@/components/services/bluetooth/BleLog'
 
 
 export default class BlueToothSender {
@@ -93,15 +94,23 @@ export default class BlueToothSender {
      */
     public async writeSoftSendPartC (data: Uint8Array): Promise<void> {
         if (!this.currentBleDeviceId || !this.updateServiceUUID) {
+            BleLog.add('write', 'SKIPPED ota part: deviceId=' + this.currentBleDeviceId +
+                ' updateServiceUUID="' + this.updateServiceUUID + '"')
             throw new Error('BLE not ready')
         }
+        BleLog.add('write', CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART + ' ota part, ' + data.length + ' bytes')
         const base64 = Buffer.from(data).toString('base64')
-        await this.BleManager.writeCharacteristicWithoutResponseForDevice(
-            this.currentBleDeviceId,
-            this.updateServiceUUID,
-            CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART + this.updateServiceUUID.substring(8),
-            base64,
-        )
+        try {
+            await this.BleManager.writeCharacteristicWithoutResponseForDevice(
+                this.currentBleDeviceId,
+                this.updateServiceUUID,
+                CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART + this.updateServiceUUID.substring(8),
+                base64,
+            )
+        } catch (e) {
+            BleLog.add('write', CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART + ' ERROR: ' + e)
+            throw e
+        }
     }
 
     // -------------------- AUTH --------------------
@@ -128,15 +137,38 @@ export default class BlueToothSender {
         serviceUUID: string,
         characterPartUUID: string,
     ): Promise<void> {
-        if (!this.currentBleDeviceId || !serviceUUID) return
+        if (!this.currentBleDeviceId || !serviceUUID) {
+            //молчаливый пропуск — главный кандидат на "приложение не отвечает":
+            //discovery не распознал сервис или устройство уже отключено
+            BleLog.add('write', 'SKIPPED ' + characterPartUUID + ': deviceId=' + this.currentBleDeviceId +
+                ' serviceUUID="' + serviceUUID + '"')
+            return
+        }
 
-        for (const part of this.getMsgParts(message)) {
-            await this.BleManager.writeCharacteristicWithoutResponseForDevice(
-                this.currentBleDeviceId,
-                serviceUUID,
-                characterPartUUID + serviceUUID.substring(8),
-                part.toString('base64'),
-            )
+        const msgParts = this.getMsgParts(message)
+
+        //пароль Wi-Fi в журнал не пишем — журналом делятся при отладке
+        let logMessage = characterPartUUID === CHARACTERISTIC_WIFI_SETTINGS
+            ? message.replace(/\|\|.*\|\|e$/, '||***||e')
+            : message
+        if (logMessage.length > 60) {
+            logMessage = logMessage.substring(0, 60) + '…'
+        }
+        BleLog.add('write', characterPartUUID + ' "' + logMessage + '" (' + msgParts.length +
+            ' chunk(s), payload=' + this.myRequestMtu + ')')
+
+        for (const part of msgParts) {
+            try {
+                await this.BleManager.writeCharacteristicWithoutResponseForDevice(
+                    this.currentBleDeviceId,
+                    serviceUUID,
+                    characterPartUUID + serviceUUID.substring(8),
+                    part.toString('base64'),
+                )
+            } catch (e) {
+                BleLog.add('write', characterPartUUID + ' ERROR: ' + e)
+                throw e
+            }
         }
     }
 

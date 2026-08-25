@@ -52,6 +52,7 @@ export default function Layout() {
                     <Stack.Screen name="device/[id]" options={{ headerShown: false}} />
                     <Stack.Screen name="settings/[action]/[id]/edit" options={{ headerShown: false}} />
                     <Stack.Screen name="settings/[action]/[id]/connect" options={{ headerShown: false}} />
+                    <Stack.Screen name="blelog" options={{ headerShown: false}} />
                 </Stack>
             </YmlAppContext.Provider>
             <FlashMessage position="top"/>
