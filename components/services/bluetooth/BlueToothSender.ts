@@ -120,24 +120,7 @@ export default class BlueToothSender {
      * @returns {Promise<void>}
      */
     private async writeMessage (message: string, serviceUUID: string, characterPartUUID: string): Promise<void> {
-        if (!this.currentBleDeviceId || !serviceUUID) {
-            return
-        }
-
-        const msgParts = this.getMsgParts(message)
-        if (msgParts !== null) {
-            for (let i in msgParts) {
-                if (!(msgParts) || msgParts[i] == null) {
-                    continue
-                }
-                await this.BleManager.writeCharacteristicWithoutResponseForDevice(
-                    this.currentBleDeviceId,
-                    serviceUUID,
-                    characterPartUUID + serviceUUID.substring(8),
-                    Buffer.from(msgParts[i]).toString('base64'),
-                )
-            }
-        }
+        await this.writeTextMessage(message, serviceUUID, characterPartUUID)
     }
     // -------------------- internals --------------------
     private async writeTextMessage(
@@ -147,21 +130,24 @@ export default class BlueToothSender {
     ): Promise<void> {
         if (!this.currentBleDeviceId || !serviceUUID) return
 
-        const msgParts = this.getMsgParts(message)
-        if (!msgParts) return
-
-        for (const part of msgParts) {
-            if (part == null) continue
+        for (const part of this.getMsgParts(message)) {
             await this.BleManager.writeCharacteristicWithoutResponseForDevice(
                 this.currentBleDeviceId,
                 serviceUUID,
                 characterPartUUID + serviceUUID.substring(8),
-                Buffer.from(part).toString('base64'),
+                part.toString('base64'),
             )
         }
     }
 
-    private getMsgParts(msg: string): string[] | null {
-        return msg.match(new RegExp('.{1,' + this.myRequestMtu + '}', 'g'))
+    //режем по UTF-8 байтам, а не по JS-символам: кириллица занимает 2 байта на символ,
+    //и чанк из N символов может превысить допустимый размер записи
+    private getMsgParts(msg: string): Buffer[] {
+        const bytes = Buffer.from(msg, 'utf8')
+        const parts: Buffer[] = []
+        for (let offset = 0; offset < bytes.length; offset += this.myRequestMtu) {
+            parts.push(Buffer.from(bytes.subarray(offset, offset + this.myRequestMtu)))
+        }
+        return parts
     }
 }

@@ -8,6 +8,7 @@ import {
     Device,
     DeviceId,
     State,
+    Subscription,
 } from 'react-native-ble-plx'
 
 import * as Geolocation from 'expo-location'
@@ -59,6 +60,10 @@ export default class BlueTooth {
     private deviceIsAuth: boolean = false
     private isConnected: boolean = false
 
+    private scanTimeoutHandle: ReturnType<typeof setTimeout> | null = null
+    private authTimeoutHandle: ReturnType<typeof setTimeout> | null = null
+    private monitorSubscriptions: Subscription[] = []
+
     /**
      * @private
      */
@@ -106,7 +111,12 @@ export default class BlueTooth {
                 return false
             }
 
-            const bleState = await this.BleManager.state()
+            let bleState = await this.BleManager.state()
+            //на iOS сразу после запуска состояние может быть Unknown/Resetting — ждём, пока CoreBluetooth определится
+            for (let i = 0; i < 10 && (bleState === State.Unknown || bleState === State.Resetting); i++) {
+                await new Promise(resolve => setTimeout(resolve, 200))
+                bleState = await this.BleManager.state()
+            }
             if (bleState.toString() === 'PoweredOn') {
                 return true
             }
@@ -130,7 +140,7 @@ export default class BlueTooth {
         }
 
         let currentNeedPermissions = this.permissions_android_lt_12
-        if (Platform.Version >= 31) {
+        if (Number(Platform.Version) >= 31) {
             currentNeedPermissions = this.permissions_android_gte_12
         }
         const result = await PermissionsAndroid.requestMultiple(currentNeedPermissions)
@@ -167,6 +177,7 @@ export default class BlueTooth {
         const result = await this.checkBluetoothState()
         if (!result) {
             this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
+            this.emitBleStateError()
             return
         }
 
@@ -215,8 +226,32 @@ export default class BlueTooth {
         }
     }
 
+    //если Bluetooth недоступен — сообщаем пользователю причину
+    private emitBleStateError () {
+        const messages: {[key: string]: string} = {
+            PoweredOff: 'Bluetooth выключен. Включите Bluetooth и повторите попытку.',
+            Unauthorized: 'Приложению запрещён доступ к Bluetooth. Разрешите доступ в настройках телефона.',
+            Unsupported: 'Bluetooth LE не поддерживается на этом устройстве.',
+        }
+        const message = messages[this.currentBleState]
+        if (message) {
+            this.emitter.emit(YC_BLE_EVENT_ERROR, {
+                title: 'Bluetooth недоступен',
+                error: message,
+            })
+        }
+    }
+
     private realStartScan () {
         this.firstDeviceId = null
+
+        //на iOS при allowDuplicates=false устройства не повторяются и логика "первого круга"
+        //не срабатывает — без таймаута скан шёл бы бесконечно
+        this.clearScanTimeout()
+        this.scanTimeoutHandle = setTimeout(() => {
+            this.stopScan('Устройство не найдено. Возможно не включен режим настроек на устройстве или вы далеко от него')
+        }, 15000)
+
         this.BleManager.startDeviceScan(
             [],
             {
@@ -224,6 +259,20 @@ export default class BlueTooth {
             },
             this.bleScanListener,
         )
+    }
+
+    private clearScanTimeout (): void {
+        if (this.scanTimeoutHandle !== null) {
+            clearTimeout(this.scanTimeoutHandle)
+            this.scanTimeoutHandle = null
+        }
+    }
+
+    private clearAuthTimeout (): void {
+        if (this.authTimeoutHandle !== null) {
+            clearTimeout(this.authTimeoutHandle)
+            this.authTimeoutHandle = null
+        }
     }
 
     public async disconnect(): Promise<void> {
@@ -235,6 +284,7 @@ export default class BlueTooth {
     }
 
     public stopScan (error: string | null = null): void {
+        this.clearScanTimeout()
         this.BleManager.stopDeviceScan()
 
         this.emitter.emit(YC_BLE_EVENT_END_SCAN, {})
@@ -287,7 +337,15 @@ export default class BlueTooth {
         this.BleManager.connectToDevice(
             device.id,
             { autoConnect: false }
-        ).then(this.afterConnectToDevice)
+        ).then(this.afterConnectToDevice).catch((e) => {
+            console.log('connectToDevice error:', e)
+            this.currentBleDeviceId = false
+            this.sender.setCurrentDeviceId(false)
+            this.emitter.emit(YC_BLE_EVENT_ERROR, {
+                title: 'Ошибка подключения',
+                error: 'Не удалось подключиться к устройству: ' + e,
+            })
+        })
     }
 
     private onChangeBleState (bleState: string) {
@@ -308,8 +366,11 @@ export default class BlueTooth {
                     this.sender.setMtu(newDevice.mtu)
                 }
             } else if (Platform.OS === 'ios') {
-                this.myRequestMtu = 182
-                this.sender.setMtu(182)
+                //iOS не позволяет запросить MTU — размер записи определяется динамически:
+                //device.mtu здесь равен maximumWriteValueLength(for: .withoutResponse) + 3
+                const payloadSize = Math.max(20, (device.mtu || 23) - 3)
+                this.myRequestMtu = payloadSize
+                this.sender.setMtu(payloadSize)
             }
 
             const discoveredDevice = await device.discoverAllServicesAndCharacteristics()
@@ -329,16 +390,30 @@ export default class BlueTooth {
                     if (!characteristic.isNotifiable) {
                         continue
                     }
-                    characteristic.monitor(this.monitoring)
+                    this.monitorSubscriptions.push(characteristic.monitor(this.monitoring))
                 }
             }
         } catch (e) {
             console.log('afterConnectToDevice error:', e)
+            this.emitter.emit(YC_BLE_EVENT_ERROR, {
+                title: 'Ошибка подключения',
+                error: 'Не удалось настроить сервисы устройства: ' + e,
+            })
+            //устройство подключено, но работать с ним нельзя — рвём соединение,
+            //onDisconnect полностью сбросит сессию
+            this.disconnect().catch(() => {})
         }
     }
 
     public onDisconnect () {
         console.log('onDisconnect device BT')
+
+        this.clearAuthTimeout()
+        for (const subscription of this.monitorSubscriptions) {
+            subscription.remove()
+        }
+        this.monitorSubscriptions = []
+
         this.currentBleDeviceId = false
         this.sender.setCurrentDeviceId(false)
 
@@ -350,7 +425,7 @@ export default class BlueTooth {
         this.sendAuthMessage = false
         this.deviceIsAuth = false
 
-        this.deviceIsAuth = falsethis.emitter.emit(YC_BLE_EVENT_CHANGE_CONNECTED, {connected: false})
+        this.emitter.emit(YC_BLE_EVENT_CHANGE_CONNECTED, {connected: false})
         this.isConnected = false
     }
 
@@ -385,7 +460,8 @@ export default class BlueTooth {
                     console.log('receivedGUID = ', this.receivedGUID)
 
                     if (this.receivedId) {
-                        this.deviceIsAuth = truethis.emitter.emit(YC_BLE_EVENT_CHANGE_AUTH, this.getConnectedDevice())
+                        this.deviceIsAuth = true
+                        this.emitter.emit(YC_BLE_EVENT_CHANGE_AUTH, this.getConnectedDevice())
                     }
                     this.emitter.emit(YC_BLE_EVENT_CHANGE_CONNECTED, {connected: true})
                     this.isConnected = true
@@ -409,9 +485,23 @@ export default class BlueTooth {
 
         if (this.receivedId !== 0 && this.receivedAddAuthParam && !this.sendAuthMessage) {
             this.sendAuthMessage = true
-            setTimeout(() => {
+            this.authTimeoutHandle = setTimeout(() => {
+                this.authTimeoutHandle = null
+
+                //за время задержки устройство могло отключиться
+                if (this.currentBleDeviceId === false) {
+                    return
+                }
+
                 console.log('send auth', this.receivedId + '' + this.receivedAddAuthParam)
                 this.sender.writeAuth(this.receivedId + '' + this.receivedAddAuthParam)
+                    .catch((e) => {
+                        console.log('writeAuth error:', e)
+                        this.emitter.emit(YC_BLE_EVENT_ERROR, {
+                            title: 'Ошибка подключения',
+                            error: 'Не удалось отправить данные авторизации: ' + e,
+                        })
+                    })
             }, 3000)
         }
     }
