@@ -387,6 +387,7 @@ export default class BlueTooth {
 
             const discoveredDevice = await device.discoverAllServicesAndCharacteristics()
             const services = await discoveredDevice.services()
+            const writeWithoutResponseSupport: {[key: string]: boolean} = {}
             for (const service of services) {
                 switch (service.uuid.toString().substring(0, 8).toLowerCase()) {
                     case '0000bcde':
@@ -407,12 +408,17 @@ export default class BlueTooth {
                         ' notify=' + characteristic.isNotifiable +
                         ' writeNR=' + characteristic.isWritableWithoutResponse +
                         ' write=' + characteristic.isWritableWithResponse)
+
+                    const charPrefix = characteristic.uuid.toString().substring(0, 8).toLowerCase()
+                    writeWithoutResponseSupport[charPrefix] = characteristic.isWritableWithoutResponse
+
                     if (!characteristic.isNotifiable) {
                         continue
                     }
                     this.monitorSubscriptions.push(characteristic.monitor(this.monitoring))
                 }
             }
+            this.sender.setWriteWithoutResponseSupport(writeWithoutResponseSupport)
             BleLog.add('discovery', 'done, subscribed to ' + this.monitorSubscriptions.length + ' notify chars')
         } catch (e) {
             console.log('afterConnectToDevice error:', e)

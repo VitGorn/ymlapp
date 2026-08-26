@@ -26,6 +26,13 @@ export default class BlueToothSender {
     private settingServiceUUID: string = ''
     private updateServiceUUID: string = ''
 
+    /**
+     * какие характеристики поддерживают Write Without Response (ключ — первые 8 символов UUID).
+     * Android шлёт Write Command даже если GATT его не заявляет, iOS молча отбрасывает —
+     * поэтому тип записи выбирается по реальным флагам из discovery
+     */
+    private writeWithoutResponseSupport: {[key: string]: boolean} = {}
+
     private readonly BleManager: BleManager
 
     public constructor () {
@@ -35,6 +42,7 @@ export default class BlueToothSender {
     public setDevice(device: Device)               { this.currentDevice = device }
     public getBleDevice(): Device | null           { return this.currentDevice }
     public setCurrentDeviceId(id: DeviceId | false){ this.currentBleDeviceId = id }
+    public setWriteWithoutResponseSupport(map: {[key: string]: boolean}) { this.writeWithoutResponseSupport = map }
     public setSettingServiceUUID(uuid: string)     { this.settingServiceUUID = uuid }
     public setUpdateServiceUUID(uuid: string)      { this.updateServiceUUID = uuid }
     public setMtu(mtu: number)                     { this.myRequestMtu = mtu }
@@ -98,15 +106,26 @@ export default class BlueToothSender {
                 ' updateServiceUUID="' + this.updateServiceUUID + '"')
             throw new Error('BLE not ready')
         }
-        BleLog.add('write', CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART + ' ota part, ' + data.length + ' bytes')
+        const withoutResponse = this.canWriteWithoutResponse(CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART)
+        BleLog.add('write', CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART + ' ota part, ' + data.length + ' bytes, ' +
+            (withoutResponse ? 'noResponse' : 'withResponse'))
         const base64 = Buffer.from(data).toString('base64')
         try {
-            await this.BleManager.writeCharacteristicWithoutResponseForDevice(
-                this.currentBleDeviceId,
-                this.updateServiceUUID,
-                CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART + this.updateServiceUUID.substring(8),
-                base64,
-            )
+            if (withoutResponse) {
+                await this.BleManager.writeCharacteristicWithoutResponseForDevice(
+                    this.currentBleDeviceId,
+                    this.updateServiceUUID,
+                    CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART + this.updateServiceUUID.substring(8),
+                    base64,
+                )
+            } else {
+                await this.BleManager.writeCharacteristicWithResponseForDevice(
+                    this.currentBleDeviceId,
+                    this.updateServiceUUID,
+                    CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART + this.updateServiceUUID.substring(8),
+                    base64,
+                )
+            }
         } catch (e) {
             BleLog.add('write', CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART + ' ERROR: ' + e)
             throw e
@@ -146,6 +165,7 @@ export default class BlueToothSender {
         }
 
         const msgParts = this.getMsgParts(message)
+        const withoutResponse = this.canWriteWithoutResponse(characterPartUUID)
 
         //пароль Wi-Fi в журнал не пишем — журналом делятся при отладке
         let logMessage = characterPartUUID === CHARACTERISTIC_WIFI_SETTINGS
@@ -155,21 +175,39 @@ export default class BlueToothSender {
             logMessage = logMessage.substring(0, 60) + '…'
         }
         BleLog.add('write', characterPartUUID + ' "' + logMessage + '" (' + msgParts.length +
-            ' chunk(s), payload=' + this.myRequestMtu + ')')
+            ' chunk(s), payload=' + this.myRequestMtu +
+            ', ' + (withoutResponse ? 'noResponse' : 'withResponse') + ')')
 
         for (const part of msgParts) {
             try {
-                await this.BleManager.writeCharacteristicWithoutResponseForDevice(
-                    this.currentBleDeviceId,
-                    serviceUUID,
-                    characterPartUUID + serviceUUID.substring(8),
-                    part.toString('base64'),
-                )
+                if (withoutResponse) {
+                    await this.BleManager.writeCharacteristicWithoutResponseForDevice(
+                        this.currentBleDeviceId,
+                        serviceUUID,
+                        characterPartUUID + serviceUUID.substring(8),
+                        part.toString('base64'),
+                    )
+                } else {
+                    await this.BleManager.writeCharacteristicWithResponseForDevice(
+                        this.currentBleDeviceId,
+                        serviceUUID,
+                        characterPartUUID + serviceUUID.substring(8),
+                        part.toString('base64'),
+                    )
+                }
             } catch (e) {
                 BleLog.add('write', characterPartUUID + ' ERROR: ' + e)
                 throw e
             }
         }
+    }
+
+    /**
+     * Write Without Response — только если характеристика реально его заявляет.
+     * Пока флаги не получены (нет discovery) — прежнее поведение, без подтверждения
+     */
+    private canWriteWithoutResponse (characterPartUUID: string): boolean {
+        return this.writeWithoutResponseSupport[characterPartUUID] !== false
     }
 
     //режем по UTF-8 байтам, а не по JS-символам: кириллица занимает 2 байта на символ,
