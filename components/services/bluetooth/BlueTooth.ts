@@ -376,16 +376,21 @@ export default class BlueTooth {
                     this.myRequestMtu = newDevice.mtu
                     this.sender.setMtu(newDevice.mtu)
                 }
-            } else if (Platform.OS === 'ios') {
-                //iOS не позволяет запросить MTU — размер записи определяется динамически:
-                //device.mtu здесь равен maximumWriteValueLength(for: .withoutResponse) + 3
-                const payloadSize = Math.max(20, (device.mtu || 23) - 3)
-                this.myRequestMtu = payloadSize
-                this.sender.setMtu(payloadSize)
+                BleLog.add('connect', 'write payload size=' + this.myRequestMtu)
             }
-            BleLog.add('connect', 'write payload size=' + this.myRequestMtu)
 
             const discoveredDevice = await device.discoverAllServicesAndCharacteristics()
+
+            if (Platform.OS === 'ios') {
+                //iOS согласует MTU сам, но ПОСЛЕ подключения — сразу после connect
+                //device.mtu ещё содержит стартовые 23. Читаем из объекта после discovery,
+                //к этому моменту обмен MTU завершён; mtu здесь равен
+                //maximumWriteValueLength(for: .withoutResponse) + 3
+                const payloadSize = Math.max(20, (discoveredDevice.mtu || 23) - 3)
+                this.myRequestMtu = payloadSize
+                this.sender.setMtu(payloadSize)
+                BleLog.add('connect', 'negotiated mtu=' + discoveredDevice.mtu + ', write payload size=' + payloadSize)
+            }
             const services = await discoveredDevice.services()
             const writeWithoutResponseSupport: {[key: string]: boolean} = {}
             for (const service of services) {
