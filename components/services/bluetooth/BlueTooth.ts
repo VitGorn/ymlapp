@@ -312,7 +312,10 @@ export default class BlueTooth {
 
         BleLog.add('scan', 'device ' + device.id + ' name=' + device.localName)
 
-        if (this.firstDeviceId === device.id) {
+        //Android: сканирование идёт по кругу, повтор первого устройства = круг завершён.
+        //На iOS не работает: устройство может прийти дважды подряд (advertising + scan
+        //response), это не признак круга — там скан завершает таймаут
+        if (Platform.OS !== 'ios' && this.firstDeviceId === device.id) {
             this.stopScan('Устройство не найдено. Возможно не включен режим настроек на устройстве или вы далеко от него')
             return
         }

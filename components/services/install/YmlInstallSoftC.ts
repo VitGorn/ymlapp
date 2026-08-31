@@ -122,10 +122,14 @@ export default class YmlInstallSoftC {
                 return
             }
         } catch (e) {
-            console.log('MTU request failed, fallback 20', e)
+            console.log('MTU request failed, fallback to sender value', e)
         }
-        //this.currentMTU = 20
-        this.bleSender!.setNegotiatedMtu(this.currentMTU)
+        //getBleDevice() всегда null (setDevice никто не вызывает), поэтому раньше
+        //fallback сбрасывал MTU отправителя до 20 и OTA шла кусками по 20 байт.
+        //MTU уже согласован при подключении — берём готовое значение из sender;
+        //-3 — запас на ATT-заголовок (на Android sender хранит полный MTU)
+        this.currentMTU = Math.max(20, this.bleSender!.getMtu() - 3)
+        console.log('MTU from sender, chunk size:', this.currentMTU)
     }
 
     private async streamAllChunks(): Promise<void> {
