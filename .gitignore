@@ -48,3 +48,5 @@ android/app/src/main/res/drawable-hdpi/splashscreen_logo.png
 # build output
 build/
 patches/*.orig
+android/app/release/app-release.aab
+android/app/release/app-release.apk
