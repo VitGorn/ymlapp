@@ -2,11 +2,13 @@
 
 buildscript {
   repositories {
+    maven { url 'https://maven.aliyun.com/repository/google' }
+    maven { url 'https://maven.aliyun.com/repository/public' }
     google()
     mavenCentral()
   }
   dependencies {
-        classpath 'com.google.gms:google-services:4.4.4'
+    classpath 'com.google.gms:google-services:4.4.4'
     classpath('com.android.tools.build:gradle')
     classpath('com.facebook.react:react-native-gradle-plugin')
     classpath('org.jetbrains.kotlin:kotlin-gradle-plugin')
@@ -15,6 +17,8 @@ buildscript {
 
 allprojects {
   repositories {
+    maven { url 'https://maven.aliyun.com/repository/google' }
+    maven { url 'https://maven.aliyun.com/repository/public' }
     google()
     mavenCentral()
     maven { url 'https://www.jitpack.io' }
@@ -23,3 +27,7 @@ allprojects {
 
 apply plugin: "expo-root-project"
 apply plugin: "com.facebook.react.rootproject"
+tasks.named('updateDaemonJvm') {
+  // Говорим задаче не генерировать сетевые URL, так как мы используем локальный ZIP
+  toolchainPlatforms = []
+}

@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useState, useEffect } from 'react'
+import { useCallback, useContext, useEffect, useState } from 'react'
 import {
     Button,
     Card,
@@ -12,6 +12,12 @@ import {
 import { useFocusEffect } from 'expo-router'
 
 //yml-c components
+import { YmlAppContext } from '@/components/context/YmlAppContext'
+import BoolControlParamModal from '@/components/modules/Device/blocks/BoolControlParamModal'
+import DropdownModal from '@/components/modules/Device/blocks/DropdownModal'
+import NumberControlParamModal from '@/components/modules/Device/blocks/NumberControlParamModal'
+import SensorsList from '@/components/modules/Sensors/SensorsList'
+import SensorHelper from '@/components/services/sensors/SensorHelper'
 import { IAppTheme } from '@/components/theme'
 import {
     IApiBadResponse,
@@ -19,14 +25,6 @@ import {
     IClientDevice,
     TCbVoid,
 } from '@/components/types'
-import BoolControlParamModal from '@/components/modules/Device/blocks/BoolControlParamModal'
-import NumberControlParamModal from '@/components/modules/Device/blocks/NumberControlParamModal'
-import SensorHelper from '@/components/services/sensors/SensorHelper'
-import SensorsList from '@/components/modules/Sensors/SensorsList'
-import DropdownModal from '@/components/modules/Device/blocks/DropdownModal'
-import { YmlAppContext } from '@/components/context/YmlAppContext'
-import HourMinuteControlParamModal
-    from '@/components/modules/Device/blocks/HourMinuteControlParamModal'
 
 const ytrSensorTypes: { value: "air" | "water", name: string }[] = [
     {value: 'water', name: 'Вода'},
@@ -147,7 +145,7 @@ export default function YmlOt(props: IProps)  {
         )
     }
 
-    const onlineDate = new Date(props.device.onlineAt*1000)
+    const onlineDate = new Date(props.device.onlineAt*1000) 
 
     const currentSensor = props.device!.params.currentSensor?.value as "air" | "water"
     const curControlTemp = Math.floor(Number(props.device!.params.curControlTemp!.value)* 10) / 10
@@ -158,6 +156,7 @@ export default function YmlOt(props: IProps)  {
     const hysteresis = Math.floor(Number(props.device!.params.hysteresis?.value) * 10) / 10
     const enableCentralHeating = props.device!.params.enableCentralHeating.value === '1'
     const enableHotWater = props.device!.params.enableHotWater.value === '1'
+    const errors = Number(props.device!.params.errors?.value)
     const manualOff = props.device!.params.manualOff.value === '1'
     const tempNoty = props.device.tempNoty
 
@@ -197,20 +196,20 @@ export default function YmlOt(props: IProps)  {
                                 </Button>
                             ) }}
                         />
-                        {/*<List.Item*/}
-                        {/*    title="Отключить котел:"*/}
-                        {/*    titleStyle={cardStyles.bodyText}*/}
-                        {/*    right={() => { return (*/}
-                        {/*        <Button*/}
-                        {/*            mode="outlined"*/}
-                        {/*            onPress={() => openModal('manualOff')}*/}
-                        {/*            textColor={cardStyles.button.color}*/}
-                        {/*            style={cardStyles.button}*/}
-                        {/*        >*/}
-                        {/*            {manualOff ? 'Да' : 'Нет'}*/}
-                        {/*     </Button>*/}
-                        {/*) }}*/}
-                        {/*/>*/}
+                        <List.Item
+                            title="Комфортный теплый пол:"
+                            titleStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Button
+                                    mode="outlined"
+                                    onPress={() => openModal('manualOff')}
+                                    textColor={cardStyles.button.color}
+                                    style={cardStyles.button}
+                                >
+                                    {manualOff ? 'Да' : 'Нет'}
+                             </Button>
+                        ) }}
+                        />
                         {/*<List.Item*/}
                         {/*   title="Уведомлять о низкой"*/}
                         {/*  description="комнатной температуре:"*/}
@@ -307,7 +306,7 @@ export default function YmlOt(props: IProps)  {
                                 </Button>
                             )}}
                         />
-                        <List.Item
+                        {enableHotWater && <List.Item
                             title="Контролируемая"
                             description="t°C(ГВС):"
                             titleStyle={cardStyles.bodyText}
@@ -322,7 +321,7 @@ export default function YmlOt(props: IProps)  {
                                     {curControlDHW} °C
                                 </Button>
                             )}}
-                        />
+                        />}
                         <List.Item
                             title="Отопление включено:"
                             titleStyle={cardStyles.bodyText}
@@ -385,8 +384,17 @@ export default function YmlOt(props: IProps)  {
                                 <Text variant="bodyLarge" style={cardStyles.bodyText}>{waterTemp} °C</Text>
                             ) }}
                         />
+                        {errors > 0 && <List.Item
+                            title="Ошибка"
+                            description="котла:"
+                            titleStyle={cardStyles.bodyText}
+                            descriptionStyle={cardStyles.bodyText}
+                            right={() => { return (
+                                <Text variant="bodyLarge" style={cardStyles.bodyText}>E{errors}</Text>
+                            ) }}
+                        />}
                         <List.Item
-                            title="Последний online:"
+                            title="Последний online:" 
                             titleStyle={cardStyles.bodyText}
                             right={() => {return (
                                 <Text variant="bodyMedium" style={{...cardStyles.bodyText, textAlign: 'right'}}>{lastOnline}</Text>
@@ -452,13 +460,13 @@ export default function YmlOt(props: IProps)  {
                     values={ytrSensorTypes}
                     onSave={(sensor: "air" | "water") => {saveStringControlParam('currentSensor', sensor)}}
                 />
-                {/*<BoolControlParamModal*/}
-                 {/*   title={"Отключить котел"}*/}
-                 {/*   value={manualOff}*/}
-                 {/*   visible={openedModal === 'manualOff'}*/}
-                 {/*   onDismiss={hideModal}*/}
-                  {/*  onSave={(value: boolean) => {saveBoolControlParam('manualOff', value)}}*/}
-                {/*/>*/}
+                <BoolControlParamModal
+                    title={"Комфортный теплый пол"}
+                    value={manualOff}
+                    visible={openedModal === 'manualOff'}
+                    onDismiss={hideModal}
+                    onSave={(value: boolean) => {saveBoolControlParam('manualOff', value)}}
+                />
                 <BoolControlParamModal
                     title={"Отопление включено"}
                     value={enableCentralHeating}
@@ -535,7 +543,7 @@ export default function YmlOt(props: IProps)  {
                     title={"Максимальная температура"}
                     value={maxWater}
                     max={85}
-                    min={50}
+                    min={45}
                     step={1.0}
                     valueType={"float"}
                     visible={openedModal === 'maxWater'}

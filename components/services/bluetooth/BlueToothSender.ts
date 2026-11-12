@@ -112,19 +112,39 @@ export default class BlueToothSender {
         const base64 = Buffer.from(data).toString('base64')
         try {
             if (withoutResponse) {
-                await this.BleManager.writeCharacteristicWithoutResponseForDevice(
-                    this.currentBleDeviceId,
-                    this.updateServiceUUID,
-                    CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART + this.updateServiceUUID.substring(8),
-                    base64,
-                )
+                try {
+                    await this.BleManager.writeCharacteristicWithoutResponseForDevice(
+                        this.currentBleDeviceId,
+                        this.updateServiceUUID,
+                        CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART + this.updateServiceUUID.substring(8),
+                        base64,
+                    )
+                } catch (error) {
+                    const bleError = error as any; // Приведение к any
+                    if (bleError.message?.includes("is not connected")) {
+                        console.log("Запись отменена: устройство отключилось от BLE.");
+                    } else {
+                        // Если упало по другой причине (например, неверный UUID), лучше логировать
+                        console.error("Ошибка записи BLE:", error);
+                    }
+                }
             } else {
-                await this.BleManager.writeCharacteristicWithResponseForDevice(
-                    this.currentBleDeviceId,
-                    this.updateServiceUUID,
-                    CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART + this.updateServiceUUID.substring(8),
-                    base64,
-                )
+                try {
+                    await this.BleManager.writeCharacteristicWithResponseForDevice(
+                        this.currentBleDeviceId,
+                        this.updateServiceUUID,
+                        CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART + this.updateServiceUUID.substring(8),
+                        base64,
+                    )
+                } catch (error) {
+                    const bleError = error as any; // Приведение к any
+                    if (bleError.message?.includes("is not connected")) {
+                        console.log("Запись отменена: устройство отключилось от BLE.");
+                    } else {
+                        // Если упало по другой причине (например, неверный UUID), лучше логировать
+                        console.error("Ошибка записи BLE:", error);
+                    }
+                }
             }
         } catch (e) {
             BleLog.add('write', CHARACTERISTIC_SOFT_INSTALL_CONTENT_PART + ' ERROR: ' + e)
@@ -181,19 +201,39 @@ export default class BlueToothSender {
         for (const part of msgParts) {
             try {
                 if (withoutResponse) {
-                    await this.BleManager.writeCharacteristicWithoutResponseForDevice(
-                        this.currentBleDeviceId,
-                        serviceUUID,
-                        characterPartUUID + serviceUUID.substring(8),
-                        part.toString('base64'),
-                    )
+                    try{
+                        await this.BleManager.writeCharacteristicWithoutResponseForDevice(
+                            this.currentBleDeviceId,
+                            serviceUUID,
+                            characterPartUUID + serviceUUID.substring(8),
+                            part.toString('base64'),
+                        )
+                    } catch (error) {
+                        const bleError = error as any; // Приведение к any
+                        if (bleError.message?.includes("is not connected")) {
+                            console.log("Запись отменена: устройство отключилось от BLE.");
+                        } else {
+                            // Если упало по другой причине (например, неверный UUID), лучше логировать
+                            console.error("Ошибка записи BLE:", error);
+                        }
+                    }
                 } else {
-                    await this.BleManager.writeCharacteristicWithResponseForDevice(
-                        this.currentBleDeviceId,
-                        serviceUUID,
-                        characterPartUUID + serviceUUID.substring(8),
-                        part.toString('base64'),
-                    )
+                    try{
+                        await this.BleManager.writeCharacteristicWithResponseForDevice(
+                            this.currentBleDeviceId,
+                            serviceUUID,
+                            characterPartUUID + serviceUUID.substring(8),
+                            part.toString('base64'),
+                        )
+                    } catch (error) {
+                        const bleError = error as any; // Приведение к any
+                        if (bleError.message?.includes("is not connected")) {
+                            console.log("Запись отменена: устройство отключилось от BLE.");
+                        } else {
+                            // Если упало по другой причине (например, неверный UUID), лучше логировать
+                            console.error("Ошибка записи BLE:", error);
+                        }
+                    }
                 }
             } catch (e) {
                 BleLog.add('write', characterPartUUID + ' ERROR: ' + e)

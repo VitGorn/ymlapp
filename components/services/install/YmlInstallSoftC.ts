@@ -1,7 +1,5 @@
 import { EmitterSubscription } from 'react-native'
 
-import WebApi from '@/components/services/WebApi'
-import { IAttachedDevice } from '@/components/types'
 import BlueToothSender from '@/components/services/bluetooth/BlueToothSender'
 import YcBleEventEmitter, {
     YC_BLE_EVENT_CHANGE_CONNECTED,
@@ -13,10 +11,12 @@ import YcInstallEventEmitter, {
     YC_INSTALL_FATAL_ERROR,
     YC_INSTALL_GET_SOFT_CONTENT_C,
     YC_INSTALL_GET_SOFT_LENGTH,
+    YC_INSTALL_RESULT,
     YC_INSTALL_SEND_SOFT_PART,
     YC_INSTALL_START_SEND_CONTENT,
-    YC_INSTALL_RESULT,
 } from '@/components/services/install/YcInstallEventEmitter'
+import WebApi from '@/components/services/WebApi'
+import { IAttachedDevice } from '@/components/types'
 
 export default class YmlInstallSoftC {
 
@@ -82,6 +82,7 @@ export default class YmlInstallSoftC {
             await this.negotiateMtu()
 
             this.emitter.emit(YC_INSTALL_START_SEND_CONTENT, {})
+            console.log('versionFileContent.length', this.versionFileContent.length)
             await this.bleSender!.writeSoftStartLoad(this.versionFileContent.length)
 
             // даём ESP32 время на Update.begin()

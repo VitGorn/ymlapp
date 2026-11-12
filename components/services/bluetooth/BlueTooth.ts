@@ -585,7 +585,13 @@ export default class BlueTooth {
                 this.currentBleDeviceId,
                 serviceUUID,
                 characterPartUUID + serviceUUID.substring(8).toLowerCase(),
-                )
+                ).catch((error: any) => {
+                    if (error?.message?.includes("is not connected")) {
+                        console.log("Не удалось прочитать: устройство отключилось.");
+                        return null; // Возвращаем null, чтобы код дальше знал, что данных нет
+                    }
+                    throw error; // Если ошибка другая (например, неверный UUID), пробрасываем её дальше
+                })
         }
         return null
     }

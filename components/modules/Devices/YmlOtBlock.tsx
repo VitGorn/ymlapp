@@ -1,17 +1,16 @@
-import React, { useContext }  from 'react'
+import { View } from 'react-native'
 import {
     Badge,
     Card,
     Text,
     useTheme,
 } from 'react-native-paper'
-import { View } from 'react-native'
 
 //yml-c components
-import { IClientDevice, IAttachedDevice, TCbSelectDevice } from '@/components/types'
-import { IAppTheme } from '@/components/theme'
 import DeviceValue50 from '@/components/modules/Devices/Elements/DeviceValue50'
 import SensorHelper from '@/components/services/sensors/SensorHelper'
+import { IAppTheme } from '@/components/theme'
+import { IAttachedDevice, IClientDevice, TCbSelectDevice } from '@/components/types'
 
 interface IProps {
     device: IClientDevice,
@@ -156,10 +155,10 @@ export default function YmlOtBlock(props: IProps)  {
                     <Badge style={onlineStyle}>{onlineText}</Badge>
                     <Text variant="bodySmall" style={cardStyles.text}>  Отопл.: </Text>
                     <Text variant="bodySmall" style={{...cardStyles.text, fontWeight: 'bold'}}>
-                        {props.device.params.enableCentralHeating.value ? 'Вкл' : 'Выкл'} </Text>
+                        {props.device!.params.enableCentralHeating.value  === '1' ? 'Вкл' : 'Выкл'} </Text>
                     <Text variant="bodySmall" style={cardStyles.text}>  ГВС: </Text>
                     <Text variant="bodySmall" style={{...cardStyles.text, fontWeight: 'bold'}}>
-                        {props.device.params.enableHotWater.value ? 'Вкл' : 'Выкл'} </Text>
+                        {props.device!.params.enableHotWater.value === '1' ? 'Вкл' : 'Выкл'} </Text>
                 </View>
             </View>
         </Card>
