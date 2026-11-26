@@ -1,5 +1,6 @@
+import { activateKeepAwake, deactivateKeepAwake } from 'expo-keep-awake'
+import { useContext, useEffect, useState } from 'react'
 import { ScrollView } from 'react-native'
-import React, { useContext, useEffect, useState } from 'react'
 import {
     ActivityIndicator,
     Button, Card,
@@ -10,22 +11,19 @@ import {
     Text,
     useTheme,
 } from 'react-native-paper'
-import { activateKeepAwake, deactivateKeepAwake }  from 'expo-keep-awake'
 
 //yml-c
-import { IAttachedDevice, TCbVoid } from '@/components/types'
 import {
-    INSTALL_SOFT_STAGE_NONE,
-    INSTALL_SOFT_STAGE_START,
-    INSTALL_SOFT_STAGE_GET_LENGTH,
     INSTALL_SOFT_STAGE_GET_CONTENT,
+    INSTALL_SOFT_STAGE_GET_LENGTH,
     INSTALL_SOFT_STAGE_GET_START_SEND,
+    INSTALL_SOFT_STAGE_NONE,
     INSTALL_SOFT_STAGE_RESULT,
+    INSTALL_SOFT_STAGE_START,
 } from '@/components/consts'
-import { IAppTheme } from '@/components/theme'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
 import {
-    YC_BLE_EVENT_CHANGE_CONNECTED,
-    YcBleDataChangeConnected,
+    YC_BLE_EVENT_CHANGE_CONNECTED
 } from '@/components/services/bluetooth/YcBleEventEmitter'
 import {
     YC_INSTALL_FATAL_ERROR,
@@ -34,15 +32,12 @@ import {
     YC_INSTALL_GET_SOFT_LENGTH,
     YC_INSTALL_RESULT,
     YC_INSTALL_SEND_SOFT_PART,
-    YC_INSTALL_START_SEND_CONTENT,
-    YcInstallFatalError,
-    YcInstallGetSoftLength,
-    YcInstallResult,
-    YcInstallSendSoftPart,
+    YC_INSTALL_START_SEND_CONTENT
 } from '@/components/services/install/YcInstallEventEmitter'
-import YmlInstallSoft from '@/components/services/install/YmlInstallSoft';
-import YmlInstallSoftC from '@/components/services/install/YmlInstallSoftC';
-import { YmlAppContext } from '@/components/context/YmlAppContext'
+import YmlInstallSoft from '@/components/services/install/YmlInstallSoft'
+import YmlInstallSoftC from '@/components/services/install/YmlInstallSoftC'
+import { IAppTheme } from '@/components/theme'
+import { IAttachedDevice, TCbVoid } from '@/components/types'
 import { useRouter } from 'expo-router'
 
 interface IProps {
@@ -68,7 +63,7 @@ export default function UpdateSoftPage(props: IProps)  {
     let [sendByte, setSendByte] = useState<number>(0)
     let [isConnected, setIsConnected] = useState<boolean>(ctx.bleClient.getIsConnected())
 
-    const onBleChangeConnected = (data: YcBleDataChangeConnected) => {
+    const onBleChangeConnected = ( YcBleDataChangeConnected) => {
         setIsConnected(data.connected)
     }
 
@@ -81,7 +76,7 @@ export default function UpdateSoftPage(props: IProps)  {
         setStage(INSTALL_SOFT_STAGE_START)
     }
 
-    const onSoftGetLength = (data: YcInstallGetSoftLength) => {
+    const onSoftGetLength = ( YcInstallGetSoftLength) => {
         setStage(INSTALL_SOFT_STAGE_GET_LENGTH)
         setSoftLength(data.length)
     }
@@ -94,11 +89,11 @@ export default function UpdateSoftPage(props: IProps)  {
         setStage(INSTALL_SOFT_STAGE_GET_START_SEND)
     }
 
-    const onSoftPartSending = (data: YcInstallSendSoftPart) => {
+    const onSoftPartSending = ( YcInstallSendSoftPart) => {
         setSendByte(data.sending)
     }
 
-    const onError = (data: YcInstallFatalError) => {
+    const onError = ( YcInstallFatalError) => {
         deactivateKeepAwake()
 
         ctx.toaster.send(
@@ -111,7 +106,7 @@ export default function UpdateSoftPage(props: IProps)  {
         setSendByte(0)
     }
 
-    const onGetInstallResult = (data: YcInstallResult) => {
+    const onGetInstallResult = ( YcInstallResult) => {
         setStage(INSTALL_SOFT_STAGE_RESULT)
 
         if (data.result) {
@@ -130,6 +125,16 @@ export default function UpdateSoftPage(props: IProps)  {
     }
 
     const startSoftUpdate = () => {
+        // Запрет OTA при пустом/неизвестном типе — риск неверного протокола прошивки
+        if (!type) {
+            ctx.toaster.send(
+                'danger',
+                'Обновление невозможно',
+                'Тип устройства не определён. Обратитесь в тех. поддержку.'
+            )
+            return
+        }
+
         activateKeepAwake()
         onSoftStartInstall()
         if (type != 'yml-tr') {
@@ -142,6 +147,14 @@ export default function UpdateSoftPage(props: IProps)  {
     useEffect(
         () => {
             ctx.bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_CONNECTED, onBleChangeConnected)
+
+            // Запрет OTA при пустом/неизвестном типе
+            if (!type) {
+                return () => {
+                    ctx.bleClient.emitter.removeAllListeners(YC_BLE_EVENT_CHANGE_CONNECTED)
+                }
+            }
+
             if (type != 'yml-tr') {
                 softInstallerC.setBleSender(ctx.bleClient.sender)
                 softInstallerC.setBleEmitter(ctx.bleClient.emitter)
@@ -211,6 +224,34 @@ export default function UpdateSoftPage(props: IProps)  {
                 </Card.Content>
             </Card>
         }
+    }
+
+    // Запрет OTA при пустом/неизвестном типе
+    if (!type) {
+        return <ScrollView>
+            <Card style={YmlStyles.card.danger.body} mode="contained">
+                <Card.Title
+                    title="Обновление невозможно"
+                    style={YmlStyles.card.danger.title}
+                    titleStyle={YmlStyles.card.danger.titleText}
+                />
+                <Card.Content>
+                    <Text variant="bodyMedium" style={YmlStyles.card.danger.text}>
+                        Тип устройства не определён. Обновление прошивки невозможно, так как может привести
+                        к использованию неверного протокола.
+                    </Text>
+                    <Button
+                        mode='contained'
+                        icon="arrow-left-bold-circle"
+                        onPress={returnToDevices}
+                        style={{...YmlStyles.dangerBtn, marginTop:10, marginBottom: 10}}
+                        textColor={YmlStyles.dangerBtn.color}
+                    >
+                        Вернуться
+                    </Button>
+                </Card.Content>
+            </Card>
+        </ScrollView>
     }
 
     return <ScrollView>

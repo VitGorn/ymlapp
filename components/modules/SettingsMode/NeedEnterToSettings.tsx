@@ -1,19 +1,17 @@
-import React, { useCallback, useContext, useEffect, useState } from 'react'
-import { Card, Divider, Text, useTheme } from 'react-native-paper'
+import { useCallback, useContext, useEffect, useState } from 'react';
+import { Card, Text, useTheme } from 'react-native-paper';
 
 //yml-c components
-import BleScanBtn from './BleScanBtn';
-import { IAppTheme } from '@/components/theme'
-import { YmlAppContext } from '@/components/context/YmlAppContext'
+import { YmlAppContext } from '@/components/context/YmlAppContext';
+import ContentSubHeader from '@/components/modules/Common/ContentSubHeader';
 import {
     YC_BLE_EVENT_CHANGE_STATE,
     YC_BLE_EVENT_END_SCAN,
-    YC_BLE_EVENT_ERROR,
-    YcBleDataChangeState,
-    YcBleDataError,
-} from '@/components/services/bluetooth/YcBleEventEmitter'
-import SettingsHelper from '@/components/services/SettingsHelper'
-import ContentSubHeader from '@/components/modules/Common/ContentSubHeader'
+    YC_BLE_EVENT_ERROR
+} from '@/components/services/bluetooth/YcBleEventEmitter';
+import SettingsHelper from '@/components/services/SettingsHelper';
+import { IAppTheme } from '@/components/theme';
+import BleScanBtn from './BleScanBtn';
 
 interface IProps {
     action: string
@@ -38,13 +36,13 @@ export default function NeedEnterToSettings(props: IProps)  {
     }, [isScanning])
 
     useEffect(() => {
-        ctx.bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_STATE, (data: YcBleDataChangeState) => {
+        ctx.bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_STATE, ( YcBleDataChangeState) => {
             setCurrentBleState(data.state)
         })
         ctx.bleClient.emitter.addListener(YC_BLE_EVENT_END_SCAN,  () => {
             setIsScanning(false)
         })
-        ctx.bleClient.emitter.addListener(YC_BLE_EVENT_ERROR,  (data: YcBleDataError) => {
+        ctx.bleClient.emitter.addListener(YC_BLE_EVENT_ERROR,  ( YcBleDataError) => {
             ctx.toaster.send('danger', data.title, data.error)
         })
 
@@ -64,7 +62,7 @@ export default function NeedEnterToSettings(props: IProps)  {
             />
             <Card.Content style={{paddingTop: 10}}>
 
-                <Text variant="bodyMedium">{SettingsHelper.getActionComment(props.action)}</Text>
+                {/* Исправлено: был дубль — две одинаковые строки. Оставили одну. */}
                 <Text variant="bodyMedium">{SettingsHelper.getActionComment(props.action)}</Text>
 
                 <ContentSubHeader color={colorsV2.services.success2} title="Ваши действия" />

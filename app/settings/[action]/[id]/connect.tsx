@@ -1,19 +1,18 @@
-import React, { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 
+import { SETTINGS_MODE_ACTION_ADD_DEVICE } from '@/components/consts'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
-import { useLocalSearchParams, useRouter } from 'expo-router'
-import NeedEnterToSettings from '@/components/modules/SettingsMode/NeedEnterToSettings'
 import DevicesTopBar from '@/components/modules/Devices/DevicesTopBar'
+import NeedEnterToSettings from '@/components/modules/SettingsMode/NeedEnterToSettings'
 import SettingsHelper from '@/components/services/SettingsHelper'
 import {
     YC_BLE_EVENT_CHANGE_AUTH,
-    YC_BLE_EVENT_FIND_DEVICE,
-    YcBleDataChangeAuth,
+    YC_BLE_EVENT_FIND_DEVICE
 } from '@/components/services/bluetooth/YcBleEventEmitter'
-import { SETTINGS_MODE_ACTION_ADD_DEVICE } from '@/components/consts'
+import { IAppTheme } from '@/components/theme'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { ScrollView } from 'react-native'
 import { useTheme } from 'react-native-paper'
-import { IAppTheme } from '@/components/theme'
 
 type TSearchParamType = {
     id: string
@@ -32,7 +31,7 @@ export default function SettingsConnectLayout()  {
 
     let [isInAuth, setIsInAuth] = useState<boolean>(false)
 
-    const onBleDeviceAuth = async (data: YcBleDataChangeAuth) => {
+    const onBleDeviceAuth = async ( YcBleDataChangeAuth) => {
         setIsInAuth(false)
         if (localParams.action === SETTINGS_MODE_ACTION_ADD_DEVICE &&
             deviceId !== 0 &&

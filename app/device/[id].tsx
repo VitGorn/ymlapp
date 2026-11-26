@@ -1,12 +1,12 @@
-import React, { useContext } from 'react'
+import { useContext } from 'react'
 
-import { YmlAppContext } from '@/components/context/YmlAppContext'
-import { useRouter, useLocalSearchParams, useNavigation } from 'expo-router'
-import DeviceWrapper from '@/components/modules/Device/DeviceWrapper'
 import {
     SETTINGS_MODE_ACTION_INSTALL_SOFT,
     SETTINGS_MODE_ACTION_SET_WIFI,
 } from '@/components/consts'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
+import DeviceWrapper from '@/components/modules/Device/DeviceWrapper'
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router'
 
 
 type TSearchParamType = {
@@ -35,6 +35,7 @@ export default function DeviceLayout()  {
             params: {
                 id: deviceId,
                 action: SETTINGS_MODE_ACTION_SET_WIFI,
+                // type опциональный — берём из сохранённого устройства
                 type: currentDevice ? currentDevice.type : '',
                 version: ''
             }
@@ -49,7 +50,8 @@ export default function DeviceLayout()  {
             params: {
                 id: deviceId,
                 action: SETTINGS_MODE_ACTION_INSTALL_SOFT,
-                type: localParams ? localParams.type : currentDevice ? currentDevice.type : '',
+                // type опциональный — берём из сохранённого устройства, а не из route params
+                type: currentDevice ? currentDevice.type : '',
                 version: version
             }
         })

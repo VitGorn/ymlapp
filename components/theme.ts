@@ -1,6 +1,6 @@
-import { configureFonts, MD2Colors, MD3DarkTheme, MD3LightTheme } from 'react-native-paper'
-import { Dimensions } from 'react-native'
-import { MD3Typescale } from 'react-native-paper/src/types'
+import { Dimensions } from 'react-native';
+import { configureFonts, MD2Colors, MD3DarkTheme, MD3LightTheme } from 'react-native-paper';
+import { MD3Typescale } from 'react-native-paper/src/types';
 
 function vw(percentageWidth: number) {
     return Dimensions.get('window').width * (percentageWidth / 100);
@@ -40,23 +40,35 @@ const getCardStyle = (color1: string, color2: string): any => {
         },
     }
 }
-const getDeviceStyle = (color1: string, color2: string): any => {
+
+/**
+ * Стили карточки устройства.
+ * @param color1 — пастельный фон карточки
+ * @param color2 — акцентный цвет (actions, subTitle, subHead, button border)
+ * @param isDarkCard — true для yml-uh (тёмно-синий фон, светлый текст); для него НЕ меняем текст на тёмный
+ */
+const getDeviceStyle = (color1: string, color2: string, isDarkCard: boolean = false): any => {
+    // Для светлых пастельных карточек — тёмный текст (контраст WCAG AA).
+    // Для тёмной карточки yml-uh — оставляем светлый текст (инверсия).
+    const textColor = isDarkCard ? themeV2Colors.other.light : themeV2Colors.other.dark;
+    const badgeTextColor = isDarkCard ? themeV2Colors.other.light : themeV2Colors.other.dark;
+
     return {
         card: {
             ...cardStyles,
             backgroundColor: color1,
-            color: themeV2Colors.other.dark,
+            color: textColor,
             borderColor: 'transparent',
             marginBottom: 10,
         },
         text: {
-            color: themeV2Colors.other.light
+            color: badgeTextColor,
         },
         bodyText: {
-            color: themeV2Colors.other.dark
+            color: textColor,
         },
         titleText: {
-            color: themeV2Colors.other.light,
+            color: isDarkCard ? themeV2Colors.other.light : themeV2Colors.other.dark,
             fontWeight: '500',
             fontFamily: "Montserrat-Medium",
         },
@@ -71,8 +83,8 @@ const getDeviceStyle = (color1: string, color2: string): any => {
             fontSize: 18,
             lineHeight: 24,
             borderBottomWidth: 1,
-            color: color2,
-            borderBottomColor: color2,
+            color: textColor,
+            borderBottomColor: isDarkCard ? color2 : textColor,
         },
         actions: {
             backgroundColor: color2,
@@ -83,13 +95,13 @@ const getDeviceStyle = (color1: string, color2: string): any => {
         subHead: {
             fontSize: 18,
             lineHeight: 24,
-            borderBottomColor: color2,
-            color: color2,
+            borderBottomColor: isDarkCard ? color2 : textColor,
+            color: textColor,
         },
         button: {
-            borderColor: color2,
+            borderColor: isDarkCard ? color2 : textColor,
             width: 100,
-            color:  color2,
+            color:  isDarkCard ? color2 : textColor,
         }
     }
 }
@@ -110,10 +122,11 @@ const themeV2Colors = {
             danger: '#E99EA1',
             warning: '#F4DB93',
             info: '#9ED3E9',
-            success2: '#22AF6F',
-            danger2: '#CC5155',
-            warning2: '#D7A925',
-            info2: '#348FB7',
+            // Затемнены для контраста WCAG AA (белый текст ≥ 4.5:1)
+            success2: '#15804E',
+            danger2: '#B03A3E',
+            warning2: '#9A7510',
+            info2: '#1E6F93',
         },
         devices: {
             purple: '#EABAE5',
@@ -121,10 +134,11 @@ const themeV2Colors = {
             orange: '#F6C6A3',
             green: '#92CEC5',
             darkblue: '#160726',
-            purple2: '#C058B7',
-            violet2: '#9358DA',
-            orange2: '#EE8C45',
-            green2: '#24A19C',
+            // Затемнены для контраста WCAG AA на пастельных карточках
+            purple2: '#7B2D73',
+            violet2: '#5E2B9E',
+            orange2: '#C05E1A',
+            green2: '#0F7A74',
             darkblue2: '#ACB1E2',
         },
         mainBackground: '#ffffff',
@@ -252,7 +266,9 @@ const myDarkColors = {
     'background': 'rgb(26, 27, 30)',
     'onBackground': 'rgb(227, 226, 230)',
     'surface': 'rgb(26, 27, 30)',
-    'onSurface': 'rgb(5,5,5)',
+    // Исправлено: было rgb(5,5,5) — контраст 1.18 на surface rgb(26,27,30).
+    // Теперь светлый текст ≈ #E3E2E6.
+    'onSurface': '#E3E2E6',
     'surfaceVariant': 'rgb(68, 71, 78)',
     'onSurfaceVariant': 'rgb(236,236,236)',
     'outline': 'rgb(142, 144, 153)',
@@ -280,7 +296,8 @@ const myDarkColors = {
     "successDarkText": '#6EC0B5',
     "successDarkBorder": 'transparent',
     "danger": '#E38286',
-    "dangerText":  themeV2Colors.light.services.danger2,
+    // Исправлено: было themeV2Colors.light.services.danger2 — теперь dark-вариант
+    "dangerText":  themeV2Colors.dark.services.danger2,
     "dangerBorder": 'transparent',
     "primary2": '#9ED3E9',
     "primary2Text": '#247CA1',
@@ -289,7 +306,8 @@ const myDarkColors = {
     "warningText": themeV2Colors.dark.services.warning2,
     "warningBorder": 'transparent',
     "info": '#9ED3E9',
-    "infoText":  themeV2Colors.light.services.info2,
+    // Исправлено: было themeV2Colors.light.services.info2 — теперь dark-вариант
+    "infoText":  themeV2Colors.dark.services.info2,
     "infoBorder": 'transparent',
     "light": '#e9ecef',
     "lightText": '#6c757d',
@@ -299,7 +317,8 @@ const myDarkColors = {
     "ymlTrCard": '#E49BDD',
     "sten3Card": '#F0AA77',
     "sten3HeaterCard": '#AE82E3',
-    "ymlUhCard": '#211256'
+    // НЕ МЕНЯТЬ — цвет карточки yml-uh
+    "ymlUhCard": '#211256',
 }
 
 export type TAppThemeColors = typeof myDarkColors
@@ -333,12 +352,12 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
             warning: getCardStyle(themeV2CurrentColor.services.warning, themeV2Colors.dark.services.warning2),
             info: getCardStyle(themeV2CurrentColor.services.info, themeV2Colors.dark.services.info2),
         },
-        //devices
+        //devices — для yml-uh (isDarkCard=true) НЕ меняем контраст текста
         ymlTrCard2: getDeviceStyle(themeV2CurrentColor.devices.purple, themeV2CurrentColor.devices.purple2),
         ymlOtCard: getDeviceStyle(themeV2CurrentColor.devices.green, themeV2CurrentColor.devices.green2),
         sten3Card: getDeviceStyle(themeV2CurrentColor.devices.orange, themeV2CurrentColor.devices.orange2),
         sten3HeaterCard: getDeviceStyle(themeV2CurrentColor.devices.violet, themeV2CurrentColor.devices.violet2),
-        ymlUhCard: getDeviceStyle(themeV2CurrentColor.devices.darkblue, themeV2CurrentColor.devices.darkblue2),
+        ymlUhCard: getDeviceStyle(themeV2CurrentColor.devices.darkblue, themeV2CurrentColor.devices.darkblue2, true),
 
         deviceValueContainer50: {
             padding: 8,
@@ -353,8 +372,9 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
         dangerBtn: getBtnStyles(themeV2CurrentColor.services.danger2, themeV2Colors.other.light),
         cancelBtn: {
             backgroundColor: 'transparent',
-            borderColor: themeV2Colors.other.dark,
-            color: themeV2Colors.other.dark,
+            // Исправлено: было hardcoded themeV2Colors.other.dark — теперь по colorScheme
+            borderColor: colorScheme === 'dark' ? themeV2Colors.other.light : themeV2Colors.other.dark,
+            color: colorScheme === 'dark' ? themeV2Colors.other.light : themeV2Colors.other.dark,
         },
 
         //TODO
@@ -401,7 +421,8 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
             marginBottom: 5,
             borderWidth: 1,
             backgroundColor: themeV2CurrentColor.services.success,
-            color: themeV2Colors.other.light,
+            // Тёмный текст на пастельном бейдже для WCAG AA
+            color: themeV2Colors.other.dark,
             borderColor: themeV2CurrentColor.services.success2,
         },
         onlineBadgeRed: {
@@ -409,7 +430,8 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
             marginBottom: 5,
             borderWidth: 1,
             backgroundColor: themeV2CurrentColor.services.danger,
-            color: themeV2Colors.other.light,
+            // Тёмный текст на пастельном бейдже для WCAG AA
+            color: themeV2Colors.other.dark,
             borderColor: themeV2CurrentColor.services.danger2,
         },
         rightText: {
@@ -423,8 +445,9 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
             paddingBottom: 2,
             color: themeV2Colors.other.light
         },
+        // Исправлено: было захардкожено 'white' — теперь из темы
         modalStyle: {
-            backgroundColor: 'white',
+            backgroundColor: startColors.surface,
             padding: 20
         },
         tenBadgeGreen: {
@@ -432,7 +455,8 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
             marginBottom: 5,
             borderWidth: 1,
             backgroundColor: themeV2CurrentColor.services.success,
-            color: themeV2Colors.other.light,
+            // Тёмный текст на пастельном бейдже для WCAG AA
+            color: themeV2Colors.other.dark,
             borderColor: themeV2CurrentColor.services.success2,
         },
         tenBadgeRed: {
@@ -440,7 +464,8 @@ function getYmlStyles(startColors: TAppThemeColors, colorScheme: 'light' | 'dark
             marginBottom: 5,
             borderWidth: 1,
             backgroundColor: themeV2CurrentColor.services.danger,
-            color: themeV2Colors.other.light,
+            // Тёмный текст на пастельном бейдже для WCAG AA
+            color: themeV2Colors.other.dark,
             borderColor: themeV2CurrentColor.services.danger2,
         },
 
@@ -526,8 +551,8 @@ export function getTheme(colorScheme: 'light' | 'dark'): IAppTheme {
 
     return {
         ...startTheme,
-        // Specify custom property
-        roundness: 0,
+        // Исправлено: roundness 0 → 10 (в диапазоне 8–12)
+        roundness: 10,
         // Specify custom property in nested object
         colors: startColors,
         colorsV2: startColorsV2,

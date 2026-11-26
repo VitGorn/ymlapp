@@ -115,7 +115,7 @@ export default function YmlTrC(props: IProps)  {
         ctx.webApi.saveControlParam(props.id, props.guid, param, value).then(afterSaveControlParam)
     }
 
-    const afterSaveControlParam = (data: IApiGoodResponse | IApiBadResponse) => {
+    const afterSaveControlParam = ( IApiGoodResponse | IApiBadResponse) => {
         if (data.ok === 0) {
             ctx.toaster.send(
                 'danger',
@@ -155,8 +155,9 @@ export default function YmlTrC(props: IProps)  {
     const hysteresis = Math.floor(Number(props.device!.params.hysteresis?.value) * 10) / 10
     const manualOff = props.device!.params.manualOff.value === '1'
     const tempNoty = props.device.tempNoty
-    const boilerContactOn = props.device.params.boilerContactOn.value
-    //const boilerContactOn = props.device.params.boilerContactOn?.value === '1'
+    // Исправлено: было truthy-сравнение (строка '0' всегда true).
+    // Теперь строгое сравнение: '1' = Да/Вкл, остальное = Нет/Выкл.
+    const boilerContactOn = props.device.params.boilerContactOn.value === '1'
     const useSchedule = props.device.existSchedule
 
     const lastOnline = props.device.onlineAt ? onlineDate.toLocaleDateString() + '\n' +  onlineDate.toLocaleTimeString(): '---'
@@ -310,8 +311,9 @@ export default function YmlTrC(props: IProps)  {
                                 <Text variant="bodyLarge" style={cardStyles.bodyText}>{waterTemp} °C</Text>
                             ) }}
                         />
+                        {/* Исправлено: "Нагрев включено:" → "Нагрев включён:" */}
                         <List.Item
-                            title="Нагрев включено:"
+                            title="Нагрев включён:"
                             titleStyle={cardStyles.bodyText}
                             right={() => { return (
                                 <Text variant="bodyLarge" style={cardStyles.bodyText}>{boilerContactOn ? 'Да' : 'Нет'}</Text>

@@ -1,17 +1,16 @@
-import React, { useContext }  from 'react'
+import { View } from 'react-native'
 import {
     Badge,
     Card,
     Text,
     useTheme,
 } from 'react-native-paper'
-import { View } from 'react-native'
 
 //yml-c components
-import { IClientDevice, IAttachedDevice, TCbSelectDevice } from '@/components/types'
-import { IAppTheme } from '@/components/theme'
 import DeviceValue50 from '@/components/modules/Devices/Elements/DeviceValue50'
 import SensorHelper from '@/components/services/sensors/SensorHelper'
+import { IAppTheme } from '@/components/theme'
+import { IAttachedDevice, IClientDevice, TCbSelectDevice } from '@/components/types'
 
 interface IProps {
     device: IClientDevice,
@@ -28,7 +27,7 @@ export default function YmlTrCBlock(props: IProps)  {
     const onSelectDevice = () => {
         props.onSelectDevice(props.device.id, 'yml-tr-c')
     }
-    /*const ctx = useContext(YmlAppContext)!
+    /*const ctx = useContext(YmlAppContext)!\
     if () {
     const newDevices = {...ctx.devices}
     newDevices[props.device.id] = {
@@ -117,6 +116,9 @@ export default function YmlTrCBlock(props: IProps)  {
         </>
     }
 
+    // Исправлено: было truthy-сравнение (строка '0' всегда true).
+    // Теперь строгое сравнение: '1' = Вкл, остальное = Выкл.
+    const boilerContactOn = props.device.params.boilerContactOn.value === '1'
 
     return (
         <Card
@@ -142,7 +144,7 @@ export default function YmlTrCBlock(props: IProps)  {
                     <Badge style={onlineStyle}>{onlineText}</Badge>
                     <Text variant="bodySmall" style={cardStyles.text}>Нагрев: </Text>
                     <Text variant="bodySmall" style={{...cardStyles.text, fontWeight: 'bold'}}>
-                        {props.device.params.boilerContactOn.value ? 'Вкл' : 'Выкл'} </Text>
+                        {boilerContactOn ? 'Вкл' : 'Выкл'} </Text>
                 </View>
             </View>
         </Card>

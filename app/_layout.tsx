@@ -1,15 +1,22 @@
-import { Stack } from 'expo-router';
-import React, { useEffect, useState } from 'react'
 import {
     appContext,
     YmlAppContext,
-} from '@/components/context/YmlAppContext'
-import { Appearance } from 'react-native'
-import { getTheme, IAppTheme } from '@/components/theme'
-import { PaperProvider } from 'react-native-paper'
-import FlashMessage from 'react-native-flash-message'
+} from '@/components/context/YmlAppContext';
+import { getTheme, IAppTheme } from '@/components/theme';
+import {
+    Montserrat_400Regular,
+    Montserrat_500Medium,
+    useFonts,
+} from '@expo-google-fonts/montserrat';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect, useState } from 'react';
+import { Appearance } from 'react-native';
+import FlashMessage from 'react-native-flash-message';
+import { PaperProvider } from 'react-native-paper';
 
-
+// Не даём SplashScreen скрыться, пока шрифты не загружены
+SplashScreen.preventAutoHideAsync()
 
 // Appearance.getColorScheme() can also return 'unspecified'/null/undefined; the theme
 // only knows light and dark, so anything that isn't explicitly dark falls back to light.
@@ -20,6 +27,12 @@ export default function Layout() {
 
     let [colorScheme, setColorScheme] = useState<'light' | 'dark'>(currentColorScheme())
     let [stenTheme, setStenTheme] = useState<IAppTheme>(getTheme(colorScheme))
+
+    // Загрузка шрифтов Montserrat (используются в theme.ts — fontConfig и titleText)
+    const [fontsLoaded] = useFonts({
+        'Montserrat-Regular': Montserrat_400Regular,
+        'Montserrat-Medium': Montserrat_500Medium,
+    })
 
     const updCurrentTheme = () => {
         setStenTheme(getTheme(colorScheme))
@@ -40,6 +53,18 @@ export default function Layout() {
         },
         [colorScheme]
     )
+
+    // Скрываем SplashScreen только после загрузки шрифтов
+    useEffect(() => {
+        if (fontsLoaded) {
+            SplashScreen.hideAsync()
+        }
+    }, [fontsLoaded])
+
+    // Пока шрифты не загрузились — ничего не рендерим (SplashScreen на экране)
+    if (!fontsLoaded) {
+        return null
+    }
 
     return (
         <PaperProvider theme={stenTheme}>

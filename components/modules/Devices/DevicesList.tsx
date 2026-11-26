@@ -44,7 +44,7 @@ export default function DevicesList()  {
 
         const fetchData = () => {
         setInLoadDevices(true)
-        ctx.webApi.loadClientDevices().then((data: IApiClientDevicesResponse|IApiBadResponse) => {
+        ctx.webApi.loadClientDevices().then(( IApiClientDevicesResponse|IApiBadResponse) => {
             if (data.ok === 0) {
                 ctx.toaster.send(
                     'danger',
@@ -92,14 +92,18 @@ export default function DevicesList()  {
         })
     }
 
-    const createNewDeviceByType = (deviceType: string) => {
-        console.log('startCreateDevice', deviceType)
+    /**
+     * Переход к добавлению нового устройства.
+     * Тип не передаётся — определяется автоматически после привязки из данных сервера.
+     */
+    const startAddDevice = () => {
+        console.log('startAddDevice — без типа, определим после привязки')
         return router.navigate({
             pathname: '/settings/[action]/[id]/edit',
             params: {
                 id: 0,
                 action: SETTINGS_MODE_ACTION_ADD_DEVICE,
-                type: deviceType,
+                type: '',
                 version: ''
             }
         })
@@ -162,7 +166,7 @@ export default function DevicesList()  {
                         key={'device-list-' + key}
                     />
                 )
-            case 'yml-ot':
+            // Исправлено: убран дублирующийся case 'yml-ot'
             case 'pwt-sf':
             case 'pwt-swf':
             default:
@@ -187,7 +191,7 @@ export default function DevicesList()  {
         <ScrollView style={{backgroundColor:colors.mainBackground}}>
             {loadedDevices.map(showOneDeviceBlock)}
             <CreateNewDevice
-                onSelectType={createNewDeviceByType}
+                onAddDevice={startAddDevice}
             />
             <AccountSettings />
         </ScrollView>

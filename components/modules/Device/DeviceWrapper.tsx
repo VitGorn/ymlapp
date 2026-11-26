@@ -51,6 +51,20 @@ export default function DeviceWrapper(props: IProps)  {
     const [openSchedule, setOpenSchedule] = useState<boolean>(false)
     const deviceFocused = props.isFocused && !openChart && !openSchedule
 
+    /**
+     * Получение типа устройства: из savedDevice.type (локальное хранилище) или
+     * fallback на loadedDevice.deviceCode (сервер).
+     */
+    const getDeviceType = (): string => {
+        if (props.savedDevice.type) {
+            return props.savedDevice.type
+        }
+        if (loadedDevice?.deviceCode) {
+            return loadedDevice.deviceCode
+        }
+        return ''
+    }
+
     const onBack = () => {
         if (openChart) {
             setOpenChart(false)
@@ -72,7 +86,7 @@ export default function DeviceWrapper(props: IProps)  {
     const loadDevice = () => {
         setInLoadDevice(true)
         ctx.webApi.loadClientDevice(props.savedDevice.myId, props.savedDevice.GUID)
-            .then((data: IApiClientDeviceResponse | IApiBadResponse) => {
+            .then(( IApiClientDeviceResponse | IApiBadResponse) => {
             setInLoadDevice(false)
 
             if (data.ok === 0) {
@@ -88,6 +102,17 @@ export default function DeviceWrapper(props: IProps)  {
             }
 
             setLoadedDevice(data.device)
+
+            // Если тип не сохранён локально, но пришёл с сервера — сохраняем
+            if (!props.savedDevice.type && data.device.deviceCode) {
+                const newDevices = {...ctx.devices}
+                newDevices[props.savedDevice.myId] = {
+                    ...props.savedDevice,
+                    type: data.device.deviceCode
+                }
+                ctx.devices = newDevices
+                ctx.localStorage.saveDevices(newDevices)
+            }
         })
     }
 
@@ -111,7 +136,7 @@ export default function DeviceWrapper(props: IProps)  {
         .then(afterSaveControlParam)
     }
 
-    const afterSaveControlParam = (data: IApiGoodResponse | IApiBadResponse) => {
+    const afterSaveControlParam = ( IApiGoodResponse | IApiBadResponse) => {
         if (data.ok === 0) {
             ctx.toaster.send(
                 'danger',
@@ -174,7 +199,8 @@ export default function DeviceWrapper(props: IProps)  {
         if (!openChart) {
             return
         }
-        switch (props.savedDevice.type) {
+        const deviceType = getDeviceType()
+        switch (deviceType) {
             case 'yml-tr':
             case 'yml-tr-c':
             case 'yml-ot':
@@ -197,7 +223,8 @@ export default function DeviceWrapper(props: IProps)  {
         if (openChart || openSchedule) {
             return
         }
-        switch (props.savedDevice.type) {
+        const deviceType = getDeviceType()
+        switch (deviceType) {
             case 'yml-tr':
                 return (
                     <YmlTr
