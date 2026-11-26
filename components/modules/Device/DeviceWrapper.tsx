@@ -1,12 +1,15 @@
-import React, { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { ScrollView, View } from 'react-native'
 import {
     Button, Card, Modal,
     Portal,
     Text, TextInput, useTheme,
 } from 'react-native-paper'
-import { ScrollView, View } from 'react-native'
 
 //yml-c components
+import DeviceSchedule from '@/components/modules/Device/DeviceSchedule'
+import DeviceTopBar from '@/components/modules/Device/DeviceTopBar'
+import { IAppTheme } from '@/components/theme'
 import {
     IApiBadResponse,
     IApiClientDeviceResponse,
@@ -16,19 +19,16 @@ import {
     TCbGoToInstallSoft,
     TCbVoid,
 } from '@/components/types'
-import DeviceTopBar from '@/components/modules/Device/DeviceTopBar'
-import { IAppTheme } from '@/components/theme'
-import DeviceSchedule from '@/components/modules/Device/DeviceSchedule'
 
 //devices
-import YmlTr from '@/components/modules/Device/YmlTr'
-import YmlTrC from '@/components/modules/Device/YmlTrC'
-import YmlOt from '@/components/modules/Device/YmlOt'
-import YmlUh from '@/components/modules/Device/YmlUh'
+import { YmlAppContext } from '@/components/context/YmlAppContext'
+import DeviceCharts from '@/components/modules/Device/DeviceCharts'
 import Sten3 from '@/components/modules/Device/Sten3'
 import Sten3Heater from '@/components/modules/Device/Sten3Heater'
-import DeviceCharts from '@/components/modules/Device/DeviceCharts'
-import { YmlAppContext } from '@/components/context/YmlAppContext'
+import YmlOt from '@/components/modules/Device/YmlOt'
+import YmlTr from '@/components/modules/Device/YmlTr'
+import YmlTrC from '@/components/modules/Device/YmlTrC'
+import YmlUh from '@/components/modules/Device/YmlUh'
 
 interface IProps {
     savedDevice:  IAttachedDevice
@@ -86,29 +86,29 @@ export default function DeviceWrapper(props: IProps)  {
     const loadDevice = () => {
         setInLoadDevice(true)
         ctx.webApi.loadClientDevice(props.savedDevice.myId, props.savedDevice.GUID)
-            .then(( IApiClientDeviceResponse | IApiBadResponse) => {
+            .then((response: IApiClientDeviceResponse | IApiBadResponse) => {
             setInLoadDevice(false)
 
-            if (data.ok === 0) {
+            if (response.ok === 0) {
                 ctx.toaster.send(
                     'danger',
                     'Ошибка при загрузке устройства',
-                    data.error
-                        ? data.error
+                    response.error
+                        ? response.error
                         : 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку',
                 )
                 setLoadedDevice(null)
                 return
             }
 
-            setLoadedDevice(data.device)
+            setLoadedDevice(response.device)
 
             // Если тип не сохранён локально, но пришёл с сервера — сохраняем
-            if (!props.savedDevice.type && data.device.deviceCode) {
+            if (!props.savedDevice.type && response.device.deviceCode) {
                 const newDevices = {...ctx.devices}
                 newDevices[props.savedDevice.myId] = {
                     ...props.savedDevice,
-                    type: data.device.deviceCode
+                    type: response.device.deviceCode
                 }
                 ctx.devices = newDevices
                 ctx.localStorage.saveDevices(newDevices)
@@ -136,13 +136,13 @@ export default function DeviceWrapper(props: IProps)  {
         .then(afterSaveControlParam)
     }
 
-    const afterSaveControlParam = ( IApiGoodResponse | IApiBadResponse) => {
-        if (data.ok === 0) {
+    const afterSaveControlParam = (response: IApiGoodResponse | IApiBadResponse) => {
+        if (response.ok === 0) {
             ctx.toaster.send(
                 'danger',
                 'Ошибка при сохранении параметра',
-                data.error
-                    ? data.error
+                response.error
+                    ? response.error
                     : 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку',
             )
             return

@@ -7,7 +7,8 @@ import NeedEnterToSettings from '@/components/modules/SettingsMode/NeedEnterToSe
 import SettingsHelper from '@/components/services/SettingsHelper'
 import {
     YC_BLE_EVENT_CHANGE_AUTH,
-    YC_BLE_EVENT_FIND_DEVICE
+    YC_BLE_EVENT_FIND_DEVICE,
+    YcBleDataChangeAuth,
 } from '@/components/services/bluetooth/YcBleEventEmitter'
 import { IAppTheme } from '@/components/theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
@@ -31,7 +32,7 @@ export default function SettingsConnectLayout()  {
 
     let [isInAuth, setIsInAuth] = useState<boolean>(false)
 
-    const onBleDeviceAuth = async ( YcBleDataChangeAuth) => {
+    const onBleDeviceAuth = async (data: YcBleDataChangeAuth) => {
         setIsInAuth(false)
         if (localParams.action === SETTINGS_MODE_ACTION_ADD_DEVICE &&
             deviceId !== 0 &&

@@ -1,30 +1,30 @@
-import React, { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react';
+import { ScrollView } from 'react-native';
 import {
     Card,
     useTheme
 } from 'react-native-paper';
-import {ScrollView} from 'react-native';
 
 //yml-c components
-import { IAppTheme } from '@/components/theme'
+import AccountSettings from '@/components/modules/Devices/AccountSettings';
+import CreateNewDevice from '@/components/modules/Devices/CreateNewDevice';
+import { IAppTheme } from '@/components/theme';
 import {
     IApiBadResponse,
     IApiClientDevicesResponse,
     IClientDevice,
-} from '@/components/types'
-import CreateNewDevice from '@/components/modules/Devices/CreateNewDevice'
-import AccountSettings from '@/components/modules/Devices/AccountSettings'
+} from '@/components/types';
 
 //devices
-import YmlTrBlock from '@/components/modules/Devices/YmlTrBlock'
-import YmlTrCBlock from '@/components/modules/Devices/YmlTrCBlock'
-import YmlOtBlock from '@/components/modules/Devices/YmlOtBlock'
-import YmlUhBlock from '@/components/modules/Devices/YmlUhBlock'
-import Sten3Block from '@/components/modules/Devices/Sten3Block'
-import Sten3HeaterBlock from '@/components/modules/Devices/Sten3HeaterBlock'
-import { YmlAppContext } from '@/components/context/YmlAppContext'
-import { SETTINGS_MODE_ACTION_ADD_DEVICE } from '@/components/consts'
-import { useRouter } from 'expo-router'
+import { SETTINGS_MODE_ACTION_ADD_DEVICE } from '@/components/consts';
+import { YmlAppContext } from '@/components/context/YmlAppContext';
+import Sten3Block from '@/components/modules/Devices/Sten3Block';
+import Sten3HeaterBlock from '@/components/modules/Devices/Sten3HeaterBlock';
+import YmlOtBlock from '@/components/modules/Devices/YmlOtBlock';
+import YmlTrBlock from '@/components/modules/Devices/YmlTrBlock';
+import YmlTrCBlock from '@/components/modules/Devices/YmlTrCBlock';
+import YmlUhBlock from '@/components/modules/Devices/YmlUhBlock';
+import { useRouter } from 'expo-router';
 
 export default function DevicesList()  {
     const ctx = useContext(YmlAppContext)!
@@ -44,17 +44,17 @@ export default function DevicesList()  {
 
         const fetchData = () => {
         setInLoadDevices(true)
-        ctx.webApi.loadClientDevices().then(( IApiClientDevicesResponse|IApiBadResponse) => {
-            if (data.ok === 0) {
+        ctx.webApi.loadClientDevices().then((response: IApiClientDevicesResponse|IApiBadResponse) => {
+            if (response.ok === 0) {
                 ctx.toaster.send(
                     'danger',
                     'Ошибка при получении списка устройств',
-                    data.error ? data.error : 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку'
+                    response.error ? response.error : 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку'
                 )
                 return
             }
 
-            setLoadedDevices(data.devices)
+            setLoadedDevices(response.devices)
             setInLoadDevices(false)
         } )
         };

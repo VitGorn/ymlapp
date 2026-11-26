@@ -25,12 +25,15 @@ const getCardStyle = (color1: string, color2: string): any => {
             backgroundColor: color1,
             color: color2,
             borderColor: color1,
+            overflow: 'hidden', 
         },
         text: {
             color: color2,
         },
         title: {
             backgroundColor: color2,
+            borderTopLeftRadius: 8,
+            borderTopRightRadius: 8,
         },
         titleText: {
             textTransform: 'uppercase',
@@ -48,8 +51,6 @@ const getCardStyle = (color1: string, color2: string): any => {
  * @param isDarkCard — true для yml-uh (тёмно-синий фон, светлый текст); для него НЕ меняем текст на тёмный
  */
 const getDeviceStyle = (color1: string, color2: string, isDarkCard: boolean = false): any => {
-    // Для светлых пастельных карточек — тёмный текст (контраст WCAG AA).
-    // Для тёмной карточки yml-uh — оставляем светлый текст (инверсия).
     const textColor = isDarkCard ? themeV2Colors.other.light : themeV2Colors.other.dark;
     const badgeTextColor = isDarkCard ? themeV2Colors.other.light : themeV2Colors.other.dark;
 
@@ -60,6 +61,7 @@ const getDeviceStyle = (color1: string, color2: string, isDarkCard: boolean = fa
             color: textColor,
             borderColor: 'transparent',
             marginBottom: 10,
+            overflow: 'hidden',
         },
         text: {
             color: badgeTextColor,
@@ -74,6 +76,8 @@ const getDeviceStyle = (color1: string, color2: string, isDarkCard: boolean = fa
         },
         title: {
             backgroundColor: color2,
+            borderTopLeftRadius: 8,
+            borderTopRightRadius: 8, 
         },
         content: {
             //TODO shadow
@@ -552,7 +556,7 @@ export function getTheme(colorScheme: 'light' | 'dark'): IAppTheme {
     return {
         ...startTheme,
         // Исправлено: roundness 0 → 10 (в диапазоне 8–12)
-        roundness: 10,
+        roundness: 8,
         // Specify custom property in nested object
         colors: startColors,
         colorsV2: startColorsV2,

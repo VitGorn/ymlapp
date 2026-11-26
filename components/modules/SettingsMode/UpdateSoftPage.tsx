@@ -23,7 +23,8 @@ import {
 } from '@/components/consts'
 import { YmlAppContext } from '@/components/context/YmlAppContext'
 import {
-    YC_BLE_EVENT_CHANGE_CONNECTED
+    YC_BLE_EVENT_CHANGE_CONNECTED,
+    YcBleDataChangeConnected,
 } from '@/components/services/bluetooth/YcBleEventEmitter'
 import {
     YC_INSTALL_FATAL_ERROR,
@@ -32,7 +33,11 @@ import {
     YC_INSTALL_GET_SOFT_LENGTH,
     YC_INSTALL_RESULT,
     YC_INSTALL_SEND_SOFT_PART,
-    YC_INSTALL_START_SEND_CONTENT
+    YC_INSTALL_START_SEND_CONTENT,
+    YcInstallFatalError,
+    YcInstallGetSoftLength,
+    YcInstallResult,
+    YcInstallSendSoftPart,
 } from '@/components/services/install/YcInstallEventEmitter'
 import YmlInstallSoft from '@/components/services/install/YmlInstallSoft'
 import YmlInstallSoftC from '@/components/services/install/YmlInstallSoftC'
@@ -63,7 +68,7 @@ export default function UpdateSoftPage(props: IProps)  {
     let [sendByte, setSendByte] = useState<number>(0)
     let [isConnected, setIsConnected] = useState<boolean>(ctx.bleClient.getIsConnected())
 
-    const onBleChangeConnected = ( YcBleDataChangeConnected) => {
+    const onBleChangeConnected = (data: YcBleDataChangeConnected) => {
         setIsConnected(data.connected)
     }
 
@@ -76,7 +81,7 @@ export default function UpdateSoftPage(props: IProps)  {
         setStage(INSTALL_SOFT_STAGE_START)
     }
 
-    const onSoftGetLength = ( YcInstallGetSoftLength) => {
+    const onSoftGetLength = (data: YcInstallGetSoftLength) => {
         setStage(INSTALL_SOFT_STAGE_GET_LENGTH)
         setSoftLength(data.length)
     }
@@ -89,11 +94,11 @@ export default function UpdateSoftPage(props: IProps)  {
         setStage(INSTALL_SOFT_STAGE_GET_START_SEND)
     }
 
-    const onSoftPartSending = ( YcInstallSendSoftPart) => {
+    const onSoftPartSending = (data: YcInstallSendSoftPart) => {
         setSendByte(data.sending)
     }
 
-    const onError = ( YcInstallFatalError) => {
+    const onError = (data: YcInstallFatalError) => {
         deactivateKeepAwake()
 
         ctx.toaster.send(
@@ -106,7 +111,7 @@ export default function UpdateSoftPage(props: IProps)  {
         setSendByte(0)
     }
 
-    const onGetInstallResult = ( YcInstallResult) => {
+    const onGetInstallResult = (data: YcInstallResult) => {
         setStage(INSTALL_SOFT_STAGE_RESULT)
 
         if (data.result) {

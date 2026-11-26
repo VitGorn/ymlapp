@@ -7,7 +7,9 @@ import ContentSubHeader from '@/components/modules/Common/ContentSubHeader';
 import {
     YC_BLE_EVENT_CHANGE_STATE,
     YC_BLE_EVENT_END_SCAN,
-    YC_BLE_EVENT_ERROR
+    YC_BLE_EVENT_ERROR,
+    YcBleDataChangeState,
+    YcBleDataError,
 } from '@/components/services/bluetooth/YcBleEventEmitter';
 import SettingsHelper from '@/components/services/SettingsHelper';
 import { IAppTheme } from '@/components/theme';
@@ -36,13 +38,13 @@ export default function NeedEnterToSettings(props: IProps)  {
     }, [isScanning])
 
     useEffect(() => {
-        ctx.bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_STATE, ( YcBleDataChangeState) => {
+        ctx.bleClient.emitter.addListener(YC_BLE_EVENT_CHANGE_STATE, (data: YcBleDataChangeState) => {
             setCurrentBleState(data.state)
         })
         ctx.bleClient.emitter.addListener(YC_BLE_EVENT_END_SCAN,  () => {
             setIsScanning(false)
         })
-        ctx.bleClient.emitter.addListener(YC_BLE_EVENT_ERROR,  ( YcBleDataError) => {
+        ctx.bleClient.emitter.addListener(YC_BLE_EVENT_ERROR, (data: YcBleDataError) => {
             ctx.toaster.send('danger', data.title, data.error)
         })
 

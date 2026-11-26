@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useState, useEffect } from 'react'
+import { useCallback, useContext, useEffect, useState } from 'react'
 import {
     Button,
     Card,
@@ -12,6 +12,12 @@ import {
 import { useFocusEffect } from 'expo-router'
 
 //yml-c components
+import { YmlAppContext } from '@/components/context/YmlAppContext'
+import BoolControlParamModal from '@/components/modules/Device/blocks/BoolControlParamModal'
+import DropdownModal from '@/components/modules/Device/blocks/DropdownModal'
+import NumberControlParamModal from '@/components/modules/Device/blocks/NumberControlParamModal'
+import SensorsList from '@/components/modules/Sensors/SensorsList'
+import SensorHelper from '@/components/services/sensors/SensorHelper'
 import { IAppTheme } from '@/components/theme'
 import {
     IApiBadResponse,
@@ -19,14 +25,6 @@ import {
     IClientDevice,
     TCbVoid,
 } from '@/components/types'
-import BoolControlParamModal from '@/components/modules/Device/blocks/BoolControlParamModal'
-import NumberControlParamModal from '@/components/modules/Device/blocks/NumberControlParamModal'
-import SensorHelper from '@/components/services/sensors/SensorHelper'
-import SensorsList from '@/components/modules/Sensors/SensorsList'
-import DropdownModal from '@/components/modules/Device/blocks/DropdownModal'
-import { YmlAppContext } from '@/components/context/YmlAppContext'
-import HourMinuteControlParamModal
-    from '@/components/modules/Device/blocks/HourMinuteControlParamModal'
 
 const ytrSensorTypes: { value: "air" | "water", name: string }[] = [
     {value: 'water', name: 'Вода'},
@@ -115,13 +113,13 @@ export default function YmlTrC(props: IProps)  {
         ctx.webApi.saveControlParam(props.id, props.guid, param, value).then(afterSaveControlParam)
     }
 
-    const afterSaveControlParam = ( IApiGoodResponse | IApiBadResponse) => {
-        if (data.ok === 0) {
+    const afterSaveControlParam = (response: IApiGoodResponse | IApiBadResponse) => {
+        if (response.ok === 0) {
             ctx.toaster.send(
                 'danger',
                 'Ошибка при сохранении параметра',
-                data.error
-                    ? data.error
+                response.error
+                    ? response.error
                     : 'Произошла внутренняя ошибка на сервере. Обратитесь в тех. поддержку',
             )
             return
