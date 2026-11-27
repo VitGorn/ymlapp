@@ -32,8 +32,8 @@ const getCardStyle = (color1: string, color2: string): any => {
         },
         title: {
             backgroundColor: color2,
-            borderTopLeftRadius: 8,
-            borderTopRightRadius: 8,
+            borderTopLeftRadius: 7,
+            borderTopRightRadius: 7,
         },
         titleText: {
             textTransform: 'uppercase',
@@ -76,8 +76,8 @@ const getDeviceStyle = (color1: string, color2: string, isDarkCard: boolean = fa
         },
         title: {
             backgroundColor: color2,
-            borderTopLeftRadius: 8,
-            borderTopRightRadius: 8, 
+            borderTopLeftRadius: 7,
+            borderTopRightRadius: 7, 
         },
         content: {
             //TODO shadow
@@ -556,7 +556,7 @@ export function getTheme(colorScheme: 'light' | 'dark'): IAppTheme {
     return {
         ...startTheme,
         // Исправлено: roundness 0 → 10 (в диапазоне 8–12)
-        roundness: 8,
+        roundness: 7,
         // Specify custom property in nested object
         colors: startColors,
         colorsV2: startColorsV2,
